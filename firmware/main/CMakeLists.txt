@@ -1,0 +1,30 @@
+idf_component_register(
+    SRCS
+        "app_main.c"
+        "boot_selftest.c"
+        "board.c"
+        "audio.c"
+        "cjs701.c"
+        "dht22.c"
+        "display.c"
+        "light_sensor.c"
+        "mqtt_telemetry.c"
+        "pir_sensor.c"
+        "provisioning.c"
+        "wifi_manager.c"
+        "ws_client.c"
+        "voice_session.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        driver
+        esp_adc
+        esp_driver_i2c
+        esp_driver_rmt
+        esp_wifi
+        esp_websocket_client
+        esp_timer
+        json
+        mqtt
+        nvs_flash
+)
+

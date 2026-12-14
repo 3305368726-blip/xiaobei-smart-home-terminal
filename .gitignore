@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+server/.venv/
+
+# Secrets and local configuration
+.env
+server/.env
+*.local
+xiaobei.env
+device-token.txt
+device-credentials*.txt
+*mqtt-password.txt
+devices.json
+
+# Firmware
+firmware/.pio/
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/sdkconfig.esp32-s3-devkitc-1
+firmware/managed_components/
+*.bin
+*.elf
+*.map
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime
+*.log
+coverage.xml
+htmlcov/
+tmp/
+
+# Generated EDA snapshots and obsolete release bundles
+.easyeda/
+server-release-0.7.0.tar.gz
+xiaobei-deploy-0.7.1-20261213-2030.tar.gz
+tools/gh-login.exp
+

@@ -1,0 +1,49 @@
+{
+  "page": "P1",
+  "sheet": "A1",
+  "modules": [
+    {
+      "name": "MCU",
+      "zone": "center",
+      "core": "U1",
+      "parts": ["U1", "C4"]
+    },
+    {
+      "name": "MIC",
+      "zone": "left-bottom",
+      "core": "J5",
+      "parts": ["J5"]
+    },
+    {
+      "name": "DISPLAY",
+      "zone": "left-top",
+      "core": "DS1",
+      "parts": ["DS1", "R2", "R3"]
+    },
+    {
+      "name": "AUDIO",
+      "zone": "right-bottom",
+      "core": "J3",
+      "parts": ["J3", "C1", "C2", "J4"]
+    },
+    {
+      "name": "BUTTON",
+      "zone": "right-top",
+      "core": "J1",
+      "parts": ["J1", "R1", "C3"]
+    },
+    {
+      "name": "SPEAKER",
+      "zone": "right",
+      "core": "J2",
+      "parts": ["J2"]
+    }
+  ],
+  "rules": {
+    "avoidTitleBlock": true,
+    "preservePinFanout": true,
+    "moduleGap": 100,
+    "routeChannelGap": 48,
+    "preferVerticalPeripheralPlacement": true
+  }
+}

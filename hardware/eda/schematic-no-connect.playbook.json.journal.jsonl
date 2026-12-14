@@ -1,0 +1,3 @@
+{"playbookSha256":"9eb5d7ed69c1a1af04ffd0391a4c9023406dcca878074029fa3047e9ceec619e","name":"小北主板未使用引脚标记","project":"5b9361b957d04646b07f6127c20aa425","startedAt":"2026-12-05T14:16:10+08:00"}
+{"idx":1,"id":"devkit-unused","status":"ok","ms":989}
+{"idx":2,"id":"max-module-control-pins","status":"ok","ms":101}

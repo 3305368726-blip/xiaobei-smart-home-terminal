@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+  <defs>
+    <style>
+      .title { font: 700 34px sans-serif; fill: #111827; }
+      .subtitle { font: 18px sans-serif; fill: #4b5563; }
+      .esp { fill: #e8f0ff; stroke: #1d4ed8; stroke-width: 4; rx: 18; }
+      .module { fill: #ffffff; stroke: #374151; stroke-width: 3; rx: 16; }
+      .warning { fill: #fff7ed; stroke: #ea580c; stroke-width: 3; rx: 16; }
+      .label { font: 700 22px sans-serif; fill: #111827; }
+      .pin { font: 600 18px monospace; fill: #111827; }
+      .small { font: 15px sans-serif; fill: #4b5563; }
+      .warn { font: 600 16px sans-serif; fill: #9a3412; }
+      .wire { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .data { stroke: #2563eb; }
+      .power { stroke: #dc2626; }
+      .ground { stroke: #111827; }
+      .audio { stroke: #ea580c; }
+    </style>
+  </defs>
+
+  <rect width="1500" height="900" fill="#f8fafc"/>
+  <text x="55" y="60" class="title">智能家居终端音频接线图</text>
+  <text x="55" y="92" class="subtitle">ESP32-S3 • 3.3V 数字麦克风 • 5V I2S 功放</text>
+
+  <!-- INMP441 -->
+  <rect class="module" x="70" y="210" width="350" height="380"/>
+  <text x="100" y="255" class="label">INMP441</text>
+  <text x="100" y="292" class="pin">VDD</text>
+  <text x="100" y="332" class="pin">GND</text>
+  <text x="100" y="372" class="pin">L/R</text>
+  <text x="100" y="422" class="pin">SCK / BCLK</text>
+  <text x="100" y="472" class="pin">WS / LRCK</text>
+  <text x="100" y="522" class="pin">SD / DATA</text>
+  <!-- ESP32 -->
+  <rect class="esp" x="545" y="180" width="380" height="500"/>
+  <text x="655" y="225" class="label">ESP32-S3</text>
+  <text x="620" y="258" class="small">DevKitC-1 / WROOM-1</text>
+
+  <text x="575" y="310" class="pin">3V3</text>
+  <text x="575" y="350" class="pin">GND</text>
+  <text x="575" y="410" class="pin">GPIO4</text>
+  <text x="575" y="460" class="pin">GPIO5</text>
+  <text x="575" y="510" class="pin">GPIO6</text>
+
+  <text x="895" y="310" class="pin" text-anchor="end">5V</text>
+  <text x="895" y="350" class="pin" text-anchor="end">GND</text>
+  <text x="895" y="410" class="pin" text-anchor="end">GPIO16</text>
+  <text x="895" y="460" class="pin" text-anchor="end">GPIO15</text>
+  <text x="895" y="510" class="pin" text-anchor="end">GPIO17</text>
+
+  <!-- INMP441 wires -->
+  <path class="wire data" d="M420 422 H500 V410 H545"/>
+  <path class="wire data" d="M420 472 H515 V460 H545"/>
+  <path class="wire data" d="M420 522 H525 V510 H545"/>
+  <text x="445" y="400" class="small">GPIO4</text>
+  <text x="450" y="450" class="small">GPIO5</text>
+  <text x="455" y="500" class="small">GPIO6</text>
+
+  <!-- 3.3V and ground -->
+  <path class="wire power" d="M420 292 H500 V310 H545"/>
+  <text x="445" y="282" class="small">3.3V</text>
+  <path class="wire ground" d="M420 332 H500 V350 H545"/>
+  <path class="wire ground" d="M420 372 H460 V350"/>
+  <text x="435" y="390" class="small">L/R 接 GND</text>
+
+  <!-- MAX98357A -->
+  <rect class="module" x="1030" y="220" width="380" height="420"/>
+  <text x="1060" y="265" class="label">MAX98357A</text>
+  <text x="1060" y="305" class="pin">VIN</text>
+  <text x="1060" y="345" class="pin">GND</text>
+  <text x="1060" y="405" class="pin">BCLK</text>
+  <text x="1060" y="455" class="pin">LRC</text>
+  <text x="1060" y="505" class="pin">DIN</text>
+  <text x="1060" y="565" class="pin">GAIN</text>
+  <text x="1060" y="610" class="pin">SD</text>
+  <text x="1350" y="560" class="pin" text-anchor="end">OUT+</text>
+  <text x="1350" y="605" class="pin" text-anchor="end">OUT−</text>
+
+  <path class="wire power" d="M1030 305 H960 V310 H895"/>
+  <path class="wire ground" d="M1030 345 H950 V350 H895"/>
+  <path class="wire data" d="M1030 405 H950 V410 H895"/>
+  <path class="wire data" d="M1030 455 H930 V460 H895"/>
+  <path class="wire data" d="M1030 505 H915 V510 H895"/>
+
+  <text x="965" y="395" class="small">GPIO16 / 15 / 17</text>
+  <text x="1040" y="555" class="small">GAIN 悬空：默认 9 dB</text>
+  <text x="1040" y="635" class="small">SD 低电平会让功放静音</text>
+
+  <!-- Speaker -->
+  <rect class="module" x="1080" y="705" width="300" height="120"/>
+  <text x="1110" y="747" class="label">扬声器</text>
+  <text x="1110" y="785" class="small">4Ω 3W 或 8Ω 2W</text>
+  <path class="wire audio" d="M1350 560 H1460 V745 H1380"/>
+  <path class="wire audio" d="M1350 605 H1470 V805 H1380"/>
+  <text x="1360" y="690" class="small">+</text>
+  <text x="1360" y="825" class="small">−</text>
+  <text x="1080" y="865" class="warn">扬声器两根线都不能接 GND，也不能互接</text>
+
+  <!-- Decoupling -->
+  <rect class="warning" x="610" y="700" width="330" height="150"/>
+  <text x="635" y="738" class="label">5V 电源去耦</text>
+  <text x="635" y="775" class="pin">470 µF 电解</text>
+  <text x="635" y="810" class="pin">0.1 µF 陶瓷</text>
+  <text x="635" y="838" class="small">两个电容都接 VIN 与 GND</text>
+  <path class="wire power" d="M990 310 H960 V700 H940"/>
+  <path class="wire ground" d="M960 350 V715 H940"/>
+
+  <!-- SD and GAIN notes -->
+  <rect class="warning" x="70" y="680" width="480" height="175"/>
+  <text x="95" y="718" class="label">功放无声时重点检查</text>
+  <text x="95" y="750" class="warn">1. VIN 必须是 5V，GND 必须共地。</text>
+  <text x="95" y="778" class="warn">2. SD 若悬空仍无声，可临时接 5V。</text>
+  <text x="95" y="806" class="warn">3. GAIN 默认可悬空，不要误接到 GND。</text>
+  <text x="95" y="834" class="warn">4. 检查 OUT+ / OUT− 是否接扬声器两端。</text>
+
+  <line x1="70" y1="885" x2="120" y2="885" class="wire data"/>
+  <text x="130" y="890" class="small">I2S 数据</text>
+  <line x1="260" y1="885" x2="310" y2="885" class="wire power"/>
+  <text x="320" y="890" class="small">电源</text>
+  <line x1="410" y1="885" x2="460" y2="885" class="wire ground"/>
+  <text x="470" y="890" class="small">地</text>
+  <line x1="530" y1="885" x2="580" y2="885" class="wire audio"/>
+  <text x="590" y="890" class="small">扬声器</text>
+</svg>

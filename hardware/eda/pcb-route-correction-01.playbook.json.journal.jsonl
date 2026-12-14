@@ -1,0 +1,24 @@
+{"playbookSha256":"c2a299e6a653e8876bfae7c70adc10e3e42d30efe18235d653ac748132a92e7b","name":"小北主板 DRC 修正 01","project":"5b9361b957d04646b07f6127c20aa425","startedAt":"2026-12-05T14:56:13+08:00"}
+{"playbookSha256":"c2a299e6a653e8876bfae7c70adc10e3e42d30efe18235d653ac748132a92e7b","name":"小北主板 DRC 修正 01","project":"5b9361b957d04646b07f6127c20aa425","startedAt":"2026-12-05T14:56:20+08:00"}
+{"idx":1,"id":"delete-button-old-bottom","status":"ok","ms":100}
+{"idx":2,"id":"delete-button-old-top-stub","status":"ok","ms":66}
+{"idx":3,"id":"delete-button-old-via","status":"ok","ms":62}
+{"idx":4,"id":"delete-gnd-r1-old-track","status":"ok","ms":56}
+{"idx":5,"id":"delete-gnd-c3-old-track","status":"ok","ms":65}
+{"idx":6,"id":"delete-gnd-r1-old-via","status":"ok","ms":56}
+{"idx":7,"id":"delete-gnd-c3-old-via","status":"ok","ms":59}
+{"idx":8,"id":"delete-scl-old-crossing","status":"ok","ms":62}
+{"idx":9,"id":"button-c3-top-a","status":"ok","ms":53}
+{"idx":10,"id":"button-c3-top-b","status":"ok","ms":47}
+{"idx":11,"id":"button-c3-top-c","status":"ok","ms":53}
+{"idx":12,"id":"button-c3-top-d","status":"ok","ms":46}
+{"idx":13,"id":"gnd-r1-new-a","status":"ok","ms":59}
+{"idx":14,"id":"gnd-r1-new-b","status":"ok","ms":50}
+{"idx":15,"id":"gnd-r1-new-via","status":"ok","ms":21}
+{"idx":16,"id":"gnd-c3-new-a","status":"ok","ms":59}
+{"idx":17,"id":"gnd-c3-new-b","status":"ok","ms":51}
+{"idx":18,"id":"gnd-c3-new-via","status":"ok","ms":22}
+{"idx":19,"id":"scl-new-bottom-left","status":"ok","ms":130}
+{"idx":20,"id":"scl-new-via-left","status":"ok","ms":22}
+{"idx":21,"id":"scl-new-top-jumper","status":"ok","ms":62}
+{"idx":22,"id":"scl-new-via-right","status":"ok","ms":22}

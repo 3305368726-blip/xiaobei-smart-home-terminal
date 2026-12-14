@@ -1,0 +1,14 @@
+{"playbookSha256":"b608a39aca40d08205421d62ec400bc877174ab93f5815d6ffe29a55dfd9b798","name":"小北主板原理图器件放置","project":"5b9361b957d04646b07f6127c20aa425","startedAt":"2026-12-05T14:13:45+08:00"}
+{"idx":1,"id":"place-devkit","status":"ok","ms":1806}
+{"idx":2,"id":"place-mic-module","status":"ok","ms":1277}
+{"idx":3,"id":"place-oled","status":"ok","ms":1449}
+{"idx":4,"id":"place-max98357-header","status":"ok","ms":1607}
+{"idx":5,"id":"place-button-header","status":"ok","ms":1323}
+{"idx":6,"id":"place-speaker-terminal","status":"ok","ms":1624}
+{"idx":7,"id":"place-bulk-cap","status":"ok","ms":1399}
+{"idx":8,"id":"place-max-decoupling","status":"ok","ms":1591}
+{"idx":9,"id":"place-button-debounce","status":"ok","ms":822}
+{"idx":10,"id":"place-3v3-bulk","status":"ok","ms":1463}
+{"idx":11,"id":"place-button-pulldown","status":"ok","ms":1357}
+{"idx":12,"id":"place-sda-pullup","status":"ok","ms":1509}
+{"idx":13,"id":"place-scl-pullup","status":"ok","ms":746}

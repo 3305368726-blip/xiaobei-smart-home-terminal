@@ -1,0 +1,6077 @@
+{
+  "components": [
+    {
+      "primitiveId": "f7faeb1ca728da50",
+      "uniqueId": "gge7",
+      "designator": "C1",
+      "name": "={Value}",
+      "device": "RYHS10V470UF6*9",
+      "layer": 1,
+      "x": 2050,
+      "y": 2550,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1920.98,
+        "minY": 2420.98,
+        "maxX": 2179.02,
+        "maxY": 2679.02
+      },
+      "pads": [
+        {
+          "primitiveId": "f7faeb1ca728da50e14",
+          "padNumber": "2",
+          "net": "GND",
+          "layer": 12,
+          "x": 2099.2,
+          "y": 2550,
+          "width": 68.9,
+          "height": 68.9,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            68.9,
+            68.9
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            43.308
+          ],
+          "holeOffsetX": 0.003,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetX is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 433.08,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "f7faeb1ca728da50e15",
+          "padNumber": "1",
+          "net": "+5V",
+          "layer": 12,
+          "x": 2000.8,
+          "y": 2550,
+          "width": 68.9,
+          "height": 68.9,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            68.9,
+            68.9
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            43.308
+          ],
+          "holeOffsetX": -0.003,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetX is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 433.08,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "91fc6398777a6099",
+      "uniqueId": "gge8",
+      "designator": "C2",
+      "name": "={Manufacturer Part}",
+      "device": "100nF/0603/50V",
+      "layer": 1,
+      "x": 1949.998,
+      "y": 2379.9985,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1890.2769998359988,
+        "minY": 2347.0445,
+        "maxX": 2009.7230000410136,
+        "maxY": 2412.9555
+      },
+      "pads": [
+        {
+          "primitiveId": "91fc6398777a6099e14",
+          "padNumber": "2",
+          "net": "GND",
+          "layer": 1,
+          "x": 1977.6,
+          "y": 2380,
+          "width": 31.5,
+          "height": 35.4,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.5,
+            35.4,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "91fc6398777a6099e15",
+          "padNumber": "1",
+          "net": "+5V",
+          "layer": 1,
+          "x": 1922.4,
+          "y": 2380,
+          "width": 31.5,
+          "height": 35.4,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.5,
+            35.4,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "c0c77330b55cc0ea",
+      "uniqueId": "gge9",
+      "designator": "C3",
+      "name": "={Manufacturer Part}",
+      "device": "100nF/0603/50V",
+      "layer": 1,
+      "x": 1599.998,
+      "y": 899.9985000000001,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1540.2769998359988,
+        "minY": 867.0445000000001,
+        "maxX": 1659.7230000410136,
+        "maxY": 932.9555
+      },
+      "pads": [
+        {
+          "primitiveId": "c0c77330b55cc0eae14",
+          "padNumber": "2",
+          "net": "GND",
+          "layer": 1,
+          "x": 1627.6,
+          "y": 900,
+          "width": 31.5,
+          "height": 35.4,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.5,
+            35.4,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "c0c77330b55cc0eae15",
+          "padNumber": "1",
+          "net": "BUTTON",
+          "layer": 1,
+          "x": 1572.4,
+          "y": 900,
+          "width": 31.5,
+          "height": 35.4,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.5,
+            35.4,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "d6203d5f800efe35",
+      "uniqueId": "gge10",
+      "designator": "C4",
+      "name": "={Value}",
+      "device": "C2012X7S1E106K125AC",
+      "layer": 1,
+      "x": 1600,
+      "y": 600,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1519.693,
+        "minY": 561.425,
+        "maxX": 1680.307,
+        "maxY": 638.575
+      },
+      "pads": [
+        {
+          "primitiveId": "d6203d5f800efe35e15",
+          "padNumber": "2",
+          "net": "GND",
+          "layer": 1,
+          "x": 1639.4,
+          "y": 600,
+          "width": 55.5,
+          "height": 53.1,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            55.5,
+            53.1,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d6203d5f800efe35e16",
+          "padNumber": "1",
+          "net": "+3V3",
+          "layer": 1,
+          "x": 1560.6,
+          "y": 600,
+          "width": 55.5,
+          "height": 53.1,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            55.5,
+            53.1,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "d2ad2a7ee87dca60",
+      "uniqueId": "gge3",
+      "designator": "DS1",
+      "name": "={Manufacturer Part}",
+      "device": "0.96OLED_4P_MODULE_JX",
+      "layer": 1,
+      "x": 2850.0045,
+      "y": 2061.745,
+      "rotation": 0,
+      "bbox": {
+        "minX": 2254.4035,
+        "minY": 974.0999999999999,
+        "maxX": 3445.5964999999997,
+        "maxY": 2125.9
+      },
+      "pads": [
+        {
+          "primitiveId": "d2ad2a7ee87dca60e33",
+          "padNumber": "4",
+          "net": "OLED_SDA",
+          "layer": 12,
+          "x": 3000,
+          "y": 2061.8,
+          "width": 65,
+          "height": 65,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            65,
+            65
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            39.37
+          ],
+          "holeOffsetX": -0.006,
+          "holeOffsetY": 0.012,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetX is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 393.7,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d2ad2a7ee87dca60e34",
+          "padNumber": "3",
+          "net": "OLED_SCL",
+          "layer": 12,
+          "x": 2900,
+          "y": 2061.8,
+          "width": 65,
+          "height": 65,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            65,
+            65
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            39.37
+          ],
+          "holeOffsetX": -0.006,
+          "holeOffsetY": 0.012,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetX is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 393.7,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d2ad2a7ee87dca60e35",
+          "padNumber": "2",
+          "net": "+3V3",
+          "layer": 12,
+          "x": 2800,
+          "y": 2061.8,
+          "width": 65,
+          "height": 65,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            65,
+            65
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            39.37
+          ],
+          "holeOffsetX": -0.006,
+          "holeOffsetY": 0.012,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetX is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 393.7,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d2ad2a7ee87dca60e36",
+          "padNumber": "1",
+          "net": "GND",
+          "layer": 12,
+          "x": 2700,
+          "y": 2061.7,
+          "width": 65,
+          "height": 65,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            65,
+            65
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            39.37
+          ],
+          "holeOffsetX": -0.006,
+          "holeOffsetY": 0.012,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetX is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 393.7,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "368ff7b8928ebb0e",
+      "uniqueId": "gge6",
+      "designator": "J2",
+      "name": "={Manufacturer Part}",
+      "device": "KF2EDGK-5.08-2P",
+      "layer": 1,
+      "x": 3685,
+      "y": 1019.684,
+      "rotation": 0,
+      "bbox": {
+        "minX": 3452.441,
+        "minY": 827.677,
+        "maxX": 3917.559,
+        "maxY": 1172.323
+      },
+      "pads": [
+        {
+          "primitiveId": "368ff7b8928ebb0ee19",
+          "padNumber": "2",
+          "net": "SPK_N",
+          "layer": 12,
+          "x": 3785,
+          "y": 1019.7,
+          "width": 118.1,
+          "height": 118.1,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            118.1,
+            118.1
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            78.74
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 787.4,
+            "centerX": 3785,
+            "centerY": 1019.7,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "368ff7b8928ebb0ee20",
+          "padNumber": "1",
+          "net": "SPK_P",
+          "layer": 12,
+          "x": 3585,
+          "y": 1019.7,
+          "width": 118.1,
+          "height": 118.1,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            118.1,
+            118.1
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            78.74
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 787.4,
+            "centerX": 3585,
+            "centerY": 1019.7,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "d16876f1fdbeb705",
+      "uniqueId": "gge4",
+      "designator": "J3",
+      "name": "={Manufacturer Part}",
+      "device": "SSA-107-S-T",
+      "layer": 1,
+      "x": 1800,
+      "y": 2100,
+      "rotation": 90,
+      "bbox": {
+        "minX": 1745,
+        "minY": 1729.253,
+        "maxX": 1855,
+        "maxY": 2470.7470000000003
+      },
+      "pads": [
+        {
+          "primitiveId": "d16876f1fdbeb705e15",
+          "padNumber": "7",
+          "net": "+5V",
+          "layer": 12,
+          "x": 1800,
+          "y": 2400,
+          "width": 63,
+          "height": 63,
+          "rotation": 90,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            35.434
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 354.34,
+            "centerX": 1800,
+            "centerY": 2400,
+            "rotationDeg": 90,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d16876f1fdbeb705e16",
+          "padNumber": "6",
+          "net": "GND",
+          "layer": 12,
+          "x": 1800,
+          "y": 2300,
+          "width": 63,
+          "height": 63,
+          "rotation": 90,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            35.434
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 354.34,
+            "centerX": 1800,
+            "centerY": 2300,
+            "rotationDeg": 90,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d16876f1fdbeb705e17",
+          "padNumber": "5",
+          "net": "",
+          "layer": 12,
+          "x": 1800,
+          "y": 2200,
+          "width": 63,
+          "height": 63,
+          "rotation": 90,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            35.434
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 354.34,
+            "centerX": 1800,
+            "centerY": 2200,
+            "rotationDeg": 90,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d16876f1fdbeb705e18",
+          "padNumber": "4",
+          "net": "",
+          "layer": 12,
+          "x": 1800,
+          "y": 2100,
+          "width": 63,
+          "height": 63,
+          "rotation": 90,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            35.434
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 354.34,
+            "centerX": 1800,
+            "centerY": 2100,
+            "rotationDeg": 90,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d16876f1fdbeb705e19",
+          "padNumber": "3",
+          "net": "AMP_DIN",
+          "layer": 12,
+          "x": 1800,
+          "y": 2000,
+          "width": 63,
+          "height": 63,
+          "rotation": 90,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            35.434
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 354.34,
+            "centerX": 1800,
+            "centerY": 2000,
+            "rotationDeg": 90,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d16876f1fdbeb705e20",
+          "padNumber": "2",
+          "net": "AMP_BCLK",
+          "layer": 12,
+          "x": 1800,
+          "y": 1900,
+          "width": 63,
+          "height": 63,
+          "rotation": 90,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            35.434
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 354.34,
+            "centerX": 1800,
+            "centerY": 1900,
+            "rotationDeg": 90,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "d16876f1fdbeb705e21",
+          "padNumber": "1",
+          "net": "AMP_LRC",
+          "layer": 12,
+          "x": 1800,
+          "y": 1800,
+          "width": 63.00000000000001,
+          "height": 63.00000000000001,
+          "rotation": 90,
+          "shape": [
+            "RECT",
+            63,
+            63,
+            0
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            35.434
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 354.34,
+            "centerX": 1800,
+            "centerY": 1800,
+            "rotationDeg": 90,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "7d9afaf7956425af",
+      "uniqueId": "gge14",
+      "designator": "J4",
+      "name": "={Manufacturer Part}",
+      "device": "SMC-1-02-1-GT",
+      "layer": 1,
+      "x": 2000,
+      "y": 1800,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1885,
+        "minY": 1745,
+        "maxX": 2115,
+        "maxY": 1855
+      },
+      "pads": [
+        {
+          "primitiveId": "7d9afaf7956425afe9",
+          "padNumber": "2",
+          "net": "SPK_N",
+          "layer": 12,
+          "x": 2050,
+          "y": 1800,
+          "width": 70.9,
+          "height": 70.9,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            70.9,
+            70.9
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            39.37
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 393.7,
+            "centerX": 2050,
+            "centerY": 1800,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "7d9afaf7956425afe10",
+          "padNumber": "1",
+          "net": "SPK_P",
+          "layer": 12,
+          "x": 1950,
+          "y": 1800,
+          "width": 70.9,
+          "height": 70.9,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            70.9,
+            70.9,
+            0
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            39.37
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 393.7,
+            "centerX": 1950,
+            "centerY": 1800,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "929469ad6e4eeaae",
+      "uniqueId": "gge11",
+      "designator": "R1",
+      "name": "={Value}",
+      "device": "RC0603FR-0710KP",
+      "layer": 1,
+      "x": 1600,
+      "y": 1000,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1542.469,
+        "minY": 970.992,
+        "maxX": 1657.531,
+        "maxY": 1029.008
+      },
+      "pads": [
+        {
+          "primitiveId": "929469ad6e4eeaaee7",
+          "padNumber": "2",
+          "net": "BUTTON",
+          "layer": 1,
+          "x": 1629.7,
+          "y": 1000,
+          "width": 31.8,
+          "height": 34,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.8,
+            34,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "929469ad6e4eeaaee8",
+          "padNumber": "1",
+          "net": "GND",
+          "layer": 1,
+          "x": 1570.3,
+          "y": 1000,
+          "width": 31.8,
+          "height": 34,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.8,
+            34,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "8b93cfdad18ff208",
+      "uniqueId": "gge12",
+      "designator": "R2",
+      "name": "={Value}",
+      "device": "HoLTT0603-1/10W-4.7K-1%",
+      "layer": 1,
+      "x": 1600,
+      "y": 2150,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1542.469,
+        "minY": 2120.992,
+        "maxX": 1657.531,
+        "maxY": 2179.008
+      },
+      "pads": [
+        {
+          "primitiveId": "8b93cfdad18ff208e7",
+          "padNumber": "2",
+          "net": "OLED_SDA",
+          "layer": 1,
+          "x": 1629.7,
+          "y": 2150,
+          "width": 31.8,
+          "height": 34,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.8,
+            34,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "8b93cfdad18ff208e8",
+          "padNumber": "1",
+          "net": "+3V3",
+          "layer": 1,
+          "x": 1570.3,
+          "y": 2150,
+          "width": 31.8,
+          "height": 34,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.8,
+            34,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "740b27f4129ff299",
+      "uniqueId": "gge13",
+      "designator": "R3",
+      "name": "={Value}",
+      "device": "HoLTT0603-1/10W-4.7K-1%",
+      "layer": 1,
+      "x": 1600,
+      "y": 2250,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1542.469,
+        "minY": 2220.992,
+        "maxX": 1657.531,
+        "maxY": 2279.008
+      },
+      "pads": [
+        {
+          "primitiveId": "740b27f4129ff299e7",
+          "padNumber": "2",
+          "net": "OLED_SCL",
+          "layer": 1,
+          "x": 1629.7,
+          "y": 2250,
+          "width": 31.8,
+          "height": 34,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.8,
+            34,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "740b27f4129ff299e8",
+          "padNumber": "1",
+          "net": "+3V3",
+          "layer": 1,
+          "x": 1570.3,
+          "y": 2250,
+          "width": 31.8,
+          "height": 34,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            31.8,
+            34,
+            0
+          ],
+          "specialPad": [],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "48924cee1b95e380",
+      "uniqueId": "gge1",
+      "designator": "U1",
+      "name": "={Manufacturer Part}",
+      "device": "ESP32-S3-DEVKITC-1-N8R8",
+      "layer": 1,
+      "x": 945.0075000000002,
+      "y": 1564.999,
+      "rotation": 180,
+      "bbox": {
+        "minX": 439.99249999999995,
+        "minY": 209.99899999999997,
+        "maxX": 1450.0075000000004,
+        "maxY": 2940.0009999999997
+      },
+      "pads": [
+        {
+          "primitiveId": "48924cee1b95e380e54",
+          "padNumber": "44",
+          "net": "GND",
+          "layer": 12,
+          "x": 495,
+          "y": 515,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e55",
+          "padNumber": "43",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 615,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e56",
+          "padNumber": "42",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 715,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e57",
+          "padNumber": "41",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 815,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e58",
+          "padNumber": "40",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 915,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e59",
+          "padNumber": "39",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1015,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e60",
+          "padNumber": "38",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1115,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e61",
+          "padNumber": "37",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1215,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e62",
+          "padNumber": "36",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1315,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e63",
+          "padNumber": "35",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1415,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e64",
+          "padNumber": "34",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1515,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e65",
+          "padNumber": "33",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1615,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e66",
+          "padNumber": "32",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1715,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e67",
+          "padNumber": "31",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1815,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e68",
+          "padNumber": "30",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 1915,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e69",
+          "padNumber": "29",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 2015,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e70",
+          "padNumber": "28",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 2115,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e71",
+          "padNumber": "27",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 2215,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e72",
+          "padNumber": "26",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 2315,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e73",
+          "padNumber": "25",
+          "net": "",
+          "layer": 12,
+          "x": 495,
+          "y": 2415,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e74",
+          "padNumber": "24",
+          "net": "GND",
+          "layer": 12,
+          "x": 495,
+          "y": 2515,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e75",
+          "padNumber": "23",
+          "net": "GND",
+          "layer": 12,
+          "x": 495,
+          "y": 2615,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": -0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e76",
+          "padNumber": "22",
+          "net": "GND",
+          "layer": 12,
+          "x": 1395,
+          "y": 2615,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e77",
+          "padNumber": "21",
+          "net": "+5V",
+          "layer": 12,
+          "x": 1395,
+          "y": 2515,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e78",
+          "padNumber": "20",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 2415,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e79",
+          "padNumber": "19",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 2315,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e80",
+          "padNumber": "18",
+          "net": "OLED_SCL",
+          "layer": 12,
+          "x": 1395,
+          "y": 2215,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e81",
+          "padNumber": "17",
+          "net": "OLED_SDA",
+          "layer": 12,
+          "x": 1395,
+          "y": 2115,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e82",
+          "padNumber": "16",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 2015,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e83",
+          "padNumber": "15",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 1915,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e84",
+          "padNumber": "14",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 1815,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e85",
+          "padNumber": "13",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 1715,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e86",
+          "padNumber": "12",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 1615,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e87",
+          "padNumber": "11",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 1515,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e88",
+          "padNumber": "10",
+          "net": "AMP_DIN",
+          "layer": 12,
+          "x": 1395,
+          "y": 1415,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e89",
+          "padNumber": "9",
+          "net": "AMP_LRC",
+          "layer": 12,
+          "x": 1395,
+          "y": 1315,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e90",
+          "padNumber": "8",
+          "net": "AMP_BCLK",
+          "layer": 12,
+          "x": 1395,
+          "y": 1215,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e91",
+          "padNumber": "7",
+          "net": "BUTTON",
+          "layer": 12,
+          "x": 1395,
+          "y": 1115,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e92",
+          "padNumber": "6",
+          "net": "MIC_DATA",
+          "layer": 12,
+          "x": 1395,
+          "y": 1015,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e93",
+          "padNumber": "5",
+          "net": "MIC_WS",
+          "layer": 12,
+          "x": 1395,
+          "y": 915,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e94",
+          "padNumber": "4",
+          "net": "MIC_BCLK",
+          "layer": 12,
+          "x": 1395,
+          "y": 815,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e95",
+          "padNumber": "3",
+          "net": "",
+          "layer": 12,
+          "x": 1395,
+          "y": 715,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e96",
+          "padNumber": "2",
+          "net": "+3V3",
+          "layer": 12,
+          "x": 1395,
+          "y": 615,
+          "width": 60,
+          "height": 60,
+          "rotation": 180,
+          "shape": [
+            "ELLIPSE",
+            60,
+            60
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "48924cee1b95e380e97",
+          "padNumber": "1",
+          "net": "+3V3",
+          "layer": 12,
+          "x": 1395,
+          "y": 515,
+          "width": 60.00000000000001,
+          "height": 60.00000000000001,
+          "rotation": 180,
+          "shape": [
+            "RECT",
+            60,
+            60,
+            0
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            36
+          ],
+          "holeOffsetX": 0.001,
+          "holeOffsetY": -0.002,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "unknown",
+            "reason": "holeOffsetY is nonzero and its unit is unverified",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 360,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "b480b96c48c273d1",
+      "uniqueId": "gge5",
+      "designator": "J1",
+      "name": "={Manufacturer Part}",
+      "device": "316-83-103-41-008101",
+      "layer": 1,
+      "x": 1700,
+      "y": 1150,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1546.953,
+        "minY": 1096.953,
+        "maxX": 1853.047,
+        "maxY": 1203.047
+      },
+      "pads": [
+        {
+          "primitiveId": "b480b96c48c273d1e10",
+          "padNumber": "1",
+          "net": "+3V3",
+          "layer": 12,
+          "x": 1600,
+          "y": 1150,
+          "width": 44.3,
+          "height": 44.3,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            44.3,
+            44.3,
+            0
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            29.528
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 295.28,
+            "centerX": 1600,
+            "centerY": 1150,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "b480b96c48c273d1e11",
+          "padNumber": "2",
+          "net": "GND",
+          "layer": 12,
+          "x": 1700,
+          "y": 1150,
+          "width": 44.3,
+          "height": 44.3,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            44.3,
+            44.3
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            29.528
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 295.28,
+            "centerX": 1700,
+            "centerY": 1150,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "b480b96c48c273d1e12",
+          "padNumber": "3",
+          "net": "BUTTON",
+          "layer": 12,
+          "x": 1800,
+          "y": 1150,
+          "width": 44.3,
+          "height": 44.3,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            44.3,
+            44.3
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            29.528
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 295.28,
+            "centerX": 1800,
+            "centerY": 1150,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    },
+    {
+      "primitiveId": "dcb888381c87e352",
+      "uniqueId": "gge15",
+      "designator": "J5",
+      "name": "={Manufacturer Part}",
+      "device": "SSW-106-01-F-S",
+      "layer": 1,
+      "x": 1899.9995,
+      "y": 731.3009999999999,
+      "rotation": 0,
+      "bbox": {
+        "minX": 1585.9455,
+        "minY": 677.0889999999999,
+        "maxX": 2214.0544999999997,
+        "maxY": 822.9110000000001
+      },
+      "pads": [
+        {
+          "primitiveId": "dcb888381c87e352ie15",
+          "padNumber": "6",
+          "net": "MIC_DATA",
+          "layer": 12,
+          "x": 2150,
+          "y": 731.3,
+          "width": 63,
+          "height": 63,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            40.158
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 401.58,
+            "centerX": 2150,
+            "centerY": 731.3,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "dcb888381c87e352ie16",
+          "padNumber": "5",
+          "net": "MIC_WS",
+          "layer": 12,
+          "x": 2050,
+          "y": 731.3,
+          "width": 63,
+          "height": 63,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            40.158
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 401.58,
+            "centerX": 2050,
+            "centerY": 731.3,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "dcb888381c87e352ie17",
+          "padNumber": "4",
+          "net": "MIC_BCLK",
+          "layer": 12,
+          "x": 1950,
+          "y": 731.3,
+          "width": 63,
+          "height": 63,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            40.158
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 401.58,
+            "centerX": 1950,
+            "centerY": 731.3,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "dcb888381c87e352ie18",
+          "padNumber": "3",
+          "net": "GND",
+          "layer": 12,
+          "x": 1850,
+          "y": 731.3,
+          "width": 63,
+          "height": 63,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            40.158
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 401.58,
+            "centerX": 1850,
+            "centerY": 731.3,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "dcb888381c87e352ie19",
+          "padNumber": "2",
+          "net": "GND",
+          "layer": 12,
+          "x": 1750,
+          "y": 731.3,
+          "width": 63,
+          "height": 63,
+          "rotation": 0,
+          "shape": [
+            "ELLIPSE",
+            63,
+            63
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            40.158
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 401.58,
+            "centerX": 1750,
+            "centerY": 731.3,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        },
+        {
+          "primitiveId": "dcb888381c87e352ie20",
+          "padNumber": "1",
+          "net": "+3V3",
+          "layer": 12,
+          "x": 1650,
+          "y": 731.3,
+          "width": 70.9,
+          "height": 63,
+          "rotation": 0,
+          "shape": [
+            "RECT",
+            70.9,
+            63,
+            0
+          ],
+          "specialPad": [],
+          "hole": [
+            "ROUND",
+            40.158
+          ],
+          "holeOffsetX": 0,
+          "holeOffsetY": 0,
+          "holeRotation": 0,
+          "metallization": true,
+          "holeGeometry": {
+            "status": "available",
+            "kind": "ROUND",
+            "units": "mil",
+            "plated": true,
+            "diameterMil": 401.58,
+            "centerX": 1650,
+            "centerY": 731.3,
+            "model": "circle"
+          },
+          "specialPadPresent": false,
+          "availability": {
+            "hole": "available",
+            "holeOffsetX": "available",
+            "holeOffsetY": "available",
+            "holeRotation": "available",
+            "shape": "available",
+            "specialPad": "available"
+          }
+        }
+      ],
+      "availability": {
+        "bbox": "available",
+        "pads": "available"
+      }
+    }
+  ],
+  "componentsAvailability": "available",
+  "outline": {
+    "bbox": {
+      "minX": -5,
+      "minY": -5,
+      "maxX": 3942,
+      "maxY": 3155
+    },
+    "points": [
+      [
+        118,
+        0
+      ],
+      [
+        113.88185938910489,
+        0.0718824117466852
+      ],
+      [
+        109.76873609819322,
+        0.28744206934072736
+      ],
+      [
+        105.6656413344169,
+        0.6464163465437309
+      ],
+      [
+        101.57757408671229,
+        1.1483678884946897
+      ],
+      [
+        97.50951503530223,
+        1.7926851445594423
+      ],
+      [
+        93.4664204835044,
+        2.5785831134109145
+      ],
+      [
+        89.45321631923923,
+        3.5051042994324035
+      ],
+      [
+        85.47479201359411,
+        4.571119879278356
+      ],
+      [
+        81.53599466375621,
+        5.775331077171856
+      ],
+      [
+        77.64162308757108,
+        7.116270747262789
+      ],
+      [
+        73.79642197692237,
+        8.592305161119071
+      ],
+      [
+        70.00507611705558,
+        10.201635998173074
+      ],
+      [
+        66.27220467888884,
+        11.942302536698293
+      ],
+      [
+        62.60235559126491,
+        13.812184042646592
+      ],
+      [
+        59.00000000000002,
+        15.809002353436213
+      ],
+      [
+        55.469526820481825,
+        17.930324653541717
+      ],
+      [
+        52.01523739045189,
+        20.173566438505063
+      ],
+      [
+        48.64134022948818,
+        22.535994663756185
+      ],
+      [
+        45.351945911572315,
+        25.014731074406797
+      ],
+      [
+        42.15106205698835,
+        27.606755711960588
+      ],
+      [
+        39.042588449654716,
+        30.308910593667463
+      ],
+      [
+        36.030312285838306,
+        33.11790356003917
+      ],
+      [
+        33.11790356003918,
+        36.03031228583829
+      ],
+      [
+        30.30891059366749,
+        39.0425884496547
+      ],
+      [
+        27.606755711960602,
+        42.15106205698834
+      ],
+      [
+        25.01473107440681,
+        45.3519459115723
+      ],
+      [
+        22.5359946637562,
+        48.64134022948815
+      ],
+      [
+        20.173566438505077,
+        52.01523739045186
+      ],
+      [
+        17.93032465354173,
+        55.46952682048182
+      ],
+      [
+        15.809002353436242,
+        58.99999999999995
+      ],
+      [
+        13.812184042646606,
+        62.60235559126489
+      ],
+      [
+        11.942302536698307,
+        66.27220467888883
+      ],
+      [
+        10.201635998173074,
+        70.00507611705558
+      ],
+      [
+        8.592305161119086,
+        73.79642197692235
+      ],
+      [
+        7.116270747262803,
+        77.64162308757108
+      ],
+      [
+        5.77533107717187,
+        81.53599466375618
+      ],
+      [
+        4.571119879278356,
+        85.47479201359408
+      ],
+      [
+        3.5051042994324035,
+        89.4532163192392
+      ],
+      [
+        2.5785831134109287,
+        93.46642048350435
+      ],
+      [
+        1.7926851445594423,
+        97.50951503530223
+      ],
+      [
+        1.1483678884946897,
+        101.57757408671225
+      ],
+      [
+        0.6464163465437309,
+        105.6656413344169
+      ],
+      [
+        0.28744206934072736,
+        109.76873609819319
+      ],
+      [
+        0.0718824117466852,
+        113.88185938910486
+      ],
+      [
+        0,
+        118
+      ],
+      [
+        0,
+        3032
+      ],
+      [
+        0.0718824117466852,
+        3036.1181406108954
+      ],
+      [
+        0.28744206934072736,
+        3040.231263901807
+      ],
+      [
+        0.6464163465437309,
+        3044.3343586655833
+      ],
+      [
+        1.1483678884946897,
+        3048.422425913288
+      ],
+      [
+        1.7926851445594423,
+        3052.4904849646978
+      ],
+      [
+        2.5785831134109145,
+        3056.5335795164956
+      ],
+      [
+        3.5051042994324035,
+        3060.5467836807607
+      ],
+      [
+        4.571119879278356,
+        3064.525207986406
+      ],
+      [
+        5.77533107717187,
+        3068.4640053362436
+      ],
+      [
+        7.116270747262803,
+        3072.358376912429
+      ],
+      [
+        8.592305161119086,
+        3076.2035780230776
+      ],
+      [
+        10.201635998173103,
+        3079.9949238829445
+      ],
+      [
+        11.942302536698307,
+        3083.727795321111
+      ],
+      [
+        13.812184042646606,
+        3087.3976444087352
+      ],
+      [
+        15.809002353436213,
+        3091
+      ],
+      [
+        17.93032465354173,
+        3094.530473179518
+      ],
+      [
+        20.173566438505077,
+        3097.984762609548
+      ],
+      [
+        22.5359946637562,
+        3101.3586597705116
+      ],
+      [
+        25.01473107440681,
+        3104.6480540884277
+      ],
+      [
+        27.606755711960602,
+        3107.8489379430116
+      ],
+      [
+        30.30891059366749,
+        3110.957411550345
+      ],
+      [
+        33.11790356003918,
+        3113.969687714162
+      ],
+      [
+        36.030312285838306,
+        3116.882096439961
+      ],
+      [
+        39.042588449654716,
+        3119.6910894063326
+      ],
+      [
+        42.15106205698835,
+        3122.3932442880396
+      ],
+      [
+        45.351945911572315,
+        3124.985268925593
+      ],
+      [
+        48.64134022948818,
+        3127.4640053362436
+      ],
+      [
+        52.01523739045189,
+        3129.826433561495
+      ],
+      [
+        55.469526820481825,
+        3132.069675346458
+      ],
+      [
+        58.999999999999964,
+        3134.1909976465636
+      ],
+      [
+        62.60235559126491,
+        3136.1878159573535
+      ],
+      [
+        66.27220467888884,
+        3138.057697463302
+      ],
+      [
+        70.00507611705558,
+        3139.798364001827
+      ],
+      [
+        73.7964219769224,
+        3141.407694838881
+      ],
+      [
+        77.64162308757108,
+        3142.8837292527373
+      ],
+      [
+        81.53599466375621,
+        3144.224668922828
+      ],
+      [
+        85.47479201359411,
+        3145.4288801207217
+      ],
+      [
+        89.4532163192392,
+        3146.4948957005677
+      ],
+      [
+        93.4664204835044,
+        3147.421416886589
+      ],
+      [
+        97.50951503530223,
+        3148.2073148554405
+      ],
+      [
+        101.57757408671226,
+        3148.8516321115053
+      ],
+      [
+        105.6656413344169,
+        3149.353583653456
+      ],
+      [
+        109.76873609819322,
+        3149.7125579306594
+      ],
+      [
+        113.88185938910489,
+        3149.9281175882534
+      ],
+      [
+        118,
+        3150
+      ],
+      [
+        3819,
+        3150
+      ],
+      [
+        3823.1181406108954,
+        3149.9281175882534
+      ],
+      [
+        3827.231263901807,
+        3149.7125579306594
+      ],
+      [
+        3831.3343586655833,
+        3149.353583653456
+      ],
+      [
+        3835.422425913288,
+        3148.8516321115053
+      ],
+      [
+        3839.4904849646978,
+        3148.2073148554405
+      ],
+      [
+        3843.5335795164956,
+        3147.421416886589
+      ],
+      [
+        3847.5467836807607,
+        3146.4948957005677
+      ],
+      [
+        3851.525207986406,
+        3145.4288801207217
+      ],
+      [
+        3855.4640053362436,
+        3144.224668922828
+      ],
+      [
+        3859.358376912429,
+        3142.8837292527373
+      ],
+      [
+        3863.2035780230776,
+        3141.407694838881
+      ],
+      [
+        3866.9949238829445,
+        3139.798364001827
+      ],
+      [
+        3870.727795321111,
+        3138.057697463302
+      ],
+      [
+        3874.3976444087352,
+        3136.1878159573535
+      ],
+      [
+        3878,
+        3134.1909976465636
+      ],
+      [
+        3881.530473179518,
+        3132.069675346458
+      ],
+      [
+        3884.984762609548,
+        3129.826433561495
+      ],
+      [
+        3888.3586597705116,
+        3127.4640053362436
+      ],
+      [
+        3891.6480540884277,
+        3124.985268925593
+      ],
+      [
+        3894.8489379430116,
+        3122.3932442880396
+      ],
+      [
+        3897.957411550345,
+        3119.6910894063326
+      ],
+      [
+        3900.969687714162,
+        3116.882096439961
+      ],
+      [
+        3903.882096439961,
+        3113.969687714162
+      ],
+      [
+        3906.6910894063326,
+        3110.957411550345
+      ],
+      [
+        3909.3932442880396,
+        3107.8489379430116
+      ],
+      [
+        3911.985268925593,
+        3104.6480540884277
+      ],
+      [
+        3914.4640053362436,
+        3101.3586597705116
+      ],
+      [
+        3916.826433561495,
+        3097.984762609548
+      ],
+      [
+        3919.069675346458,
+        3094.530473179518
+      ],
+      [
+        3921.1909976465636,
+        3091
+      ],
+      [
+        3923.1878159573535,
+        3087.3976444087352
+      ],
+      [
+        3925.057697463302,
+        3083.727795321111
+      ],
+      [
+        3926.798364001827,
+        3079.9949238829445
+      ],
+      [
+        3928.407694838881,
+        3076.2035780230776
+      ],
+      [
+        3929.8837292527373,
+        3072.358376912429
+      ],
+      [
+        3931.224668922828,
+        3068.4640053362436
+      ],
+      [
+        3932.4288801207217,
+        3064.525207986406
+      ],
+      [
+        3933.4948957005677,
+        3060.5467836807607
+      ],
+      [
+        3934.421416886589,
+        3056.5335795164956
+      ],
+      [
+        3935.2073148554405,
+        3052.4904849646978
+      ],
+      [
+        3935.8516321115053,
+        3048.422425913288
+      ],
+      [
+        3936.353583653456,
+        3044.3343586655833
+      ],
+      [
+        3936.7125579306594,
+        3040.231263901807
+      ],
+      [
+        3936.9281175882534,
+        3036.118140610895
+      ],
+      [
+        3937,
+        3032
+      ],
+      [
+        3937,
+        118
+      ],
+      [
+        3936.9281175882534,
+        113.88185938910489
+      ],
+      [
+        3936.7125579306594,
+        109.76873609819322
+      ],
+      [
+        3936.353583653456,
+        105.66564133441689
+      ],
+      [
+        3935.8516321115053,
+        101.57757408671227
+      ],
+      [
+        3935.2073148554405,
+        97.50951503530221
+      ],
+      [
+        3934.421416886589,
+        93.4664204835044
+      ],
+      [
+        3933.4948957005677,
+        89.4532163192392
+      ],
+      [
+        3932.4288801207217,
+        85.4747920135941
+      ],
+      [
+        3931.224668922828,
+        81.53599466375621
+      ],
+      [
+        3929.8837292527373,
+        77.64162308757108
+      ],
+      [
+        3928.407694838881,
+        73.79642197692237
+      ],
+      [
+        3926.798364001827,
+        70.00507611705558
+      ],
+      [
+        3925.057697463302,
+        66.27220467888887
+      ],
+      [
+        3923.1878159573535,
+        62.60235559126488
+      ],
+      [
+        3921.1909976465636,
+        59
+      ],
+      [
+        3919.069675346458,
+        55.46952682048182
+      ],
+      [
+        3916.826433561495,
+        52.01523739045186
+      ],
+      [
+        3914.4640053362436,
+        48.641340229488165
+      ],
+      [
+        3911.985268925593,
+        45.35194591157233
+      ],
+      [
+        3909.3932442880396,
+        42.151062056988366
+      ],
+      [
+        3906.6910894063326,
+        39.042588449654716
+      ],
+      [
+        3903.882096439961,
+        36.03031228583832
+      ],
+      [
+        3900.969687714162,
+        33.11790356003917
+      ],
+      [
+        3897.957411550345,
+        30.308910593667463
+      ],
+      [
+        3894.8489379430116,
+        27.606755711960588
+      ],
+      [
+        3891.6480540884277,
+        25.014731074406797
+      ],
+      [
+        3888.3586597705116,
+        22.535994663756185
+      ],
+      [
+        3884.984762609548,
+        20.173566438505063
+      ],
+      [
+        3881.530473179518,
+        17.93032465354173
+      ],
+      [
+        3878,
+        15.809002353436227
+      ],
+      [
+        3874.3976444087352,
+        13.81218404264662
+      ],
+      [
+        3870.727795321111,
+        11.942302536698278
+      ],
+      [
+        3866.9949238829445,
+        10.201635998173089
+      ],
+      [
+        3863.2035780230776,
+        8.592305161119071
+      ],
+      [
+        3859.358376912429,
+        7.116270747262803
+      ],
+      [
+        3855.4640053362436,
+        5.77533107717187
+      ],
+      [
+        3851.525207986406,
+        4.571119879278356
+      ],
+      [
+        3847.5467836807607,
+        3.5051042994324035
+      ],
+      [
+        3843.5335795164956,
+        2.5785831134109287
+      ],
+      [
+        3839.4904849646978,
+        1.7926851445594423
+      ],
+      [
+        3835.422425913288,
+        1.1483678884946897
+      ],
+      [
+        3831.3343586655833,
+        0.6464163465437309
+      ],
+      [
+        3827.231263901807,
+        0.28744206934072736
+      ],
+      [
+        3823.1181406108954,
+        0.0718824117466852
+      ],
+      [
+        3819,
+        0
+      ]
+    ],
+    "source": "polygon",
+    "format": "arc-polyline"
+  },
+  "silk": [
+    {
+      "ID": "f7faeb1ca728da50e16",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "CAP-TH_BD6.3-P2.50-D0.6-FD-1",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "f7faeb1ca728da50",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "f7faeb1ca728da50e17",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "C1",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "f7faeb1ca728da50",
+      "CompLayer": 1,
+      "X": 1920.98,
+      "Y": 2684.02,
+      "BBox": {
+        "MinX": 1920.98,
+        "MinY": 2684.02,
+        "MaxX": 1963.18,
+        "MaxY": 2729.02
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "f7faeb1ca728da50e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "RYHS10V470UF6*9",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "f7faeb1ca728da50",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "91fc6398777a6099e17",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "C0603",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "91fc6398777a6099",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "91fc6398777a6099e18",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "C2",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "91fc6398777a6099",
+      "CompLayer": 1,
+      "X": 1890.277,
+      "Y": 2417.9555,
+      "BBox": {
+        "MinX": 1890.277,
+        "MinY": 2417.9555,
+        "MaxX": 1943.477,
+        "MaxY": 2462.9555
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "91fc6398777a6099e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "100nF/0603/50V",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "91fc6398777a6099",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "c0c77330b55cc0eae17",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "C0603",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "c0c77330b55cc0ea",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "c0c77330b55cc0eae18",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "C3",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "c0c77330b55cc0ea",
+      "CompLayer": 1,
+      "X": 1540.277,
+      "Y": 937.9555,
+      "BBox": {
+        "MinX": 1540.277,
+        "MinY": 937.9555,
+        "MaxX": 1593.477,
+        "MaxY": 982.9555
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "c0c77330b55cc0eae0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "100nF/0603/50V",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "c0c77330b55cc0ea",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d6203d5f800efe35e19",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "C0805",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "d6203d5f800efe35",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d6203d5f800efe35e20",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "C4",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "d6203d5f800efe35",
+      "CompLayer": 1,
+      "X": 1519.693,
+      "Y": 643.575,
+      "BBox": {
+        "MinX": 1519.693,
+        "MinY": 643.575,
+        "MaxX": 1574.093,
+        "MaxY": 688.575
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d6203d5f800efe35e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "C2012X7S1E106K125AC",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "d6203d5f800efe35",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d2ad2a7ee87dca60e37",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "0.96OLED_4P",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "d2ad2a7ee87dca60",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d2ad2a7ee87dca60e38",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "DS1",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "d2ad2a7ee87dca60",
+      "CompLayer": 1,
+      "X": 2254.4035,
+      "Y": 2130.9,
+      "BBox": {
+        "MinX": 2254.4035,
+        "MinY": 2130.9,
+        "MaxX": 2324.3035,
+        "MaxY": 2175.9
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d2ad2a7ee87dca60e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "0.96OLED_4P_MODULE_JX",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "d2ad2a7ee87dca60",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "368ff7b8928ebb0ee1",
+      "Kind": "attribute",
+      "Key": "Name",
+      "Text": "KF2EDGK-5.08-2P",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 67.5,
+      "CompID": "368ff7b8928ebb0e",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "368ff7b8928ebb0ee2",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "J2",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "368ff7b8928ebb0e",
+      "CompLayer": 1,
+      "X": 3452.441,
+      "Y": 1177.323,
+      "BBox": {
+        "MinX": 3452.441,
+        "MinY": 1177.323,
+        "MaxX": 3499.5409999999997,
+        "MaxY": 1222.323
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "368ff7b8928ebb0eee0",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "CONN-TH_2P-P5.08_DB2EVC-5.08-2P-BK",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "368ff7b8928ebb0e",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "368ff7b8928ebb0ee0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "KF2EDGK-5.08-2P",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "368ff7b8928ebb0e",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d16876f1fdbeb705e22",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "HDR-TH_7P-P2.54-V-F_1",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 90,
+      "FontSize": 45,
+      "CompID": "d16876f1fdbeb705",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d16876f1fdbeb705e23",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "J3",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 90,
+      "FontSize": 45,
+      "CompID": "d16876f1fdbeb705",
+      "CompLayer": 1,
+      "X": 1740,
+      "Y": 1729.253,
+      "BBox": {
+        "MinX": 1695,
+        "MinY": 1729.253,
+        "MaxX": 1740,
+        "MaxY": 1776.353
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "d16876f1fdbeb705e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "SSA-107-S-T",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 90,
+      "FontSize": 45,
+      "CompID": "d16876f1fdbeb705",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "7d9afaf7956425afe1",
+      "Kind": "attribute",
+      "Key": "Name",
+      "Text": "SMC-1-02-1-GT",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 67.5,
+      "CompID": "7d9afaf7956425af",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "7d9afaf7956425afe2",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "J4",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "7d9afaf7956425af",
+      "CompLayer": 1,
+      "X": 1885,
+      "Y": 1860,
+      "BBox": {
+        "MinX": 1885,
+        "MinY": 1860,
+        "MaxX": 1933.3000000000002,
+        "MaxY": 1905
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "7d9afaf7956425afee0",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "HDR-TH_2P-P2.54-V-F-4",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "7d9afaf7956425af",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "7d9afaf7956425afe0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "SMC-1-02-1-GT",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "7d9afaf7956425af",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "929469ad6e4eeaaee15",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "R0603",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "929469ad6e4eeaae",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "929469ad6e4eeaaee16",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "R1",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "929469ad6e4eeaae",
+      "CompLayer": 1,
+      "X": 1542.469,
+      "Y": 1034.008,
+      "BBox": {
+        "MinX": 1542.469,
+        "MinY": 1034.008,
+        "MaxX": 1583.469,
+        "MaxY": 1079.008
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "929469ad6e4eeaaee0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "RC0603FR-0710KP",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "929469ad6e4eeaae",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "8b93cfdad18ff208e15",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "R0603",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "8b93cfdad18ff208",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "8b93cfdad18ff208e16",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "R2",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "8b93cfdad18ff208",
+      "CompLayer": 1,
+      "X": 1542.469,
+      "Y": 2184.008,
+      "BBox": {
+        "MinX": 1542.469,
+        "MinY": 2184.008,
+        "MaxX": 1594.469,
+        "MaxY": 2229.008
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "8b93cfdad18ff208e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "HoLTT0603-1/10W-4.7K-1%",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "8b93cfdad18ff208",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "740b27f4129ff299e15",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "R0603",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "740b27f4129ff299",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "740b27f4129ff299e16",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "R3",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "740b27f4129ff299",
+      "CompLayer": 1,
+      "X": 1542.469,
+      "Y": 2284.008,
+      "BBox": {
+        "MinX": 1542.469,
+        "MinY": 2284.008,
+        "MaxX": 1594.469,
+        "MaxY": 2329.008
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "740b27f4129ff299e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "HoLTT0603-1/10W-4.7K-1%",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "740b27f4129ff299",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "48924cee1b95e380e98",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "CONN-TH_ESP32-S3-DEVKITC-1U-N8",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 180,
+      "FontSize": 45,
+      "CompID": "48924cee1b95e380",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "48924cee1b95e380e99",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "U1",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 180,
+      "FontSize": 45,
+      "CompID": "48924cee1b95e380",
+      "CompLayer": 1,
+      "X": 1450.0074999999997,
+      "Y": 204.999,
+      "BBox": {
+        "MinX": 1409.0075,
+        "MinY": 159.999,
+        "MaxX": 1450.0074999999997,
+        "MaxY": 204.999
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "48924cee1b95e380e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "ESP32-S3-DEVKITC-1-N8R8",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 180,
+      "FontSize": 45,
+      "CompID": "48924cee1b95e380",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "b480b96c48c273d1e13",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "HDR-TH_3P-P2.54-V-F_310-XX-103-61-001000",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "b480b96c48c273d1",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "b480b96c48c273d1e14",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "J1",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "b480b96c48c273d1",
+      "CompLayer": 1,
+      "X": 1535.158,
+      "Y": 1209.212,
+      "BBox": {
+        "MinX": 1535.158,
+        "MinY": 1209.212,
+        "MaxX": 1571.258,
+        "MaxY": 1254.212
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "b480b96c48c273d1e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "316-83-103-41-008101",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "b480b96c48c273d1",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "dcb888381c87e352e21",
+      "Kind": "attribute",
+      "Key": "Footprint",
+      "Text": "HDR-TH_6P-P2.54-V-F_4",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "dcb888381c87e352",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "dcb888381c87e352e22",
+      "Kind": "attribute",
+      "Key": "Designator",
+      "Text": "J5",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "dcb888381c87e352",
+      "CompLayer": 1,
+      "X": 1585.9455,
+      "Y": 827.9110000000001,
+      "BBox": {
+        "MinX": 1585.9455,
+        "MinY": 827.9110000000001,
+        "MaxX": 1633.0455000000002,
+        "MaxY": 872.9110000000001
+      },
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": true,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    },
+    {
+      "ID": "dcb888381c87e352e0",
+      "Kind": "attribute",
+      "Key": "Device",
+      "Text": "SSW-106-01-F-S",
+      "Layer": 3,
+      "Mirror": false,
+      "Reverse": false,
+      "Rotation": 0,
+      "FontSize": 45,
+      "CompID": "dcb888381c87e352",
+      "CompLayer": 1,
+      "X": 0,
+      "Y": 0,
+      "BBox": null,
+      "fontFamily": "default",
+      "lineWidth": 6,
+      "lineWidthAvailability": "available",
+      "lineWidthSource": "getState_LineWidth",
+      "visible": false,
+      "visibilityAvailability": "available",
+      "visibilitySource": "getState_ValueVisible",
+      "keyVisible": false,
+      "keyVisibilityAvailability": "available",
+      "keyVisibilitySource": "getState_KeyVisible"
+    }
+  ],
+  "copperLayers": 2,
+  "rules": {
+    "clearanceMil": 5.98,
+    "clearanceTrackTrackMil": 4.02,
+    "trackWidthMil": 10,
+    "powerWidthMil": 20,
+    "trackWidthMinMil": 5,
+    "viaDrillMil": 12.01,
+    "viaDiameterMil": 24.02,
+    "copperToEdgeMil": 11.8,
+    "zoneToEdgeMil": 10,
+    "holeToTrackMil": 6.93,
+    "slotToTrackMil": 11.81,
+    "spacingMil": {
+      "Board Outline↔Copper/Plane Zone": 10,
+      "Board Outline↔Fill Region/Teardrop": 11.8,
+      "Board Outline↔Hole": 6.93,
+      "Board Outline↔Line": 11.8,
+      "Board Outline↔SMD Pad": 11.8,
+      "Board Outline↔SMD Test Point": 11.8,
+      "Board Outline↔Slot Region": 11.8,
+      "Board Outline↔TH Pad": 11.8,
+      "Board Outline↔TH Test Point": 11.8,
+      "Board Outline↔Text/Image": 11.8,
+      "Board Outline↔Track": 11.8,
+      "Board Outline↔Via": 11.8,
+      "Copper/Plane Zone↔Board Outline": 10,
+      "Copper/Plane Zone↔Copper/Plane Zone": 10,
+      "Copper/Plane Zone↔Fill Region/Teardrop": 10,
+      "Copper/Plane Zone↔Hole": 10,
+      "Copper/Plane Zone↔Line": 10,
+      "Copper/Plane Zone↔SMD Pad": 10,
+      "Copper/Plane Zone↔SMD Test Point": 10,
+      "Copper/Plane Zone↔Slot Region": 10,
+      "Copper/Plane Zone↔TH Pad": 10,
+      "Copper/Plane Zone↔TH Test Point": 10,
+      "Copper/Plane Zone↔Text/Image": 10,
+      "Copper/Plane Zone↔Track": 10,
+      "Copper/Plane Zone↔Via": 10,
+      "Fill Region/Teardrop↔Board Outline": 11.8,
+      "Fill Region/Teardrop↔Copper/Plane Zone": 10,
+      "Fill Region/Teardrop↔Fill Region/Teardrop": 5.98,
+      "Fill Region/Teardrop↔Hole": 6.93,
+      "Fill Region/Teardrop↔Line": 6,
+      "Fill Region/Teardrop↔SMD Pad": 5.98,
+      "Fill Region/Teardrop↔SMD Test Point": 5.98,
+      "Fill Region/Teardrop↔Slot Region": 6,
+      "Fill Region/Teardrop↔TH Pad": 5.98,
+      "Fill Region/Teardrop↔TH Test Point": 5.98,
+      "Fill Region/Teardrop↔Text/Image": 6,
+      "Fill Region/Teardrop↔Track": 5.98,
+      "Fill Region/Teardrop↔Via": 5.98,
+      "Hole↔Board Outline": 6.93,
+      "Hole↔Copper/Plane Zone": 10,
+      "Hole↔Fill Region/Teardrop": 6.93,
+      "Hole↔Line": 6.93,
+      "Hole↔SMD Pad": 6.93,
+      "Hole↔SMD Test Point": 6.93,
+      "Hole↔Slot Region": 6.93,
+      "Hole↔TH Pad": 6.93,
+      "Hole↔TH Test Point": 6.93,
+      "Hole↔Text/Image": 6.93,
+      "Hole↔Track": 6.93,
+      "Hole↔Via": 6.93,
+      "Line↔Board Outline": 11.8,
+      "Line↔Copper/Plane Zone": 10,
+      "Line↔Fill Region/Teardrop": 6,
+      "Line↔Hole": 6.93,
+      "Line↔Line": 6,
+      "Line↔SMD Pad": 6,
+      "Line↔SMD Test Point": 6,
+      "Line↔Slot Region": 11.81,
+      "Line↔TH Pad": 6,
+      "Line↔TH Test Point": 6,
+      "Line↔Text/Image": 6,
+      "Line↔Track": 6,
+      "Line↔Via": 6,
+      "SMD Pad↔Board Outline": 11.8,
+      "SMD Pad↔Copper/Plane Zone": 10,
+      "SMD Pad↔Fill Region/Teardrop": 5.98,
+      "SMD Pad↔Hole": 6.93,
+      "SMD Pad↔Line": 6,
+      "SMD Pad↔SMD Pad": 5.98,
+      "SMD Pad↔SMD Test Point": 5.98,
+      "SMD Pad↔Slot Region": 6,
+      "SMD Pad↔TH Pad": 5.98,
+      "SMD Pad↔TH Test Point": 5.98,
+      "SMD Pad↔Text/Image": 6,
+      "SMD Pad↔Track": 5.98,
+      "SMD Pad↔Via": 5.98,
+      "SMD Test Point↔Board Outline": 11.8,
+      "SMD Test Point↔Copper/Plane Zone": 10,
+      "SMD Test Point↔Fill Region/Teardrop": 5.98,
+      "SMD Test Point↔Hole": 6.93,
+      "SMD Test Point↔Line": 6,
+      "SMD Test Point↔SMD Pad": 5.98,
+      "SMD Test Point↔SMD Test Point": 5.98,
+      "SMD Test Point↔Slot Region": 6,
+      "SMD Test Point↔TH Pad": 5.98,
+      "SMD Test Point↔TH Test Point": 5.98,
+      "SMD Test Point↔Text/Image": 6,
+      "SMD Test Point↔Track": 5.98,
+      "SMD Test Point↔Via": 5.98,
+      "Slot Region↔Board Outline": 11.8,
+      "Slot Region↔Copper/Plane Zone": 10,
+      "Slot Region↔Fill Region/Teardrop": 6,
+      "Slot Region↔Hole": 6.93,
+      "Slot Region↔Line": 11.81,
+      "Slot Region↔SMD Pad": 6,
+      "Slot Region↔SMD Test Point": 6,
+      "Slot Region↔Slot Region": 6,
+      "Slot Region↔TH Pad": 6,
+      "Slot Region↔TH Test Point": 6,
+      "Slot Region↔Text/Image": 6,
+      "Slot Region↔Track": 11.81,
+      "Slot Region↔Via": 6,
+      "TH Pad↔Board Outline": 11.8,
+      "TH Pad↔Copper/Plane Zone": 10,
+      "TH Pad↔Fill Region/Teardrop": 5.98,
+      "TH Pad↔Hole": 6.93,
+      "TH Pad↔Line": 6,
+      "TH Pad↔SMD Pad": 5.98,
+      "TH Pad↔SMD Test Point": 5.98,
+      "TH Pad↔Slot Region": 6,
+      "TH Pad↔TH Pad": 5.98,
+      "TH Pad↔TH Test Point": 5.98,
+      "TH Pad↔Text/Image": 6,
+      "TH Pad↔Track": 5.98,
+      "TH Pad↔Via": 5.98,
+      "TH Test Point↔Board Outline": 11.8,
+      "TH Test Point↔Copper/Plane Zone": 10,
+      "TH Test Point↔Fill Region/Teardrop": 5.98,
+      "TH Test Point↔Hole": 6.93,
+      "TH Test Point↔Line": 6,
+      "TH Test Point↔SMD Pad": 5.98,
+      "TH Test Point↔SMD Test Point": 5.98,
+      "TH Test Point↔Slot Region": 6,
+      "TH Test Point↔TH Pad": 5.98,
+      "TH Test Point↔TH Test Point": 5.98,
+      "TH Test Point↔Text/Image": 6,
+      "TH Test Point↔Track": 5.98,
+      "TH Test Point↔Via": 5.98,
+      "Text/Image↔Board Outline": 11.8,
+      "Text/Image↔Copper/Plane Zone": 10,
+      "Text/Image↔Fill Region/Teardrop": 6,
+      "Text/Image↔Hole": 6.93,
+      "Text/Image↔Line": 6,
+      "Text/Image↔SMD Pad": 6,
+      "Text/Image↔SMD Test Point": 6,
+      "Text/Image↔Slot Region": 6,
+      "Text/Image↔TH Pad": 6,
+      "Text/Image↔TH Test Point": 6,
+      "Text/Image↔Text/Image": 6,
+      "Text/Image↔Track": 6,
+      "Text/Image↔Via": 6,
+      "Track↔Board Outline": 11.8,
+      "Track↔Copper/Plane Zone": 10,
+      "Track↔Fill Region/Teardrop": 5.98,
+      "Track↔Hole": 6.93,
+      "Track↔Line": 6,
+      "Track↔SMD Pad": 5.98,
+      "Track↔SMD Test Point": 5.98,
+      "Track↔Slot Region": 11.81,
+      "Track↔TH Pad": 5.98,
+      "Track↔TH Test Point": 5.98,
+      "Track↔Text/Image": 6,
+      "Track↔Track": 4.02,
+      "Track↔Via": 5.98,
+      "Via↔Board Outline": 11.8,
+      "Via↔Copper/Plane Zone": 10,
+      "Via↔Fill Region/Teardrop": 5.98,
+      "Via↔Hole": 6.93,
+      "Via↔Line": 6,
+      "Via↔SMD Pad": 5.98,
+      "Via↔SMD Test Point": 5.98,
+      "Via↔Slot Region": 6,
+      "Via↔TH Pad": 5.98,
+      "Via↔TH Test Point": 5.98,
+      "Via↔Text/Image": 6,
+      "Via↔Track": 5.98,
+      "Via↔Via": 5.98
+    },
+    "spacingSource": "rules.config.Spacing.Safe Spacing.copperThickness1oz (unit mm)",
+    "source": "live",
+    "measured": [
+      "trackWidth",
+      "trackWidthMin",
+      "viaDrill",
+      "viaDiameter",
+      "clearanceTrackTrack",
+      "clearance",
+      "zoneToEdge",
+      "copperToEdge",
+      "holeToTrack",
+      "slotToTrack"
+    ]
+  },
+  "routedLines": 0,
+  "capturedAt": "2026-12-05T06:37:48.8308324Z",
+  "project": "5b9361b957d04646b07f6127c20aa425",
+  "semanticSha256": "fbc06e5a4a581f978a6b72d175ac1a488b659a72dea1d9d75764f84dc6bf071c",
+  "capture": {
+    "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+    "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+    "projectName": "小北语音机器人主板_20261205",
+    "documentUuid": "b94a3048deadb9c4",
+    "documentType": "pcb",
+    "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425",
+    "startedAt": "2026-12-05T06:37:48.8308324Z",
+    "completedAt": "2026-12-05T06:37:49.1010874Z",
+    "consistency": "sequential-response-boundaries",
+    "identityVerified": true,
+    "requests": [
+      {
+        "action": "pcb.components.list",
+        "requestId": "req_1462",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T06:37:48.8308324Z",
+        "completedAt": "2026-12-05T06:37:48.8820679Z",
+        "responseCreatedAt": "2026-12-05T06:37:48.877204Z",
+        "resultSha256": "63edc70e0dbb1902b6b15aaef0553a731da0352d934e7b3a99b79d2f46152c16",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 1232,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.outline.get",
+        "requestId": "req_1463",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T06:37:48.8826031Z",
+        "completedAt": "2026-12-05T06:37:48.8950648Z",
+        "responseCreatedAt": "2026-12-05T06:37:48.8940437Z",
+        "resultSha256": "cb148b28d9cfbea2475ce45ab81459b4545dedefdea2980d969f0a1e92fecb7d",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 1233,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.line.list",
+        "requestId": "req_1464",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T06:37:48.8950648Z",
+        "completedAt": "2026-12-05T06:37:48.9057437Z",
+        "responseCreatedAt": "2026-12-05T06:37:48.9057437Z",
+        "resultSha256": "3e1cbb7e2283b7c0baef63908866616c731413c4f78e606b35342f216a671364",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 1234,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.silk.list",
+        "requestId": "req_1465",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T06:37:48.9057437Z",
+        "completedAt": "2026-12-05T06:37:48.9358432Z",
+        "responseCreatedAt": "2026-12-05T06:37:48.9332473Z",
+        "resultSha256": "72796ee31df83d4179b259cc5e103b1c4042ecd3d6899d396164d445d14cb49b",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 1235,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.drc.rules",
+        "requestId": "req_1466",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T06:37:48.9358432Z",
+        "completedAt": "2026-12-05T06:37:48.9499571Z",
+        "responseCreatedAt": "2026-12-05T06:37:48.9489246Z",
+        "resultSha256": "dbc085c8494d4e445af9d260128a36f285aa8cd789150774ccb5d6eb7946c02f",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 1236,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.layers.list",
+        "requestId": "req_1467",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T06:37:48.9499571Z",
+        "completedAt": "2026-12-05T06:37:49.1010874Z",
+        "responseCreatedAt": "2026-12-05T06:37:49.0975662Z",
+        "resultSha256": "82788987d9e99a55276ecff8271586968a7ce280231693d701c7a748c4ccc9a1",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 1237,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      }
+    ]
+  },
+  "availability": {
+    "components": "available",
+    "copper": "not-requested",
+    "footprintNonPadPrimitives": "unsupported",
+    "layers": "available",
+    "outline": "available",
+    "routedLines": "available",
+    "rules": "available",
+    "silk": "available"
+  },
+  "unsupported": {
+    "footprintNonPadPrimitives": "official API exposes only pads of placed footprints; slot regions, keepout/rule regions and fills inside footprints are not observable — confirm them with native DRC"
+  }
+}

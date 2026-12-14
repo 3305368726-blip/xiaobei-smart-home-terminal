@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "小北主板 DRC 修正 01",
+    "doc": "b94a3048deadb9c4"
+  },
+  "defaults": {
+    "timeoutSec": 60,
+    "retry": 0,
+    "continueOnError": false
+  },
+  "steps": [
+    {"id":"delete-button-old-bottom","run":"pcb track-delete","flags":{"ids":"17f955157e3f1a39"}},
+    {"id":"delete-button-old-top-stub","run":"pcb track-delete","flags":{"ids":"34b7fb7a5f9009ad"}},
+    {"id":"delete-button-old-via","run":"pcb via-delete","flags":{"ids":"244451b4f6bab384"}},
+
+    {"id":"delete-gnd-r1-old-track","run":"pcb track-delete","flags":{"ids":"1f91e4f21b5d417d"}},
+    {"id":"delete-gnd-c3-old-track","run":"pcb track-delete","flags":{"ids":"99378c21d864a96f"}},
+    {"id":"delete-gnd-r1-old-via","run":"pcb via-delete","flags":{"ids":"36adb58e51dd10c4"}},
+    {"id":"delete-gnd-c3-old-via","run":"pcb via-delete","flags":{"ids":"e04393b46e2e661c"}},
+
+    {"id":"delete-scl-old-crossing","run":"pcb track-delete","flags":{"ids":"7add080624c728d5"}},
+
+    {"id":"button-c3-top-a","run":"pcb track","flags":{"x1":1740,"y1":1000,"x2":1740,"y2":760,"net":"BUTTON","layer":1,"width":10}},
+    {"id":"button-c3-top-b","run":"pcb track","flags":{"x1":1740,"y1":760,"x2":1560,"y2":760,"net":"BUTTON","layer":1,"width":10}},
+    {"id":"button-c3-top-c","run":"pcb track","flags":{"x1":1560,"y1":760,"x2":1560,"y2":900,"net":"BUTTON","layer":1,"width":10}},
+    {"id":"button-c3-top-d","run":"pcb track","flags":{"x1":1560,"y1":900,"x2":1572.4,"y2":900,"net":"BUTTON","layer":1,"width":10}},
+
+    {"id":"gnd-r1-new-a","run":"pcb track","flags":{"x1":1570.3,"y1":1000,"x2":1530,"y2":1000,"net":"GND","layer":1,"width":12}},
+    {"id":"gnd-r1-new-b","run":"pcb track","flags":{"x1":1530,"y1":1000,"x2":1530,"y2":1060,"net":"GND","layer":1,"width":12}},
+    {"id":"gnd-r1-new-via","run":"pcb via","flags":{"x":1530,"y":1060,"net":"GND","hole":12,"diameter":24}},
+    {"id":"gnd-c3-new-a","run":"pcb track","flags":{"x1":1627.6,"y1":900,"x2":1710,"y2":900,"net":"GND","layer":1,"width":12}},
+    {"id":"gnd-c3-new-b","run":"pcb track","flags":{"x1":1710,"y1":900,"x2":1710,"y2":960,"net":"GND","layer":1,"width":12}},
+    {"id":"gnd-c3-new-via","run":"pcb via","flags":{"x":1710,"y":960,"net":"GND","hole":12,"diameter":24}},
+
+    {"id":"scl-new-bottom-left","run":"pcb track","flags":{"x1":1395,"y1":2215,"x2":1620,"y2":2215,"net":"OLED_SCL","layer":2,"width":10}},
+    {"id":"scl-new-via-left","run":"pcb via","flags":{"x":1620,"y":2215,"net":"OLED_SCL","hole":12,"diameter":24}},
+    {"id":"scl-new-top-jumper","run":"pcb track","flags":{"x1":1620,"y1":2215,"x2":1700,"y2":2215,"net":"OLED_SCL","layer":1,"width":10}},
+    {"id":"scl-new-via-right","run":"pcb via","flags":{"x":1700,"y":2215,"net":"OLED_SCL","hole":12,"diameter":24}}
+  ]
+}

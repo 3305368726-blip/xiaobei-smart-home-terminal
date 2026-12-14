@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "小北主板原理图器件放置",
+    "doc": "c0150040aefa2c7f"
+  },
+  "defaults": {
+    "timeoutSec": 60,
+    "retry": 0,
+    "continueOnError": false
+  },
+  "steps": [
+    {
+      "id": "place-devkit",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "4ff023d0508a4c1682d0dce091f6d9f8",
+        "x": 800,
+        "y": 1200,
+        "designator": "U1"
+      }
+    },
+    {
+      "id": "place-mic-module",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "2282237472194bd89b960764a9f43f95",
+        "x": 1800,
+        "y": 1750,
+        "designator": "U2"
+      }
+    },
+    {
+      "id": "place-oled",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "e217f337ef0d45e39274e2f8966f9a8c",
+        "x": 800,
+        "y": 2050,
+        "designator": "DS1"
+      }
+    },
+    {
+      "id": "place-max98357-header",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "ccd5f53d180e48a8ae5745b36ac756f7",
+        "x": 1800,
+        "y": 1250,
+        "designator": "J3"
+      }
+    },
+    {
+      "id": "place-button-header",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "c55dbb6641124074ac2c58c28d46e391",
+        "x": 450,
+        "y": 1650,
+        "designator": "J1"
+      }
+    },
+    {
+      "id": "place-speaker-terminal",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "68420db33e68408b961041bd5eec5ead",
+        "x": 2450,
+        "y": 900,
+        "designator": "J2"
+      }
+    },
+    {
+      "id": "place-bulk-cap",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "2fc1a6e9c6564470963f5875861de296",
+        "x": 2450,
+        "y": 1550,
+        "designator": "C1"
+      }
+    },
+    {
+      "id": "place-max-decoupling",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "811c5a69fad14dfa85c1af699a12c275",
+        "x": 2250,
+        "y": 1500,
+        "designator": "C2"
+      }
+    },
+    {
+      "id": "place-button-debounce",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "811c5a69fad14dfa85c1af699a12c275",
+        "x": 600,
+        "y": 1350,
+        "designator": "C3"
+      }
+    },
+    {
+      "id": "place-3v3-bulk",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "6dd6b4076bca4dc7b2b9b357a5134701",
+        "x": 1000,
+        "y": 850,
+        "designator": "C4"
+      }
+    },
+    {
+      "id": "place-button-pulldown",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "798253e4f8fb49a99618d2f46be2770d",
+        "x": 700,
+        "y": 1450,
+        "designator": "R1"
+      }
+    },
+    {
+      "id": "place-sda-pullup",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "dbf34257462145a8b9c176dda48ee0d3",
+        "x": 1350,
+        "y": 800,
+        "designator": "R2"
+      }
+    },
+    {
+      "id": "place-scl-pullup",
+      "run": "sch place",
+      "flags": {
+        "lib": "0819f05c4eef4c71ace90d822a990e87",
+        "uuid": "dbf34257462145a8b9c176dda48ee0d3",
+        "x": 1450,
+        "y": 800,
+        "designator": "R3"
+      }
+    }
+  ]
+}

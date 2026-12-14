@@ -1,0 +1,18 @@
+http://115-29-185-41.sslip.io {
+    @acme path /.well-known/acme-challenge/*
+    handle @acme {
+        root * /var/www/certbot
+        file_server
+    }
+    handle {
+        redir https://{host}{uri} 308
+    }
+}
+
+115-29-185-41.sslip.io {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8100 {
+        flush_interval -1
+    }
+}
+

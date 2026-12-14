@@ -1,0 +1,1 @@
+"""Xiaobei cloud gateway."""

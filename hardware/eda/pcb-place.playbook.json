@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "小北主板 PCB 初版布局",
+    "doc": "b94a3048deadb9c4"
+  },
+  "defaults": {
+    "timeoutSec": 60,
+    "retry": 0,
+    "continueOnError": false
+  },
+  "steps": [
+    {
+      "id": "orient-devkit",
+      "run": "pcb modify",
+      "flags": {
+        "id": "48924cee1b95e380",
+        "patch": "{\"rotation\":180}"
+      }
+    },
+    {
+      "id": "rotate-max-module-header",
+      "run": "pcb modify",
+      "flags": {
+        "id": "d16876f1fdbeb705",
+        "patch": "{\"rotation\":90}"
+      }
+    },
+    {
+      "id": "place-devkit",
+      "run": "pcb modify",
+      "flags": {
+        "id": "48924cee1b95e380",
+        "center": true,
+        "x": 945,
+        "y": 1575
+      }
+    },
+    {
+      "id": "place-oled",
+      "run": "pcb modify",
+      "flags": {
+        "id": "d2ad2a7ee87dca60",
+        "center": true,
+        "x": 2850,
+        "y": 1550
+      }
+    },
+    {
+      "id": "place-mic-header",
+      "run": "pcb modify",
+      "flags": {
+        "id": "dcb888381c87e352",
+        "center": true,
+        "x": 2100,
+        "y": 350
+      }
+    },
+    {
+      "id": "place-max-header",
+      "run": "pcb modify",
+      "flags": {
+        "id": "d16876f1fdbeb705",
+        "center": true,
+        "x": 1800,
+        "y": 2100
+      }
+    },
+    {
+      "id": "place-bulk-cap",
+      "run": "pcb modify",
+      "flags": {
+        "id": "f7faeb1ca728da50",
+        "center": true,
+        "x": 2150,
+        "y": 2450
+      }
+    },
+    {
+      "id": "place-max-decoupling",
+      "run": "pcb modify",
+      "flags": {
+        "id": "91fc6398777a6099",
+        "center": true,
+        "x": 1950,
+        "y": 2700
+      }
+    },
+    {
+      "id": "place-speaker-feed-header",
+      "run": "pcb modify",
+      "flags": {
+        "id": "7d9afaf7956425af",
+        "center": true,
+        "x": 2000,
+        "y": 1800
+      }
+    },
+    {
+      "id": "place-speaker-terminal",
+      "run": "pcb modify",
+      "flags": {
+        "id": "368ff7b8928ebb0e",
+        "center": true,
+        "x": 3685,
+        "y": 1000
+      }
+    },
+    {
+      "id": "place-button-header",
+      "run": "pcb modify",
+      "flags": {
+        "id": "b480b96c48c273d1",
+        "center": true,
+        "x": 1700,
+        "y": 1150
+      }
+    },
+    {
+      "id": "place-button-debounce",
+      "run": "pcb modify",
+      "flags": {
+        "id": "c0c77330b55cc0ea",
+        "center": true,
+        "x": 1600,
+        "y": 900
+      }
+    },
+    {
+      "id": "place-button-pulldown",
+      "run": "pcb modify",
+      "flags": {
+        "id": "929469ad6e4eeaae",
+        "center": true,
+        "x": 1600,
+        "y": 1000
+      }
+    },
+    {
+      "id": "place-3v3-bulk",
+      "run": "pcb modify",
+      "flags": {
+        "id": "d6203d5f800efe35",
+        "center": true,
+        "x": 1600,
+        "y": 600
+      }
+    },
+    {
+      "id": "place-sda-pullup",
+      "run": "pcb modify",
+      "flags": {
+        "id": "8b93cfdad18ff208",
+        "center": true,
+        "x": 1600,
+        "y": 2150
+      }
+    },
+    {
+      "id": "place-scl-pullup",
+      "run": "pcb modify",
+      "flags": {
+        "id": "740b27f4129ff299",
+        "center": true,
+        "x": 1600,
+        "y": 2250
+      }
+    }
+  ]
+}

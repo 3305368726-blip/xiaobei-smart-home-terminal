@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小北无人机母座 CAD 查看器</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111c;color:#dcecf7;
+font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+#viewer{position:absolute;inset:0}.bar{position:fixed;z-index:2;left:20px;top:20px;display:flex;
+gap:10px;align-items:center;padding:12px 14px;border:1px solid #294459;border-radius:14px;
+background:#0b1926e8;backdrop-filter:blur(8px)}button{border:1px solid #34546d;border-radius:10px;
+background:#153048;color:#e4f2fb;padding:8px 14px;cursor:pointer}button.active{background:#65b9f0;
+color:#06111c;border-color:#65b9f0}.hint{position:fixed;z-index:2;right:20px;bottom:18px;
+color:#7f9aad}.status{position:fixed;z-index:2;left:20px;bottom:18px;color:#8fb0c5}
+</style>
+<script type="importmap">
+{"imports":{"three":"/html教学/source/vendor/three/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div id="viewer"></div>
+<div class="bar">
+  <strong>小北无人机母座</strong>
+  <button id="open" class="active">开启姿态</button>
+  <button id="closed">关闭姿态</button>
+</div>
+<div id="status" class="status">正在加载开启姿态…</div>
+<div class="hint">拖动旋转 · 滚轮缩放 · 右键平移</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from '/html教学/source/vendor/three/examples/jsm/controls/OrbitControls.js';
+
+const viewer = document.getElementById('viewer');
+const status = document.getElementById('status');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07111c);
+scene.fog = new THREE.Fog(0x07111c, 520, 980);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 4000);
+camera.position.set(330, 280, 360);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+viewer.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 45, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 220;
+controls.maxDistance = 950;
+
+scene.add(new THREE.HemisphereLight(0xc8e8ff, 0x07121b, 2.1));
+const key = new THREE.DirectionalLight(0xffffff, 3.1);
+key.position.set(260, 420, 360);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x58a8dd, 2.2);
+rim.position.set(-320, 180, -220);
+scene.add(rim);
+
+const grid = new THREE.GridHelper(800, 32, 0x29475c, 0x172b39);
+grid.position.y = -2;
+scene.add(grid);
+
+const material = new THREE.MeshStandardMaterial({
+  color:0x7896aa, metalness:0.18, roughness:0.62, side:THREE.DoubleSide,
+});
+const accent = new THREE.LineBasicMaterial({color:0xc5e5f7, transparent:true, opacity:0.44});
+let model = null;
+
+async function loadModel(name) {
+  status.textContent = `正在加载${name === 'open' ? '开启' : '关闭'}姿态…`;
+  const response = await fetch(`/天问聊天机器人/hardware/mechanical/mothership/STL/mothership_enlarged_${name}.stl`);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const buffer = await response.arrayBuffer();
+  const dv = new DataView(buffer);
+  const count = dv.getUint32(80, true);
+  const positions = new Float32Array(count * 9);
+  const normals = new Float32Array(count * 9);
+  let offset = 84;
+  for (let i=0; i<count; i++) {
+    offset += 12;
+    for (let j=0; j<9; j++) {
+      positions[i*9+j] = dv.getFloat32(offset, true);
+      offset += 4;
+    }
+    offset += 2;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  const next = new THREE.Group();
+  const mesh = new THREE.Mesh(geometry, material);
+  next.add(mesh);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 28), accent);
+  next.add(edges);
+  const box = geometry.boundingBox;
+  const center = box.getCenter(new THREE.Vector3());
+  next.position.set(-center.x, -box.min.z, -center.z);
+  next.scale.y = 1;
+  next.rotation.x = -Math.PI / 2;
+  if (model) scene.remove(model);
+  model = next;
+  scene.add(model);
+  const size = box.getSize(new THREE.Vector3());
+  const span = Math.max(size.x, size.y, size.z);
+  camera.position.set(span*1.35, span*0.95, span*1.45);
+  controls.target.set(0, span*0.25, 0);
+  controls.update();
+  status.textContent = `已加载：${name === 'open' ? '开启' : '关闭'}姿态 · ${count.toLocaleString()} 个三角面`;
+  document.getElementById('open').classList.toggle('active', name === 'open');
+  document.getElementById('closed').classList.toggle('active', name !== 'open');
+}
+
+document.getElementById('open').onclick = () => loadModel('open').catch(showError);
+document.getElementById('closed').onclick = () => loadModel('closed').catch(showError);
+function showError(error){ status.textContent = `加载失败：${error.message}`; console.error(error); }
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+loadModel('open').catch(showError);
+</script>
+</body>
+</html>

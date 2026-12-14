@@ -1,0 +1,306 @@
+#include "mqtt_telemetry.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "cJSON.h"
+#include "cjs701.h"
+#include "dht22.h"
+#include "esp_crt_bundle.h"
+#include "esp_check.h"
+#include "esp_event.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "light_sensor.h"
+#include "mqtt_client.h"
+#include "pir_sensor.h"
+#include "provisioning.h"
+
+#define REPORT_INTERVAL_MS 5000
+#define PIR_POLL_MS 100
+
+static const char *TAG = "mqtt_telemetry";
+static esp_mqtt_client_handle_t s_client;
+static volatile bool s_connected;
+static char s_home_id[64];
+static char s_device_id[80];
+static char s_mqtt_uri[256];
+static char s_mqtt_username[128];
+static char s_mqtt_password[256];
+static char s_client_id[112];
+static char s_telemetry_topic[192];
+static char s_availability_topic[192];
+static uint32_t s_sequence;
+
+static void mqtt_event_handler(
+    void *handler_args,
+    esp_event_base_t base,
+    int32_t event_id,
+    void *event_data
+)
+{
+    (void)handler_args;
+    (void)base;
+    (void)event_data;
+    if (event_id == MQTT_EVENT_CONNECTED) {
+        s_connected = true;
+        ESP_LOGI(TAG, "connected");
+    } else if (event_id == MQTT_EVENT_DISCONNECTED) {
+        s_connected = false;
+        ESP_LOGW(TAG, "disconnected");
+    } else if (event_id == MQTT_EVENT_ERROR) {
+        ESP_LOGW(TAG, "transport error");
+    }
+}
+
+static void add_error(cJSON *sensor, esp_err_t result)
+{
+    cJSON_AddBoolToObject(sensor, "valid", result == ESP_OK);
+    if (result != ESP_OK) {
+        cJSON_AddStringToObject(sensor, "error", esp_err_to_name(result));
+    } else {
+        cJSON_AddNullToObject(sensor, "error");
+    }
+}
+
+static char *build_payload(const char *reason)
+{
+    cJSON *root = cJSON_CreateObject();
+    cJSON_AddNumberToObject(root, "schema", 1);
+    cJSON_AddStringToObject(root, "home_id", s_home_id);
+    cJSON_AddStringToObject(root, "device_id", s_device_id);
+    cJSON_AddNumberToObject(root, "seq", ++s_sequence);
+    cJSON_AddNumberToObject(
+        root,
+        "uptime_ms",
+        (double)(esp_timer_get_time() / 1000)
+    );
+    cJSON_AddStringToObject(root, "reason", reason);
+    cJSON *sensors = cJSON_AddObjectToObject(root, "sensors");
+
+    dht22_reading_t dht;
+    esp_err_t dht_result = dht22_get_latest(&dht);
+    cJSON *dht_json = cJSON_AddObjectToObject(sensors, "dht22");
+    add_error(dht_json, dht_result);
+    if (dht_result == ESP_OK) {
+        cJSON_AddNumberToObject(dht_json, "temperature_c", dht.temperature_c);
+        cJSON_AddNumberToObject(dht_json, "humidity_pct", dht.humidity_pct);
+        cJSON_AddNumberToObject(dht_json, "age_ms", dht.age_ms);
+    } else {
+        cJSON_AddNullToObject(dht_json, "temperature_c");
+        cJSON_AddNullToObject(dht_json, "humidity_pct");
+        cJSON_AddNumberToObject(dht_json, "age_ms", 0);
+    }
+
+    cjs701_reading_t air;
+    esp_err_t air_result = cjs701_get_latest(&air);
+    cJSON *air_json = cJSON_AddObjectToObject(sensors, "cjs701");
+    add_error(air_json, air_result);
+    if (air_result == ESP_OK) {
+        cJSON_AddNumberToObject(air_json, "hcho_mg_m3", air.hcho_mg_m3);
+        cJSON_AddNumberToObject(air_json, "tvoc_mg_m3", air.tvoc_mg_m3);
+        cJSON_AddNumberToObject(air_json, "eco2_ppm", air.eco2_ppm);
+        cJSON_AddNumberToObject(air_json, "temperature_c", air.temp_c);
+        cJSON_AddNumberToObject(air_json, "humidity_pct", air.humidity_pct);
+        cJSON_AddNumberToObject(air_json, "aqi", air.aqi);
+        cJSON_AddNumberToObject(air_json, "eco_ppm", air.eco_ppm);
+        cJSON_AddNumberToObject(air_json, "age_ms", air.age_ms);
+    } else {
+        static const char *air_keys[] = {
+            "hcho_mg_m3", "tvoc_mg_m3", "eco2_ppm", "temperature_c",
+            "humidity_pct", "aqi", "eco_ppm"
+        };
+        for (size_t index = 0; index < sizeof(air_keys) / sizeof(air_keys[0]); ++index) {
+            cJSON_AddNullToObject(air_json, air_keys[index]);
+        }
+        cJSON_AddNumberToObject(air_json, "age_ms", 0);
+    }
+
+    light_sensor_reading_t light;
+    esp_err_t light_result = light_sensor_read(&light);
+    cJSON *light_json = cJSON_AddObjectToObject(sensors, "light");
+    add_error(light_json, light_result);
+    if (light_result == ESP_OK) {
+        cJSON_AddNumberToObject(light_json, "raw", light.raw);
+        cJSON_AddNumberToObject(light_json, "millivolts", light.millivolts);
+    } else {
+        cJSON_AddNullToObject(light_json, "raw");
+        cJSON_AddNullToObject(light_json, "millivolts");
+    }
+
+    bool motion = pir_sensor_motion_detected();
+    cJSON *motion_json = cJSON_AddObjectToObject(sensors, "motion");
+    cJSON_AddBoolToObject(motion_json, "valid", true);
+    cJSON_AddBoolToObject(motion_json, "detected", motion);
+    cJSON_AddNullToObject(motion_json, "error");
+
+    char *serialized = cJSON_PrintUnformatted(root);
+    cJSON_Delete(root);
+    return serialized;
+}
+
+static void publish_telemetry(const char *reason)
+{
+    if (!s_connected || s_client == NULL) {
+        return;
+    }
+    char *payload = build_payload(reason);
+    if (payload == NULL) {
+        ESP_LOGE(TAG, "payload allocation failed");
+        return;
+    }
+    int message_id = esp_mqtt_client_publish(
+        s_client,
+        s_telemetry_topic,
+        payload,
+        0,
+        1,
+        1
+    );
+    if (message_id < 0) {
+        ESP_LOGW(TAG, "publish failed reason=%s", reason);
+    }
+    cJSON_free(payload);
+}
+
+static void telemetry_task(void *argument)
+{
+    (void)argument;
+    bool previous_motion = pir_sensor_motion_detected();
+    bool announced_connection = false;
+    int64_t last_report_us = 0;
+
+    for (;;) {
+        if (s_connected && !announced_connection) {
+            esp_mqtt_client_publish(
+                s_client,
+                s_availability_topic,
+                "online",
+                0,
+                1,
+                1
+            );
+            publish_telemetry("boot");
+            last_report_us = esp_timer_get_time();
+            announced_connection = true;
+        } else if (!s_connected) {
+            announced_connection = false;
+        }
+
+        bool motion = pir_sensor_motion_detected();
+        if (motion != previous_motion) {
+            previous_motion = motion;
+            publish_telemetry("motion_change");
+            last_report_us = esp_timer_get_time();
+        }
+
+        int64_t now_us = esp_timer_get_time();
+        if (now_us - last_report_us >= REPORT_INTERVAL_MS * 1000) {
+            publish_telemetry("periodic");
+            last_report_us = now_us;
+        }
+        vTaskDelay(pdMS_TO_TICKS(PIR_POLL_MS));
+    }
+}
+
+esp_err_t mqtt_telemetry_start(void)
+{
+    ESP_RETURN_ON_ERROR(
+        provisioning_get_string("home_id", s_home_id, sizeof(s_home_id)),
+        TAG,
+        "home_id"
+    );
+    ESP_RETURN_ON_ERROR(
+        provisioning_get_string("device_id", s_device_id, sizeof(s_device_id)),
+        TAG,
+        "device_id"
+    );
+    ESP_RETURN_ON_ERROR(
+        provisioning_get_string("mqtt_uri", s_mqtt_uri, sizeof(s_mqtt_uri)),
+        TAG,
+        "mqtt_uri"
+    );
+    ESP_RETURN_ON_ERROR(
+        provisioning_get_string(
+            "mqtt_username",
+            s_mqtt_username,
+            sizeof(s_mqtt_username)
+        ),
+        TAG,
+        "mqtt_username"
+    );
+    ESP_RETURN_ON_ERROR(
+        provisioning_get_string(
+            "mqtt_password",
+            s_mqtt_password,
+            sizeof(s_mqtt_password)
+        ),
+        TAG,
+        "mqtt_password"
+    );
+
+    snprintf(
+        s_telemetry_topic,
+        sizeof(s_telemetry_topic),
+        "xiaobei/v1/homes/%s/devices/%s/telemetry",
+        s_home_id,
+        s_device_id
+    );
+    snprintf(
+        s_availability_topic,
+        sizeof(s_availability_topic),
+        "xiaobei/v1/homes/%s/devices/%s/availability",
+        s_home_id,
+        s_device_id
+    );
+    snprintf(s_client_id, sizeof(s_client_id), "%s-telemetry", s_device_id);
+
+    esp_mqtt_client_config_t config = {
+        .broker.address.uri = s_mqtt_uri,
+        .credentials.client_id = s_client_id,
+        .credentials.username = s_mqtt_username,
+        .credentials.authentication.password = s_mqtt_password,
+        .session.keepalive = 30,
+        .session.last_will = {
+            .topic = s_availability_topic,
+            .msg = "offline",
+            .msg_len = 7,
+            .qos = 1,
+            .retain = true,
+        },
+        .network.reconnect_timeout_ms = 5000,
+        .network.timeout_ms = 10000,
+        .broker.verification.crt_bundle_attach = esp_crt_bundle_attach,
+    };
+    s_client = esp_mqtt_client_init(&config);
+    if (s_client == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    ESP_RETURN_ON_ERROR(
+        esp_mqtt_client_register_event(
+            s_client,
+            ESP_EVENT_ANY_ID,
+            mqtt_event_handler,
+            NULL
+        ),
+        TAG,
+        "register event"
+    );
+    ESP_RETURN_ON_ERROR(esp_mqtt_client_start(s_client), TAG, "client start");
+    BaseType_t created = xTaskCreate(
+        telemetry_task,
+        "mqtt_telemetry",
+        6144,
+        NULL,
+        4,
+        NULL
+    );
+    return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
+}
+
+bool mqtt_telemetry_is_connected(void)
+{
+    return s_connected;
+}

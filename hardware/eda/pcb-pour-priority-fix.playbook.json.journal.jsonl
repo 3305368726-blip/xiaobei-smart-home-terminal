@@ -1,0 +1,7 @@
+{"playbookSha256":"e5f1ae3cadc7e1d79222deaf083b339dae405f76c944c1eeec38c71e1dc93c05","name":"小北主板顶层铺铜优先级修正","project":"5b9361b957d04646b07f6127c20aa425","startedAt":"2026-12-05T15:05:51+08:00"}
+{"idx":1,"id":"delete-top-gnd-old","status":"ok","ms":134}
+{"idx":2,"id":"delete-top-3v3-old","status":"ok","ms":31}
+{"idx":3,"id":"delete-top-5v-old","status":"ok","ms":29}
+{"idx":4,"id":"create-top-5v-priority-0","status":"ok","ms":367}
+{"idx":5,"id":"create-top-3v3-priority-1","status":"ok","ms":378}
+{"idx":6,"id":"create-top-gnd-priority-2","status":"ok","ms":391}

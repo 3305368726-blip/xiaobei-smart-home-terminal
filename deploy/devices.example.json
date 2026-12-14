@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "home_id": "home-01",
+  "devices": [
+    {
+      "device_id": "xiaobei-01",
+      "room": "默认房间",
+      "voice_token_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "enabled": true
+    }
+  ]
+}

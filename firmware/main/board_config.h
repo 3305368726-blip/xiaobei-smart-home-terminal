@@ -1,0 +1,28 @@
+#pragma once
+
+#define PIN_MIC_BCLK 4
+#define PIN_MIC_WS 5
+#define PIN_MIC_DATA 6
+
+#define PIN_AMP_BCLK 16
+#define PIN_AMP_LRC 15
+#define PIN_AMP_DATA 17
+
+#define PIN_BUTTON 7
+
+#define PIN_OLED_SDA 11
+#define PIN_OLED_SCL 12
+
+#define PIN_PIR 21
+#define PIN_LIGHT_AO 1
+#define PIN_CJS_RX 41
+#define PIN_CJS_TX 40
+#define PIN_DHT_DATA 2
+
+#define AUDIO_INPUT_SAMPLE_RATE 16000
+#define AUDIO_OUTPUT_SAMPLE_RATE 24000
+
+// +6 dB digital gain. Samples are clipped to int16_t to prevent wrap-around.
+#define AUDIO_OUTPUT_GAIN_NUM 2
+#define AUDIO_OUTPUT_GAIN_DEN 1
+

@@ -1,0 +1,70 @@
+{
+  "connections": [
+    { "pin": "U1:1", "kind": "power", "net": "+3V3" },
+    { "pin": "U1:2", "kind": "power", "net": "+3V3" },
+    { "pin": "U1:21", "kind": "power", "net": "+5V" },
+    { "pin": "U1:22", "kind": "gnd", "net": "GND" },
+    { "pin": "U1:23", "kind": "gnd", "net": "GND" },
+    { "pin": "U1:24", "kind": "gnd", "net": "GND" },
+    { "pin": "U1:44", "kind": "gnd", "net": "GND" },
+    { "pin": "U1:4", "kind": "netport", "net": "MIC_BCLK" },
+    { "pin": "U1:5", "kind": "netport", "net": "MIC_WS" },
+    { "pin": "U1:6", "kind": "netport", "net": "MIC_DATA" },
+    { "pin": "U1:7", "kind": "netport", "net": "BUTTON" },
+    { "pin": "U1:17", "kind": "netport", "net": "OLED_SDA" },
+    { "pin": "U1:18", "kind": "netport", "net": "OLED_SCL" },
+    { "pin": "U1:8", "kind": "netport", "net": "AMP_BCLK" },
+    { "pin": "U1:9", "kind": "netport", "net": "AMP_LRC" },
+    { "pin": "U1:10", "kind": "netport", "net": "AMP_DIN" },
+
+    { "pin": "J5:1", "kind": "power", "net": "+3V3" },
+    { "pin": "J5:2", "kind": "gnd", "net": "GND" },
+    { "pin": "J5:3", "kind": "gnd", "net": "GND" },
+    { "pin": "J5:4", "kind": "netport", "net": "MIC_BCLK" },
+    { "pin": "J5:5", "kind": "netport", "net": "MIC_WS" },
+    { "pin": "J5:6", "kind": "netport", "net": "MIC_DATA" },
+
+    { "pin": "DS1:1", "kind": "gnd", "net": "GND" },
+    { "pin": "DS1:2", "kind": "power", "net": "+3V3" },
+    { "pin": "DS1:3", "kind": "netport", "net": "OLED_SCL" },
+    { "pin": "DS1:4", "kind": "netport", "net": "OLED_SDA" },
+
+    { "pin": "J3:1", "kind": "netport", "net": "AMP_LRC" },
+    { "pin": "J3:2", "kind": "netport", "net": "AMP_BCLK" },
+    { "pin": "J3:3", "kind": "netport", "net": "AMP_DIN" },
+    { "pin": "J3:6", "kind": "gnd", "net": "GND" },
+    { "pin": "J3:7", "kind": "power", "net": "+5V" },
+
+    { "pin": "J1:1", "kind": "power", "net": "+3V3" },
+    { "pin": "J1:2", "kind": "gnd", "net": "GND" },
+    { "pin": "J1:3", "kind": "netport", "net": "BUTTON" },
+
+    { "pin": "C1:1", "kind": "power", "net": "+5V" },
+    { "pin": "C1:2", "kind": "gnd", "net": "GND" },
+    { "pin": "C2:1", "kind": "power", "net": "+5V" },
+    { "pin": "C2:2", "kind": "gnd", "net": "GND" },
+    { "pin": "C3:1", "kind": "netport", "net": "BUTTON" },
+    { "pin": "C3:2", "kind": "gnd", "net": "GND" },
+    { "pin": "C4:1", "kind": "power", "net": "+3V3" },
+    { "pin": "C4:2", "kind": "gnd", "net": "GND" },
+    { "pin": "R1:1", "kind": "gnd", "net": "GND" },
+    { "pin": "R1:2", "kind": "netport", "net": "BUTTON" },
+    { "pin": "R2:1", "kind": "power", "net": "+3V3" },
+    { "pin": "R2:2", "kind": "netport", "net": "OLED_SDA" },
+    { "pin": "R3:1", "kind": "power", "net": "+3V3" },
+    { "pin": "R3:2", "kind": "netport", "net": "OLED_SCL" },
+
+    { "pin": "J4:1", "kind": "netport", "net": "SPK_P" },
+    { "pin": "J4:2", "kind": "netport", "net": "SPK_N" },
+    { "pin": "J2:1", "kind": "netport", "net": "SPK_P" },
+    { "pin": "J2:2", "kind": "netport", "net": "SPK_N" }
+  ],
+  "rules": {
+    "avoidTitleBlock": true,
+    "avoidPinFanout": true,
+    "staggerLabels": true,
+    "offsetRange": [18, 80],
+    "offsetStep": 6,
+    "minLabelGap": 12
+  }
+}

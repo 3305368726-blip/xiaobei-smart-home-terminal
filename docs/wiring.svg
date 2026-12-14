@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <style>
+      .title { font: 700 34px sans-serif; fill: #1f2937; }
+      .subtitle { font: 18px sans-serif; fill: #4b5563; }
+      .module { fill: #ffffff; stroke: #374151; stroke-width: 3; rx: 16; }
+      .esp { fill: #e8f0ff; stroke: #1d4ed8; stroke-width: 4; rx: 18; }
+      .pin { font: 600 17px monospace; fill: #111827; }
+      .label { font: 600 18px sans-serif; fill: #111827; }
+      .small { font: 15px sans-serif; fill: #4b5563; }
+      .wire { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .data { stroke: #2563eb; }
+      .power { stroke: #dc2626; }
+      .ground { stroke: #111827; }
+      .audio { stroke: #ea580c; }
+      .button-wire { stroke: #059669; }
+      .cap { fill: #fff7ed; stroke: #c2410c; stroke-width: 3; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#f8fafc"/>
+  <text x="55" y="60" class="title">小北智能家居终端接线图</text>
+  <text x="55" y="92" class="subtitle">ESP32-S3 • 高电平按键 • OLED 状态显示 • MAX98357A 扬声器</text>
+
+  <!-- ESP32 -->
+  <rect class="esp" x="560" y="330" width="430" height="330"/>
+  <text x="685" y="375" class="label">ESP32-S3</text>
+  <text x="640" y="405" class="small">DevKitC-1 / WROOM-1</text>
+
+  <text x="590" y="450" class="pin">3V3</text>
+  <text x="590" y="490" class="pin">GND</text>
+  <text x="590" y="530" class="pin">GPIO4</text>
+  <text x="590" y="565" class="pin">GPIO5</text>
+  <text x="590" y="600" class="pin">GPIO6</text>
+  <text x="590" y="640" class="pin">GPIO7</text>
+
+  <text x="850" y="450" class="pin" text-anchor="end">5V</text>
+  <text x="850" y="490" class="pin" text-anchor="end">GND</text>
+  <text x="850" y="530" class="pin" text-anchor="end">GPIO16</text>
+  <text x="850" y="565" class="pin" text-anchor="end">GPIO15</text>
+  <text x="850" y="600" class="pin" text-anchor="end">GPIO17</text>
+  <text x="850" y="640" class="pin" text-anchor="end">GPIO11</text>
+  <text x="910" y="450" class="pin">GPIO12</text>
+
+  <!-- Button -->
+  <rect class="module" x="95" y="120" width="300" height="145"/>
+  <text x="125" y="155" class="label">高电平按键模块</text>
+  <text x="125" y="185" class="pin">VCC</text>
+  <text x="125" y="218" class="pin">GND</text>
+  <text x="125" y="251" class="pin">OUT</text>
+  <text x="270" y="185" class="small">3.3V</text>
+  <text x="270" y="218" class="small">GND</text>
+  <text x="270" y="251" class="small">空闲低 / 按下高</text>
+
+  <path class="wire button-wire" d="M395 251 H475 V640 H560"/>
+  <text x="407" y="238" class="small">GPIO7</text>
+
+  <!-- INMP441 -->
+  <rect class="module" x="85" y="420" width="315" height="205"/>
+  <text x="115" y="455" class="label">INMP441 麦克风</text>
+  <text x="115" y="490" class="pin">VDD</text>
+  <text x="115" y="525" class="pin">GND</text>
+  <text x="115" y="560" class="pin">SCK / BCLK</text>
+  <text x="115" y="593" class="pin">WS / LRCK</text>
+  <text x="115" y="626" class="pin">SD / DATA</text>
+
+  <path class="wire data" d="M400 560 H485 V530 H560"/>
+  <path class="wire data" d="M400 593 H500 V565 H560"/>
+  <path class="wire data" d="M400 626 H515 V600 H560"/>
+
+  <!-- Power and ground rails -->
+  <path class="wire power" d="M400 490 H455 V305 H1080 V430"/>
+  <text x="435" y="295" class="small">3.3V：INMP441、OLED、按键</text>
+  <path class="wire ground" d="M400 525 H440 V690 H1080 V570"/>
+  <text x="445" y="708" class="small">GND：所有模块共地</text>
+
+  <!-- OLED -->
+  <rect class="module" x="1150" y="105" width="340" height="190"/>
+  <text x="1180" y="145" class="label">0.96 寸 OLED</text>
+  <text x="1180" y="176" class="small">SSD1315 128×64</text>
+  <text x="1180" y="211" class="pin">GND</text>
+  <text x="1180" y="244" class="pin">VCC</text>
+  <text x="1180" y="277" class="pin">SCL</text>
+  <text x="1350" y="211" class="pin" text-anchor="end">SDA</text>
+
+  <path class="wire ground" d="M1150 211 H1095 V690"/>
+  <path class="wire power" d="M1150 244 H1120 V305"/>
+  <path class="wire data" d="M1150 277 H1085 V450 H990"/>
+  <path class="wire data" d="M1350 277 H1420 V315 H900 V450 H910"/>
+  <text x="1005" y="438" class="small">GPIO11 / GPIO12</text>
+
+  <!-- MAX98357A -->
+  <rect class="module" x="1120" y="430" width="390" height="205"/>
+  <text x="1150" y="468" class="label">MAX98357A 功放</text>
+  <text x="1150" y="503" class="pin">VIN</text>
+  <text x="1150" y="538" class="pin">GND</text>
+  <text x="1150" y="573" class="pin">BCLK</text>
+  <text x="1150" y="606" class="pin">LRC</text>
+  <text x="1150" y="639" class="pin">DIN</text>
+  <text x="1450" y="573" class="pin" text-anchor="end">OUT+</text>
+  <text x="1450" y="606" class="pin" text-anchor="end">OUT−</text>
+
+  <path class="wire power" d="M1120 503 H1080 V430"/>
+  <path class="wire ground" d="M1120 538 H1080 V570"/>
+  <path class="wire data" d="M1120 573 H990 V510 H900 V530"/>
+  <path class="wire data" d="M1120 606 H970 V565 H900"/>
+  <path class="wire data" d="M1120 639 H950 V610 H900"/>
+  <text x="925" y="520" class="small">GPIO16 / 15 / 17</text>
+
+  <!-- Decoupling -->
+  <rect class="cap" x="835" y="720" width="255" height="165"/>
+  <text x="860" y="755" class="label">功放电源去耦</text>
+  <text x="860" y="790" class="pin">470 µF 电解</text>
+  <text x="860" y="823" class="pin">0.1 µF 陶瓷</text>
+  <text x="860" y="856" class="small">均并联在 VIN 与 GND 之间</text>
+  <text x="860" y="882" class="small">470 µF 正极接 5V，负极接 GND</text>
+  <path class="wire power" d="M1080 430 V730 H1090"/>
+  <path class="wire ground" d="M1080 570 V840 H1090"/>
+  <text x="1042" y="415" class="small">5V</text>
+
+  <!-- Speaker -->
+  <rect class="module" x="1160" y="745" width="285" height="120"/>
+  <text x="1190" y="785" class="label">扬声器</text>
+  <text x="1190" y="820" class="small">4Ω 3W / 8Ω 2W</text>
+  <path class="wire audio" d="M1510 570 H1545 V775 H1445"/>
+  <path class="wire audio" d="M1510 610 H1555 V840 H1445"/>
+  <text x="1450" y="690" class="small">+ / −</text>
+  <text x="1080" y="920" class="small">BTL 输出：扬声器任一端都不能接 GND</text>
+
+  <!-- Legend -->
+  <line x1="55" y1="940" x2="110" y2="940" class="wire data"/>
+  <text x="120" y="946" class="small">数据/控制</text>
+  <line x1="245" y1="940" x2="300" y2="940" class="wire power"/>
+  <text x="310" y="946" class="small">电源</text>
+  <line x1="395" y1="940" x2="450" y2="940" class="wire ground"/>
+  <text x="460" y="946" class="small">地</text>
+  <line x1="520" y1="940" x2="575" y2="940" class="wire audio"/>
+  <text x="585" y="946" class="small">扬声器输出</text>
+</svg>

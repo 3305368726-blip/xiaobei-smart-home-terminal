@@ -1,0 +1,321 @@
+{
+  "availability": {
+    "components": "available",
+    "copper": "available",
+    "footprintNonPadPrimitives": "unsupported",
+    "layers": "available",
+    "outline": "available",
+    "routedLines": "available",
+    "rules": "available",
+    "silk": "available"
+  },
+  "bytes": 314422,
+  "capture": {
+    "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+    "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+    "projectName": "小北语音机器人主板_20261205",
+    "documentUuid": "b94a3048deadb9c4",
+    "documentType": "pcb",
+    "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425",
+    "startedAt": "2026-12-05T07:06:53.0019331Z",
+    "completedAt": "2026-12-05T07:06:53.7501176Z",
+    "consistency": "sequential-response-boundaries",
+    "identityVerified": true,
+    "requests": [
+      {
+        "action": "pcb.components.list",
+        "requestId": "req_2882",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.0019331Z",
+        "completedAt": "2026-12-05T07:06:53.608591Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.6013739Z",
+        "resultSha256": "28b4f0fecf24ef1e7ac921f38b62cd15c00e067b1a55da406a90613e579d9fd1",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2252,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.outline.get",
+        "requestId": "req_2883",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.6091125Z",
+        "completedAt": "2026-12-05T07:06:53.621855Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.619461Z",
+        "resultSha256": "cb148b28d9cfbea2475ce45ab81459b4545dedefdea2980d969f0a1e92fecb7d",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2253,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.line.list",
+        "requestId": "req_2884",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.621855Z",
+        "completedAt": "2026-12-05T07:06:53.6296825Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.6279572Z",
+        "resultSha256": "0791a89c50cdbf24d0cec2710ef339ad570050d328dd60c1c4e031721e79f69b",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2254,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.silk.list",
+        "requestId": "req_2885",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.630197Z",
+        "completedAt": "2026-12-05T07:06:53.6457454Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.6434367Z",
+        "resultSha256": "0aaf92f67b823bdfeedca0e28814859db7bb62f9aec696db179bfe8723f0c451",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2255,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.drc.rules",
+        "requestId": "req_2886",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.6462554Z",
+        "completedAt": "2026-12-05T07:06:53.6553113Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.6542336Z",
+        "resultSha256": "3fd32b5a5ffb1421f35bc50e5698b7327ddd63ba5939683f9b5d5c810b4cb1ce",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2256,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.layers.list",
+        "requestId": "req_2887",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.6553113Z",
+        "completedAt": "2026-12-05T07:06:53.7125824Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.7083833Z",
+        "resultSha256": "df7809292a09774e52df7114e4338e934f0e472d2714576ff376fb37be30fd79",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2257,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.line.list",
+        "requestId": "req_2888",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.7130952Z",
+        "completedAt": "2026-12-05T07:06:53.7186743Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.7171258Z",
+        "resultSha256": "0791a89c50cdbf24d0cec2710ef339ad570050d328dd60c1c4e031721e79f69b",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2258,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.via.list",
+        "requestId": "req_2889",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.7186743Z",
+        "completedAt": "2026-12-05T07:06:53.7235076Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.72275Z",
+        "resultSha256": "7dabe1af9d5bfa47dde348f5ee5e94929958ae4f0dee8e99f8b5c39b826f57e5",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2259,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.pour.list",
+        "requestId": "req_2890",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.7235076Z",
+        "completedAt": "2026-12-05T07:06:53.7274725Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.7274725Z",
+        "resultSha256": "9869d14fc307837fb0ddce977cbc67d55b40a99078ace5d4e1cbe7fe6b57c366",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2260,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.poured.list",
+        "requestId": "req_2891",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.7274725Z",
+        "completedAt": "2026-12-05T07:06:53.7392028Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.7348081Z",
+        "resultSha256": "d711f041c3ce2c420a6bc554652485c7455697e831db4072b6c565d67cbb64a8",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2261,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.region.list",
+        "requestId": "req_2892",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.7397291Z",
+        "completedAt": "2026-12-05T07:06:53.7451939Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.7446906Z",
+        "resultSha256": "13ee424d9df25f578dafc411cf2dd80b8d5739632bf005089ec92a6cd9064076",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2262,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      },
+      {
+        "action": "pcb.fill.list",
+        "requestId": "req_2893",
+        "windowId": "918d3ed2-163a-4547-bf9a-4faefcb9cf8a",
+        "startedAt": "2026-12-05T07:06:53.7451939Z",
+        "completedAt": "2026-12-05T07:06:53.7501176Z",
+        "responseCreatedAt": "2026-12-05T07:06:53.7496132Z",
+        "resultSha256": "8a471c93f0aff87158b75179fa56a5386990f278735b88d3b362c6798dc3b543",
+        "context": {
+          "projectUuid": "5b9361b957d04646b07f6127c20aa425",
+          "projectName": "小北语音机器人主板_20261205",
+          "documentUuid": "b94a3048deadb9c4",
+          "documentType": "pcb",
+          "tabId": "b94a3048deadb9c4@5b9361b957d04646b07f6127c20aa425"
+        },
+        "sequence": {
+          "Known": true,
+          "Seq": 2263,
+          "SeqAbandoned": 0,
+          "Unordered": false,
+          "AbandonedIDs": null
+        },
+        "status": "available"
+      }
+    ]
+  },
+  "capturedAt": "2026-12-05T07:06:53.0019331Z",
+  "kind": "pcb-dump-file",
+  "partial": null,
+  "sha256": "fdf5191052a0e297c5258e28b3353b72a8f8125fef544008766f49a2f6cce545",
+  "snapshot": "board-final-v1-2.json",
+  "version": 1
+}

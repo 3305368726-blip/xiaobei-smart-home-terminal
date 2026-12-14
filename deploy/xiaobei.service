@@ -1,0 +1,28 @@
+[Unit]
+Description=Xiaobei smart-home terminal gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xiaobei
+Group=xiaobei
+WorkingDirectory=/opt/xiaobei/server
+EnvironmentFile=/etc/xiaobei/xiaobei.env
+ExecStart=/opt/xiaobei/server/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8100 --proxy-headers
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target
+

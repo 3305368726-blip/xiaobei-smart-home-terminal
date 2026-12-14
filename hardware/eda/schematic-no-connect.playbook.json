@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "小北主板未使用引脚标记",
+    "doc": "c0150040aefa2c7f"
+  },
+  "defaults": {
+    "timeoutSec": 60,
+    "retry": 0,
+    "continueOnError": false
+  },
+  "steps": [
+    {
+      "id": "devkit-unused",
+      "run": "sch no-connect",
+      "flags": {
+        "designator": "U1",
+        "pin": "3,11,12,13,14,15,16,19,20,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43"
+      }
+    },
+    {
+      "id": "max-module-control-pins",
+      "run": "sch no-connect",
+      "flags": {
+        "designator": "J3",
+        "pin": "4,5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "小北主板顶层铺铜优先级修正",
+    "doc": "b94a3048deadb9c4"
+  },
+  "defaults": {
+    "timeoutSec": 60,
+    "retry": 0,
+    "continueOnError": false
+  },
+  "steps": [
+    {
+      "id": "delete-top-gnd-old",
+      "run": "pcb pour-delete",
+      "flags": {
+        "ids": "5cb36ce27075e905"
+      }
+    },
+    {
+      "id": "delete-top-3v3-old",
+      "run": "pcb pour-delete",
+      "flags": {
+        "ids": "057f234b5da64cfe"
+      }
+    },
+    {
+      "id": "delete-top-5v-old",
+      "run": "pcb pour-delete",
+      "flags": {
+        "ids": "3158d498a1ae1292"
+      }
+    },
+    {
+      "id": "create-top-5v-priority-0",
+      "run": "pcb pour",
+      "flags": {
+        "source": "[1335,2340,\"L\",1335,2610,1860,2610,1860,2340,1335,2340]",
+        "net": "+5V",
+        "layer": 1,
+        "fill": "solid",
+        "priority": 0,
+        "width": 0.2
+      }
+    },
+    {
+      "id": "create-top-3v3-priority-1",
+      "run": "pcb pour",
+      "flags": {
+        "source": "[1335,455,\"L\",1335,2310,2860,2310,2860,455,1335,455]",
+        "net": "+3V3",
+        "layer": 1,
+        "fill": "solid",
+        "priority": 1,
+        "width": 0.2
+      }
+    },
+    {
+      "id": "create-top-gnd-priority-2",
+      "run": "pcb pour",
+      "flags": {
+        "source": "[35,35,\"L\",35,3115,3902,3115,3902,35,35,35]",
+        "net": "GND",
+        "layer": 1,
+        "fill": "solid",
+        "priority": 2,
+        "width": 0.2
+      }
+    }
+  ]
+}
