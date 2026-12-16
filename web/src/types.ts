@@ -1,4 +1,4 @@
-export type ApplianceKind = "light" | "ac" | "vacuum";
+export type ApplianceKind = "light" | "ac" | "vacuum" | "purifier";
 
 export interface OccupancyState {
   available: boolean;
@@ -61,6 +61,8 @@ export interface RoomSnapshot {
 export interface AutomationSettings {
   auto_light_enabled: boolean;
   auto_vacuum_enabled: boolean;
+  auto_purifier_enabled: boolean;
+  purifier_aqi_threshold: number;
   dark_threshold_raw: number;
   dark_when: "below" | "above";
   occupancy_off_delay_seconds: number;

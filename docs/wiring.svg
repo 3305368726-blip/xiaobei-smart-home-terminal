@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1340" viewBox="0 0 1600 1340">
   <defs>
     <style>
       .title { font: 700 34px sans-serif; fill: #1f2937; }
@@ -15,12 +15,15 @@
       .audio { stroke: #ea580c; }
       .button-wire { stroke: #059669; }
       .cap { fill: #fff7ed; stroke: #c2410c; stroke-width: 3; }
+      .sensor { fill: #f0fdfa; stroke: #0f766e; stroke-width: 3; rx: 16; }
+      .target { font: 700 15px monospace; fill: #0f766e; }
+      .warn { font: 700 15px sans-serif; fill: #b45309; }
     </style>
   </defs>
 
-  <rect width="1600" height="1000" fill="#f8fafc"/>
-  <text x="55" y="60" class="title">小北智能家居终端接线图</text>
-  <text x="55" y="92" class="subtitle">ESP32-S3 • 高电平按键 • ST7735S TFT 状态显示 • MAX98357A 扬声器</text>
+  <rect width="1600" height="1340" fill="#f8fafc"/>
+  <text x="55" y="60" class="title">小鱼智能家居终端接线图</text>
+  <text x="55" y="92" class="subtitle">婉瑜的家 • ESP32-S3 • 高电平按键 • ST7735S TFT • MAX98357A • 环境传感器</text>
 
   <!-- ESP32 -->
   <rect class="esp" x="560" y="330" width="430" height="330"/>
@@ -134,13 +137,65 @@
   <text x="1450" y="690" class="small">+ / −</text>
   <text x="1080" y="920" class="small">BTL 输出：扬声器任一端都不能接 GND</text>
 
+  <!-- CJS-701 -->
+  <rect class="sensor" x="55" y="990" width="525" height="235"/>
+  <text x="85" y="1025" class="label">CJS-701 空气质量传感器</text>
+  <text x="85" y="1055" class="small">9600 8N1 • 18 字节帧 • 帧头 FF 07 • 主动上传</text>
+  <text x="85" y="1090" class="pin">VCC</text>
+  <text x="230" y="1090" class="target">3.3V</text>
+  <text x="85" y="1120" class="pin">GND</text>
+  <text x="230" y="1120" class="target">GND（与 ESP32 共地）</text>
+  <text x="85" y="1150" class="pin">模块 TX</text>
+  <text x="230" y="1150" class="target">GPIO40（ESP RX / UART1）</text>
+  <text x="85" y="1180" class="pin">模块 RX</text>
+  <text x="230" y="1180" class="target">GPIO41（ESP TX / UART1）</text>
+  <text x="85" y="1212" class="warn">TX/RX 必须交叉；若 TX 接到 GPIO41 会收不到数据</text>
+
+  <!-- DHT22 -->
+  <rect class="sensor" x="600" y="990" width="420" height="235"/>
+  <text x="630" y="1025" class="label">DHT22 / AM2302 温湿度（当前未接）</text>
+  <text x="630" y="1055" class="small">预留接口；未接时 ESP_ERR_TIMEOUT 属预期</text>
+  <text x="630" y="1090" class="pin">VCC</text>
+  <text x="760" y="1090" class="target">3.3V</text>
+  <text x="630" y="1120" class="pin">GND</text>
+  <text x="760" y="1120" class="target">GND（与 ESP32 共地）</text>
+  <text x="630" y="1150" class="pin">DATA</text>
+  <text x="760" y="1150" class="target">GPIO2</text>
+  <text x="630" y="1185" class="warn">DATA 与 3.3V 间加 5.1kΩ 上拉</text>
+  <text x="630" y="1210" class="small">模块自带上拉时不要重复添加</text>
+
+  <!-- Light -->
+  <rect class="sensor" x="1040" y="990" width="250" height="180"/>
+  <text x="1065" y="1025" class="label">光敏模块</text>
+  <text x="1065" y="1060" class="pin">VCC</text>
+  <text x="1190" y="1060" class="target">3.3V</text>
+  <text x="1065" y="1090" class="pin">GND</text>
+  <text x="1190" y="1090" class="target">GND</text>
+  <text x="1065" y="1120" class="pin">AO</text>
+  <text x="1190" y="1120" class="target">GPIO1</text>
+  <text x="1065" y="1150" class="small">ADC1_CH0</text>
+
+  <!-- PIR -->
+  <rect class="sensor" x="1310" y="990" width="235" height="180"/>
+  <text x="1335" y="1025" class="label">HC-SR501</text>
+  <text x="1335" y="1060" class="pin">VCC</text>
+  <text x="1460" y="1060" class="target">5V</text>
+  <text x="1335" y="1090" class="pin">GND</text>
+  <text x="1460" y="1090" class="target">GND</text>
+  <text x="1335" y="1120" class="pin">OUT</text>
+  <text x="1460" y="1120" class="target">GPIO21</text>
+  <text x="1335" y="1150" class="small">人体红外</text>
+
+  <rect class="cap" x="600" y="1240" width="945" height="55"/>
+  <text x="625" y="1275" class="small">供电：3.3V = CJS-701 / DHT22 / 光敏 / TFT / INMP441 / 按键；5V = MAX98357A / HC-SR501；所有模块 GND 必须共地</text>
+
   <!-- Legend -->
-  <line x1="55" y1="940" x2="110" y2="940" class="wire data"/>
-  <text x="120" y="946" class="small">数据/控制</text>
-  <line x1="245" y1="940" x2="300" y2="940" class="wire power"/>
-  <text x="310" y="946" class="small">电源</text>
-  <line x1="395" y1="940" x2="450" y2="940" class="wire ground"/>
-  <text x="460" y="946" class="small">地</text>
-  <line x1="520" y1="940" x2="575" y2="940" class="wire audio"/>
-  <text x="585" y="946" class="small">扬声器输出</text>
+  <line x1="55" y1="1320" x2="110" y2="1320" class="wire data"/>
+  <text x="120" y="1326" class="small">数据/控制</text>
+  <line x1="245" y1="1320" x2="300" y2="1320" class="wire power"/>
+  <text x="310" y="1326" class="small">电源</text>
+  <line x1="395" y1="1320" x2="450" y2="1320" class="wire ground"/>
+  <text x="460" y="1326" class="small">地</text>
+  <line x1="520" y1="1320" x2="575" y2="1320" class="wire audio"/>
+  <text x="585" y="1326" class="small">扬声器输出</text>
 </svg>

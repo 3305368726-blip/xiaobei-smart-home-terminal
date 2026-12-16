@@ -11,6 +11,8 @@ const snapshot: HomeSnapshot = {
   automation: {
     auto_light_enabled: true,
     auto_vacuum_enabled: true,
+    auto_purifier_enabled: true,
+    purifier_aqi_threshold: 100,
     dark_threshold_raw: 1500,
     dark_when: "below",
     occupancy_off_delay_seconds: 120,
@@ -93,6 +95,15 @@ const snapshot: HomeSnapshot = {
       on: true,
       updated_at: null,
     },
+    {
+      appliance_id: "air_purifier",
+      name: "空气净化器",
+      room_id: "living_room",
+      kind: "purifier",
+      control: "virtual",
+      on: true,
+      updated_at: null,
+    },
   ],
 };
 
@@ -102,6 +113,7 @@ describe("deriveSceneState", () => {
     expect(state.lights.living_light).toBe(true);
     expect(state.airConditioners.master_ac).toBe(false);
     expect(state.vacuums.robot_vacuum).toBe(true);
+    expect(state.purifiers.air_purifier).toBe(true);
     expect(state.occupancy.living).toEqual({ visible: true, simulated: false });
     expect(state.occupancy.master).toEqual({ visible: false, simulated: true });
   });

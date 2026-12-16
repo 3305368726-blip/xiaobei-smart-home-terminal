@@ -12,7 +12,7 @@ from app.devices import DeviceRecord, DeviceRegistry
 from app.home import HomeController
 from app.telemetry import DeviceTelemetry, TelemetryStore
 
-SYSTEM_PROMPT = """你是智能家居终端“小北”。
+SYSTEM_PROMPT = """你是智能家居语音助手“小鱼”。
 用友好、自然、简洁的中文回答，不假装真人，不使用客服腔。
 每次回答1到4句，不使用Markdown、表情符号、网页链接或长列表。
 家庭传感器信息只依据提供的实时快照回答；没有数据、终端离线或数据过期时，必须明确说数据暂不可用，不得猜测。

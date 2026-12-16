@@ -4,16 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#09121d" />
-    <title>小北 · 3D 智能家居控制台</title>
+    <title>小鱼 · 3D 智能家居控制台</title>
   </head>
   <body>
     <div id="app">
       <section id="login-view" class="login-shell">
         <form id="login-form" class="login-card">
-          <div class="brand-mark">XB</div>
-          <p class="eyebrow">XIAOBEI SMART HOME</p>
-          <h1>小北 3D 控制台</h1>
-          <p class="login-copy">两室一厅智能家居演示终端</p>
+          <div class="brand-mark">XY</div>
+          <p class="eyebrow">XIAOYU SMART HOME</p>
+          <h1>小鱼 3D 控制台</h1>
+          <p class="login-copy">婉瑜的家 · 两室一厅智能家居终端</p>
           <label class="field-label" for="login-password">管理员密码</label>
           <input
             id="login-password"
@@ -31,8 +31,8 @@
       <main id="dashboard-view" class="dashboard hidden">
         <header class="topbar">
           <div>
-            <p class="eyebrow">XIAOBEI SMART HOME · 江北大学演示场景</p>
-            <h1>小北 · 两室一厅 3D 控制台</h1>
+            <p class="eyebrow">XIAOYU SMART HOME · 婉瑜的家</p>
+            <h1>小鱼 · 两室一厅 3D 控制台</h1>
           </div>
           <div class="topbar-actions">
             <span id="connection-badge" class="status-badge">正在连接</span>
@@ -84,6 +84,10 @@
                   <span>没人在家时自动扫地</span>
                   <input id="auto-vacuum-enabled" type="checkbox" />
                 </label>
+                <label class="toggle-row">
+                  <span>空气质量差时自动净化</span>
+                  <input id="auto-purifier-enabled" type="checkbox" />
+                </label>
                 <div class="form-grid">
                   <label>
                     <span>偏暗阈值（ADC）</span>
@@ -99,6 +103,10 @@
                   <label>
                     <span>无人关灯延时（秒）</span>
                     <input id="off-delay" type="number" min="5" max="3600" />
+                  </label>
+                  <label>
+                    <span>自动净化 AQI 阈值</span>
+                    <input id="purifier-threshold" type="number" min="0" max="500" />
                   </label>
                 </div>
                 <button class="secondary-button" type="submit">保存自动灯光设置</button>

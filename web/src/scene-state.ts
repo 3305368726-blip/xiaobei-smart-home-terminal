@@ -9,6 +9,7 @@ export interface SceneVisualState {
   lights: Record<string, boolean>;
   airConditioners: Record<string, boolean>;
   vacuums: Record<string, boolean>;
+  purifiers: Record<string, boolean>;
   occupancy: Record<string, OccupancyVisual>;
 }
 
@@ -19,6 +20,7 @@ export const APPLIANCE_ROOM_IDS: Record<string, string> = {
   master_ac: "master",
   second_light: "second",
   robot_vacuum: "living",
+  air_purifier: "living",
 };
 
 export const ROOM_VISUAL_IDS: Record<string, string> = {
@@ -41,13 +43,16 @@ export function deriveSceneState(snapshot: HomeSnapshot): SceneVisualState {
   const lights: Record<string, boolean> = {};
   const airConditioners: Record<string, boolean> = {};
   const vacuums: Record<string, boolean> = {};
+  const purifiers: Record<string, boolean> = {};
   for (const appliance of snapshot.appliances) {
     if (appliance.kind === "light") {
       lights[appliance.appliance_id] = appliance.on;
     } else if (appliance.kind === "ac") {
       airConditioners[appliance.appliance_id] = appliance.on;
-    } else {
+    } else if (appliance.kind === "vacuum") {
       vacuums[appliance.appliance_id] = appliance.on;
+    } else {
+      purifiers[appliance.appliance_id] = appliance.on;
     }
   }
   const occupancy: Record<string, OccupancyVisual> = {};
@@ -61,5 +66,5 @@ export function deriveSceneState(snapshot: HomeSnapshot): SceneVisualState {
       simulated: room.source === "simulation",
     };
   }
-  return { lights, airConditioners, vacuums, occupancy };
+  return { lights, airConditioners, vacuums, purifiers, occupancy };
 }

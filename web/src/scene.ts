@@ -52,6 +52,13 @@ const VACUUM_NODES: Record<string, { root: string; led: string }> = {
   },
 };
 
+const PURIFIER_NODES: Record<string, { fan: string; led: string }> = {
+  air_purifier: {
+    fan: "purifier_air_fan",
+    led: "purifier_air_led",
+  },
+};
+
 const ROOM_LABEL_NODES: Array<{ roomId: string; node: string }> = [
   { roomId: "living_room", node: "label_living" },
   { roomId: "master_bedroom", node: "label_master" },
@@ -80,6 +87,9 @@ export class ApartmentScene {
   private readonly vacuumRoots = new Map<string, THREE.Object3D>();
   private readonly vacuumRestPositions = new Map<string, THREE.Vector3>();
   private readonly runningVacuums = new Set<string>();
+  private readonly purifierLeds = new Map<string, THREE.MeshStandardMaterial>();
+  private readonly purifierFans = new Map<string, THREE.Object3D>();
+  private readonly runningPurifiers = new Set<string>();
   private readonly occupancyMarkers = new Map<string, THREE.Object3D>();
   private readonly roomLabels = new Map<string, RoomLabelEntry>();
   private readonly pickables: THREE.Mesh[] = [];
@@ -174,6 +184,9 @@ export class ApartmentScene {
     }
     for (const [applianceId, on] of Object.entries(visual.vacuums)) {
       this.applyVacuumState(applianceId, on);
+    }
+    for (const [applianceId, on] of Object.entries(visual.purifiers)) {
+      this.applyPurifierState(applianceId, on);
     }
     for (const [visualId, occupancy] of Object.entries(visual.occupancy)) {
       const marker = this.occupancyMarkers.get(visualId);
@@ -284,6 +297,20 @@ export class ApartmentScene {
       }
     }
 
+    for (const [applianceId, nodes] of Object.entries(PURIFIER_NODES)) {
+      const led = this.findNamed(nodes.led);
+      if (led instanceof THREE.Mesh) {
+        this.purifierLeds.set(
+          applianceId,
+          led.material as THREE.MeshStandardMaterial,
+        );
+      }
+      const fan = this.findNamed(nodes.fan);
+      if (fan) {
+        this.purifierFans.set(applianceId, fan);
+      }
+    }
+
     for (const [visualId, nodeName] of Object.entries(OCCUPANCY_NODES)) {
       const marker = this.findNamed(nodeName);
       if (marker) {
@@ -373,6 +400,21 @@ export class ApartmentScene {
     }
   }
 
+  private applyPurifierState(applianceId: string, on: boolean): void {
+    const led = this.purifierLeds.get(applianceId);
+    if (led) {
+      led.color.set(on ? "#7de7ff" : "#34424b");
+      led.emissive.set(on ? "#2dbfe8" : "#18272d");
+      led.emissiveIntensity = on ? 2.8 : 0.1;
+      led.needsUpdate = true;
+    }
+    if (on) {
+      this.runningPurifiers.add(applianceId);
+    } else {
+      this.runningPurifiers.delete(applianceId);
+    }
+  }
+
   private updateRoomLabel(room: RoomSnapshot): void {
     const entry = this.roomLabels.get(room.room_id);
     if (!entry) {
@@ -391,6 +433,9 @@ export class ApartmentScene {
     const delta = Math.min(this.timer.getDelta(), 0.1);
     for (const applianceId of this.runningAc) {
       this.acFans.get(applianceId)?.rotateZ(-delta * 5.0);
+    }
+    for (const applianceId of this.runningPurifiers) {
+      this.purifierFans.get(applianceId)?.rotateY(delta * 5.5);
     }
     if (this.runningVacuums.size > 0) {
       this.vacuumPhase += delta;

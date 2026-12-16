@@ -163,6 +163,8 @@ def build_floor_and_walls() -> None:
     add_box("wall_south", (13.2, 0.16, 1.05), (0.0, -4.08, 0.525), wall, bevel=0.02)
     add_box("wall_west", (0.16, 8.16, 1.05), (-6.58, 0.0, 0.525), wall, bevel=0.02)
     add_box("wall_east", (0.16, 8.16, 1.05), (6.58, 0.0, 0.525), wall, bevel=0.02)
+    add_box("wall_ac_living", (2.5, 0.16, 2.6), (-3.25, 4.08, 1.3), wall, bevel=0.02)
+    add_box("wall_ac_master", (2.5, 0.16, 2.6), (3.3, 4.08, 1.3), wall, bevel=0.02)
     add_box("wall_living_north", (0.14, 3.0, 0.95), (0.0, 2.5, 0.475), wall, bevel=0.02)
     add_box("wall_living_south", (0.14, 3.0, 0.95), (0.0, -2.5, 0.475), wall, bevel=0.02)
     add_box("wall_bedroom_west", (1.0, 0.14, 0.95), (0.5, 0.0, 0.475), wall, bevel=0.02)
@@ -212,9 +214,17 @@ def build_furniture() -> None:
     add_box("second_desk_leg_right", (0.1, 0.5, 0.76), (1.88, -3.42, 0.45), dark_wood, bevel=0.02)
     add_box("second_chair_seat", (0.52, 0.52, 0.08), (1.25, -2.75, 0.5), fabric, bevel=0.04)
     add_box("second_chair_back", (0.52, 0.08, 0.58), (1.25, -2.5, 0.78), fabric, bevel=0.04)
-
-    add_box("ac_grille_plate_living", (0.85, 0.03, 0.18), (-3.55, 3.39, 2.0), metal, bevel=0.01)
-    add_box("ac_grille_plate_master", (0.85, 0.03, 0.18), (3.05, 3.39, 2.0), metal, bevel=0.01)
+    for index, (offset_x, offset_y) in enumerate(
+        ((-0.22, -0.22), (0.22, -0.22), (-0.22, 0.22), (0.22, 0.22)),
+        start=1,
+    ):
+        add_box(
+            f"second_chair_leg_{index}",
+            (0.06, 0.06, 0.46),
+            (1.25 + offset_x, -2.75 + offset_y, 0.23),
+            dark_wood,
+            bevel=0.012,
+        )
 
 
 def build_light(appliance_id: str, name: str, center: tuple[float, float, float]) -> None:
@@ -403,6 +413,93 @@ def build_vacuum(appliance_id: str, name: str, dock: tuple[float, float, float])
     led["appliance_id"] = appliance_id
 
 
+def build_purifier(
+    appliance_id: str,
+    name: str,
+    location: tuple[float, float, float],
+) -> None:
+    body_material = material(f"Mat_Purifier_{appliance_id}", "#DDE5EA", roughness=0.42)
+    vent_material = material(f"Mat_PurifierVent_{appliance_id}", "#2B333B", roughness=0.55)
+    led_material = material(
+        f"Mat_PurifierLed_{appliance_id}",
+        "#314047",
+        roughness=0.3,
+        emission="#22B8AA",
+        emission_strength=0.0,
+    )
+    root = add_empty(f"appliance_{appliance_id}", location=location)
+    root["appliance_id"] = appliance_id
+    body = add_cylinder(
+        f"purifier_{name}_body",
+        0.25,
+        0.78,
+        (0.0, 0.0, 0.43),
+        body_material,
+        vertices=30,
+        parent=root,
+    )
+    body.location = (0.0, 0.0, 0.43)
+    base = add_cylinder(
+        f"purifier_{name}_base",
+        0.28,
+        0.08,
+        (0.0, 0.0, 0.08),
+        vent_material,
+        vertices=30,
+        parent=root,
+    )
+    base.location = (0.0, 0.0, 0.08)
+    top = add_cylinder(
+        f"purifier_{name}_top",
+        0.21,
+        0.06,
+        (0.0, 0.0, 0.85),
+        vent_material,
+        vertices=28,
+        parent=root,
+    )
+    top.location = (0.0, 0.0, 0.85)
+    led = add_cylinder(
+        f"purifier_{name}_led",
+        0.17,
+        0.025,
+        (0.0, 0.0, 0.885),
+        led_material,
+        vertices=26,
+        parent=root,
+    )
+    led.location = (0.0, 0.0, 0.885)
+    led["appliance_id"] = appliance_id
+
+    fan = add_empty(f"purifier_{name}_fan", (0.0, 0.0, 0.905))
+    fan.parent = root
+    fan.location = (0.0, 0.0, 0.905)
+    hub = add_cylinder(
+        f"purifier_{name}_fan_hub",
+        0.035,
+        0.025,
+        (0.0, 0.0, 0.0),
+        vent_material,
+        vertices=12,
+        parent=fan,
+    )
+    hub.location = (0.0, 0.0, 0.0)
+    for index in range(3):
+        angle = index * (2.0 * math.pi / 3.0)
+        blade = add_box(
+            f"purifier_{name}_fan_blade_{index + 1}",
+            (0.16, 0.035, 0.012),
+            (0.09 * math.cos(angle), 0.09 * math.sin(angle), 0.0),
+            vent_material,
+            bevel=0.01,
+            rotation=(0.0, 0.0, angle),
+            parent=fan,
+        )
+        blade.location = (
+            0.09 * math.cos(angle),
+            0.09 * math.sin(angle),
+            0.0,
+        )
 def build_occupancy_marker(room_id: str, center: tuple[float, float, float]) -> None:
     color = material(
         f"Mat_Occupancy_{room_id}",
@@ -457,9 +554,10 @@ def build_scene() -> None:
     build_light("living_light", "living", (-3.25, 0.0, 2.25))
     build_light("master_light", "master", (3.25, 2.0, 2.15))
     build_light("second_light", "second", (3.25, -2.0, 2.15))
-    build_ac("living_ac", "living", (-3.25, 3.55, 2.05))
-    build_ac("master_ac", "master", (3.3, 3.55, 2.05))
+    build_ac("living_ac", "living", (-3.25, 3.82, 2.05))
+    build_ac("master_ac", "master", (3.3, 3.82, 2.05))
     build_vacuum("robot_vacuum", "robot", (-1.15, -2.85, 0.0))
+    build_purifier("air_purifier", "air", (-5.85, 0.35, 0.0))
 
     build_occupancy_marker("living", (-3.25, 0.0, 0.0))
     build_occupancy_marker("master", (3.25, 2.0, 0.0))

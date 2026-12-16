@@ -192,6 +192,7 @@ async def test_general_chat_injects_home_telemetry() -> None:
     assert "客厅" in prompt
     assert "23.4" in prompt
     assert "卧室" in prompt
+    assert "小鱼" in chat.messages[0]["content"]
     assert "江北大学" not in chat.messages[0]["content"]
 
 

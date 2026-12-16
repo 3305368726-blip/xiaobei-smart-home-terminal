@@ -46,6 +46,17 @@ def test_serial_provisioning_supports_home_and_mqtt() -> None:
     assert "valid_identifier(home_id)" in provisioning
 
 
+def test_cjs701_provisioning_exposes_uart_diagnostics() -> None:
+    provisioning = (MAIN / "provisioning.c").read_text(encoding="utf-8")
+    driver = (MAIN / "cjs701.c").read_text(encoding="utf-8")
+
+    assert 'strcmp(command, "airdiag")' in provisioning
+    assert "cjs701_get_diagnostics" in provisioning
+    assert "cjs701_parse_frame_preview" in provisioning
+    assert "s_rx_bytes" in driver
+    assert "s_checksum_errors" in driver
+
+
 def test_mothership_is_not_part_of_active_firmware() -> None:
     cmake = (MAIN / "CMakeLists.txt").read_text(encoding="utf-8")
     app_main = (MAIN / "app_main.c").read_text(encoding="utf-8")

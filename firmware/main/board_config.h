@@ -18,8 +18,8 @@
 
 #define PIN_PIR 21
 #define PIN_LIGHT_AO 1
-#define PIN_CJS_RX 41
-#define PIN_CJS_TX 40
+#define PIN_CJS_RX 40
+#define PIN_CJS_TX 41
 #define PIN_DHT_DATA 2
 
 #define AUDIO_INPUT_SAMPLE_RATE 16000

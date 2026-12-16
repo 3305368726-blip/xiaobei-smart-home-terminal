@@ -18,7 +18,7 @@ LOGGER = logging.getLogger("xiaobei.home")
 
 _IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 _LOCAL_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{1,62}$")
-_APPLIANCE_KINDS = {"light", "ac", "vacuum"}
+_APPLIANCE_KINDS = {"light", "ac", "vacuum", "purifier"}
 
 
 class HomeError(ValueError):
@@ -125,6 +125,7 @@ class HomeLayout:
                 ApplianceConfig("master_ac", "主卧空调", "master_bedroom", "ac"),
                 ApplianceConfig("second_light", "次卧灯", "second_bedroom", "light"),
                 ApplianceConfig("robot_vacuum", "扫地机器人", "living_room", "vacuum"),
+                ApplianceConfig("air_purifier", "空气净化器", "living_room", "purifier"),
             ),
         )
         layout.validate()
@@ -197,6 +198,8 @@ class HomeLayout:
 class AutomationSettings:
     auto_light_enabled: bool = True
     auto_vacuum_enabled: bool = True
+    auto_purifier_enabled: bool = True
+    purifier_aqi_threshold: int = 100
     dark_threshold_raw: int = 1500
     dark_when: str = "below"
     occupancy_off_delay_seconds: int = 120
@@ -208,11 +211,15 @@ class AutomationSettings:
             raise HomeError("dark_when must be below or above")
         if not 5 <= self.occupancy_off_delay_seconds <= 3600:
             raise HomeError("occupancy_off_delay_seconds must be between 5 and 3600")
+        if not 0 <= self.purifier_aqi_threshold <= 500:
+            raise HomeError("purifier_aqi_threshold must be between 0 and 500")
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "auto_light_enabled": self.auto_light_enabled,
             "auto_vacuum_enabled": self.auto_vacuum_enabled,
+            "auto_purifier_enabled": self.auto_purifier_enabled,
+            "purifier_aqi_threshold": self.purifier_aqi_threshold,
             "dark_threshold_raw": self.dark_threshold_raw,
             "dark_when": self.dark_when,
             "occupancy_off_delay_seconds": self.occupancy_off_delay_seconds,
@@ -230,6 +237,15 @@ class AutomationSettings:
                 ),
                 auto_vacuum_enabled=bool(
                     value.get("auto_vacuum_enabled", defaults.auto_vacuum_enabled)
+                ),
+                auto_purifier_enabled=bool(
+                    value.get("auto_purifier_enabled", defaults.auto_purifier_enabled)
+                ),
+                purifier_aqi_threshold=int(
+                    value.get(
+                        "purifier_aqi_threshold",
+                        defaults.purifier_aqi_threshold,
+                    )
                 ),
                 dark_threshold_raw=int(
                     value.get("dark_threshold_raw", defaults.dark_threshold_raw)
@@ -295,6 +311,8 @@ class HomeController:
         }
         self._vacuum_manual_override = False
         self._vacuum_last_state_key: tuple[bool, bool] | None = None
+        self._purifier_manual_override = False
+        self._purifier_last_state_key: tuple[bool, bool] | None = None
         self._revision = 0
         self._load_state()
 
@@ -378,6 +396,8 @@ class HomeController:
                 self._rooms[appliance.room_id].manual_override = True
             elif appliance.kind == "vacuum":
                 self._vacuum_manual_override = True
+            elif appliance.kind == "purifier":
+                self._purifier_manual_override = True
             if changed:
                 self._revision += 1
                 self._persist()
@@ -413,6 +433,8 @@ class HomeController:
         *,
         auto_light_enabled: bool | None = None,
         auto_vacuum_enabled: bool | None = None,
+        auto_purifier_enabled: bool | None = None,
+        purifier_aqi_threshold: int | None = None,
         dark_threshold_raw: int | None = None,
         dark_when: str | None = None,
         occupancy_off_delay_seconds: int | None = None,
@@ -427,6 +449,8 @@ class HomeController:
                     for key, value in {
                         "auto_light_enabled": auto_light_enabled,
                         "auto_vacuum_enabled": auto_vacuum_enabled,
+                        "auto_purifier_enabled": auto_purifier_enabled,
+                        "purifier_aqi_threshold": purifier_aqi_threshold,
                         "dark_threshold_raw": dark_threshold_raw,
                         "dark_when": dark_when,
                         "occupancy_off_delay_seconds": occupancy_off_delay_seconds,
@@ -443,6 +467,8 @@ class HomeController:
                     runtime.last_state_key = None
                 self._vacuum_manual_override = False
                 self._vacuum_last_state_key = None
+                self._purifier_manual_override = False
+                self._purifier_last_state_key = None
                 for room in self.layout.rooms:
                     self._evaluate_room_unlocked(room.room_id, current_time)
                 self._revision += 1
@@ -455,6 +481,7 @@ class HomeController:
             for room in self.layout.rooms:
                 self._evaluate_room_unlocked(room.room_id, current_time)
             self._evaluate_vacuum_unlocked(current_time)
+            self._evaluate_purifier_unlocked(current_time)
 
             appliances_by_room: dict[str, list[dict[str, Any]]] = {}
             for item in self.layout.appliances:
@@ -709,6 +736,52 @@ class HomeController:
             self._appliance_on[vacuum.appliance_id] != desired
             and self._set_appliance_unlocked(
                 vacuum.appliance_id,
+                desired,
+                now,
+                source="automation",
+            )
+        ):
+            self._revision += 1
+            self._persist()
+
+    def _evaluate_purifier_unlocked(self, now: datetime) -> None:
+        purifier = self.appliance_by_kind("purifier")
+        if purifier is None:
+            return
+        aqi_values: list[float] = []
+        for room in self.layout.rooms:
+            if room.simulated:
+                continue
+            snapshot = self._device_snapshot(room)
+            if snapshot is None or snapshot.is_stale(
+                now,
+                stale_seconds=self.telemetry.stale_seconds,
+            ):
+                continue
+            air = snapshot.sensors.get("cjs701")
+            aqi = _valid_sensor_value(air, "aqi")
+            if aqi is not None:
+                aqi_values.append(float(aqi))
+        available = bool(aqi_values)
+        air_bad = (
+            available
+            and max(aqi_values) >= self._automation.purifier_aqi_threshold
+        )
+        state_key = (available, air_bad)
+        if state_key != self._purifier_last_state_key:
+            self._purifier_last_state_key = state_key
+            self._purifier_manual_override = False
+        if (
+            not self._automation.auto_purifier_enabled
+            or not available
+            or self._purifier_manual_override
+        ):
+            return
+        desired = air_bad
+        if (
+            self._appliance_on[purifier.appliance_id] != desired
+            and self._set_appliance_unlocked(
+                purifier.appliance_id,
                 desired,
                 now,
                 source="automation",

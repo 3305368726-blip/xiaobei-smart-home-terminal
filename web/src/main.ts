@@ -57,9 +57,11 @@ const roomList = byId<HTMLElement>("room-list");
 const automationForm = byId<HTMLFormElement>("automation-form");
 const autoEnabled = byId<HTMLInputElement>("auto-enabled");
 const autoVacuumEnabled = byId<HTMLInputElement>("auto-vacuum-enabled");
+const autoPurifierEnabled = byId<HTMLInputElement>("auto-purifier-enabled");
 const darkThreshold = byId<HTMLInputElement>("dark-threshold");
 const darkWhen = byId<HTMLSelectElement>("dark-when");
 const offDelay = byId<HTMLInputElement>("off-delay");
+const purifierThreshold = byId<HTMLInputElement>("purifier-threshold");
 const toast = byId<HTMLElement>("toast");
 
 let currentSnapshot: HomeSnapshot | null = null;
@@ -170,7 +172,9 @@ function buildApplianceCard(
       ? "灯"
       : appliance.kind === "ac"
         ? "空调"
-        : "扫地",
+        : appliance.kind === "vacuum"
+          ? "扫地"
+          : "净化",
   );
   const titleWrap = element("div", "device-title");
   titleWrap.append(
@@ -188,6 +192,10 @@ function buildApplianceCard(
         ? appliance.on
           ? "清扫中"
           : "已停止"
+        : appliance.kind === "purifier"
+          ? appliance.on
+            ? "净化中"
+            : "已关闭"
         : appliance.on
           ? "已开启"
           : "已关闭",
@@ -196,7 +204,7 @@ function buildApplianceCard(
   const button = element(
     "button",
     `switch-button ${appliance.on ? "on" : ""}`,
-    appliance.kind === "vacuum"
+    appliance.kind === "vacuum" || appliance.kind === "purifier"
       ? appliance.on
         ? "停止"
         : "启动"
@@ -343,9 +351,11 @@ function renderAutomation(settings: AutomationSettings): void {
   }
   autoEnabled.checked = settings.auto_light_enabled;
   autoVacuumEnabled.checked = settings.auto_vacuum_enabled;
+  autoPurifierEnabled.checked = settings.auto_purifier_enabled;
   darkThreshold.value = String(settings.dark_threshold_raw);
   darkWhen.value = settings.dark_when;
   offDelay.value = String(settings.occupancy_off_delay_seconds);
+  purifierThreshold.value = String(settings.purifier_aqi_threshold);
 }
 
 async function toggleAppliance(applianceId: string, desired?: boolean): Promise<void> {
@@ -362,7 +372,7 @@ async function toggleAppliance(applianceId: string, desired?: boolean): Promise<
   try {
     const snapshot = await setAppliance(applianceId, target);
     applySnapshot(snapshot);
-    if (appliance.kind === "vacuum") {
+    if (appliance.kind === "vacuum" || appliance.kind === "purifier") {
       showToast(`${appliance.name}${target ? "已启动" : "已停止"}`);
     } else {
       showToast(`${appliance.name}${target ? "已打开" : "已关闭"}`);
@@ -452,6 +462,8 @@ automationForm.addEventListener("submit", (event) => {
       const snapshot = await updateAutomation({
         auto_light_enabled: autoEnabled.checked,
         auto_vacuum_enabled: autoVacuumEnabled.checked,
+        auto_purifier_enabled: autoPurifierEnabled.checked,
+        purifier_aqi_threshold: Number(purifierThreshold.value),
         dark_threshold_raw: Number(darkThreshold.value),
         dark_when: darkWhen.value === "above" ? "above" : "below",
         occupancy_off_delay_seconds: Number(offDelay.value),

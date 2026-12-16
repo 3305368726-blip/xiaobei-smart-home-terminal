@@ -29,6 +29,8 @@ class SimulationBody(BaseModel):
 class AutomationBody(BaseModel):
     auto_light_enabled: bool | None = None
     auto_vacuum_enabled: bool | None = None
+    auto_purifier_enabled: bool | None = None
+    purifier_aqi_threshold: int | None = None
     dark_threshold_raw: int | None = None
     dark_when: str | None = None
     occupancy_off_delay_seconds: int | None = None
@@ -149,6 +151,8 @@ async def update_automation(
         home.update_automation(
             auto_light_enabled=body.auto_light_enabled,
             auto_vacuum_enabled=body.auto_vacuum_enabled,
+            auto_purifier_enabled=body.auto_purifier_enabled,
+            purifier_aqi_threshold=body.purifier_aqi_threshold,
             dark_threshold_raw=body.dark_threshold_raw,
             dark_when=body.dark_when,
             occupancy_off_delay_seconds=body.occupancy_off_delay_seconds,

@@ -8,7 +8,7 @@ from app.home import ApplianceConfig, HomeController
 
 _ON_PATTERN = re.compile(
     r"打开|开启|开一下|开启一下|开(?:灯|空调)(?:吧|一下)?$|启动|"
-    r"开始(?:扫地|清扫)?|去扫地|开始工作"
+    r"开始(?:扫地|清扫)?|去扫地|开始工作|净化(?:空气)?"
 )
 _OFF_PATTERN = re.compile(
     r"关闭|关掉|关上|关一下|关(?:灯|空调)(?:吧|一下)?$|别开|"
@@ -17,7 +17,8 @@ _OFF_PATTERN = re.compile(
 _STATUS_PATTERN = re.compile(
     r"开着吗|关着吗|开着没|关着没|开着没有|关着没有|有没有开|"
     r"(?:哪些|哪个).*(?:灯|空调|设备).*开|"
-    r"(?:灯|空调|扫地机器人|机器人).*状态|哪些.*(?:开着|打开)|"
+    r"(?:灯|空调|扫地机器人|机器人|空气净化器|净化器).*状态|"
+    r"哪些.*(?:开着|打开)|"
     r"扫着吗|在扫吗|在扫地吗|清扫状态"
 )
 _PRONOUN_PATTERN = re.compile(r"它|这个|那个")
@@ -106,7 +107,13 @@ class HomeCommandHandler:
         kind: str | None,
         pronoun: bool,
     ) -> ApplianceConfig | CommandOutcome | None:
-        if "哪些" in text and _kind_from_text(text) in {"light", "ac", None}:
+        if "哪些" in text and _kind_from_text(text) in {
+            "light",
+            "ac",
+            "vacuum",
+            "purifier",
+            None,
+        }:
             return self._list_on_appliances(kind)
         if pronoun:
             if last_appliance_id:
@@ -122,20 +129,20 @@ class HomeCommandHandler:
                 last_appliance_id=None,
             )
 
-        if kind == "vacuum":
-            vacuum = self.home.appliance_by_kind("vacuum")
-            if vacuum is None:
+        if kind in {"vacuum", "purifier"}:
+            target = self.home.appliance_by_kind(kind)
+            if target is None:
                 return CommandOutcome(
-                    text="没有找到扫地机器人。",
+                    text=f"没有找到{'扫地机器人' if kind == 'vacuum' else '空气净化器'}。",
                     last_appliance_id=None,
                 )
             room = self.home.find_room(text)
-            if room is not None and room.room_id != vacuum.room_id:
+            if room is not None and room.room_id != target.room_id:
                 return CommandOutcome(
-                    text=f"{room.name}没有扫地机器人。",
+                    text=f"{room.name}没有{target.name}。",
                     last_appliance_id=None,
                 )
-            return vacuum
+            return target
 
         room = self.home.find_room(text)
         if room is None:
@@ -172,6 +179,8 @@ class HomeCommandHandler:
                 if kind == "ac"
                 else "扫地机器人"
                 if kind == "vacuum"
+                else "空气净化器"
+                if kind == "purifier"
                 else "设备"
             )
             return CommandOutcome(
@@ -199,6 +208,8 @@ def _action_from_text(text: str) -> bool | None:
 
 
 def _kind_from_text(text: str) -> str | None:
+    if "净化器" in text or "净化" in text:
+        return "purifier"
     if "扫地机器人" in text or "扫地机" in text or "扫地" in text:
         return "vacuum"
     if "清扫" in text or ("机器人" in text and "扫地" not in text):
@@ -221,4 +232,6 @@ def _missing_appliance_reply(text: str, kind: str | None, pronoun: bool) -> str:
         return "没有找到这个房间的空调。"
     if kind == "vacuum":
         return "没有找到扫地机器人。"
+    if kind == "purifier":
+        return "没有找到空气净化器。"
     return "没有找到对应的可控设备。"

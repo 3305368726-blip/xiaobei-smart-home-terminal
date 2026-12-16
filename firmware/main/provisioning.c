@@ -82,6 +82,7 @@ static void send_help(void)
     printf("  pir                     read the HC-SR501 digital output\n");
     printf("  light                   read the photoresistor ADC value\n");
     printf("  air                     show the latest CJS-701 measurement\n");
+    printf("  airdiag                 show CJS-701 UART diagnostics\n");
     printf("  airparse                parse the documented CJS-701 sample frame\n");
     printf("  dht                     show the latest DHT22 measurement\n");
     printf("  sensors                 print all environmental sensor readings\n");
@@ -113,6 +114,26 @@ static void print_cjs701_reading(void)
         reading.eco_ppm,
         (unsigned long)reading.age_ms
     );
+}
+
+static void print_cjs701_diagnostics(void)
+{
+    cjs701_diagnostics_t diagnostics;
+    cjs701_get_diagnostics(&diagnostics);
+    printf(
+        "airdiag rx_bytes=%lu valid_frames=%lu checksum_errors=%lu "
+        "parse_errors=%lu has_rx=%d last_rx_age_ms=%lu tail=",
+        (unsigned long)diagnostics.rx_bytes,
+        (unsigned long)diagnostics.valid_frames,
+        (unsigned long)diagnostics.checksum_errors,
+        (unsigned long)diagnostics.parse_errors,
+        diagnostics.has_rx ? 1 : 0,
+        (unsigned long)diagnostics.last_rx_age_ms
+    );
+    for (size_t index = 0; index < diagnostics.tail_len; ++index) {
+        printf("%02X", diagnostics.tail[index]);
+    }
+    printf("\n");
 }
 
 static void print_dht22_reading(void)
@@ -322,16 +343,17 @@ static void handle_command(char *line)
         }
     } else if (strcmp(command, "air") == 0) {
         print_cjs701_reading();
+    } else if (strcmp(command, "airdiag") == 0) {
+        print_cjs701_diagnostics();
     } else if (strcmp(command, "airparse") == 0) {
         static const uint8_t sample[] = {
             0xFF, 0x07, 0x00, 0x05, 0x00, 0x28,
             0x01, 0xA2, 0x31, 0x91, 0x1A, 0x09,
             0x00, 0x0E, 0x00, 0x00, 0x39, 0x02
         };
-        esp_err_t result = cjs701_parse_frame(sample);
+        cjs701_reading_t reading;
+        esp_err_t result = cjs701_parse_frame_preview(sample, &reading);
         if (result == ESP_OK) {
-            cjs701_reading_t reading;
-            cjs701_get_latest(&reading);
             printf(
                 "airparse valid=1 hcho_mg_m3=%.3f tvoc_mg_m3=%.3f "
                 "eco2_ppm=%u temp_c=%.2f humidity_pct=%.2f aqi=%u "

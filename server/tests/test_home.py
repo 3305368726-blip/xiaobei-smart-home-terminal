@@ -35,6 +35,7 @@ def telemetry_payload(
     *,
     detected: bool,
     light_raw: int = 500,
+    aqi: int = 30,
     seq: int = 1,
 ) -> bytes:
     return json.dumps(
@@ -60,7 +61,7 @@ def telemetry_payload(
                     "eco2_ppm": 600,
                     "temperature_c": 23.8,
                     "humidity_pct": 50.0,
-                    "aqi": 30,
+                    "aqi": aqi,
                     "eco_ppm": 2.0,
                     "age_ms": 500,
                     "error": None,
@@ -91,11 +92,17 @@ def send_telemetry(
     now: datetime,
     detected: bool,
     light_raw: int = 500,
+    aqi: int = 30,
     seq: int = 1,
 ) -> None:
     target.handle_message(
         "xiaobei/v1/homes/home-01/devices/living-room-01/telemetry",
-        telemetry_payload(detected=detected, light_raw=light_raw, seq=seq),
+        telemetry_payload(
+            detected=detected,
+            light_raw=light_raw,
+            aqi=aqi,
+            seq=seq,
+        ),
         now=now,
     )
 
@@ -111,12 +118,17 @@ def appliance_state(controller: HomeController, appliance_id: str, *, now: datet
     )
 
 
-def test_default_layout_has_three_rooms_and_six_appliances() -> None:
+def test_default_layout_has_three_rooms_and_seven_appliances() -> None:
     current = layout()
 
     assert [room.name for room in current.rooms] == ["客厅", "主卧", "次卧"]
-    assert len(current.appliances) == 6
-    assert {item.kind for item in current.appliances} == {"light", "ac", "vacuum"}
+    assert len(current.appliances) == 7
+    assert {item.kind for item in current.appliances} == {
+        "light",
+        "ac",
+        "vacuum",
+        "purifier",
+    }
 
 
 def test_example_home_layout_loads_and_validates() -> None:
@@ -144,6 +156,7 @@ def test_example_home_layout_loads_and_validates() -> None:
         "master_ac",
         "second_light",
         "robot_vacuum",
+        "air_purifier",
     ]
 
 
@@ -330,6 +343,29 @@ def test_manual_vacuum_control_overrides_until_presence_state_changes() -> None:
     final_time = now + timedelta(seconds=150)
     send_telemetry(telemetry_store, now=final_time, detected=False, light_raw=900, seq=2)
     assert appliance_state(controller, "robot_vacuum", now=final_time) is True
+
+
+def test_purifier_turns_on_for_bad_air_and_off_when_aqi_recovers() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=False, aqi=150, seq=1)
+
+    assert appliance_state(controller, "air_purifier", now=now) is True
+
+    recovered = now + timedelta(seconds=5)
+    send_telemetry(telemetry_store, now=recovered, detected=False, aqi=40, seq=2)
+    assert appliance_state(controller, "air_purifier", now=recovered) is False
+
+
+def test_purifier_does_not_start_when_air_quality_is_unavailable() -> None:
+    controller = HomeController(layout=layout(), telemetry=store())
+    now = fixed_now()
+
+    snapshot = controller.snapshot(now=now)
+    states = {item["appliance_id"]: item["on"] for item in snapshot["appliances"]}
+
+    assert states["air_purifier"] is False
 
 
 def test_state_and_automation_survive_controller_restart(tmp_path) -> None:

@@ -1,4 +1,4 @@
-# 小北智能家居终端固件
+# 小鱼智能家居终端固件
 
 本目录是 ESP32-S3 终端固件。固件负责 I2S 录音与播放、语音 WSS 会话、ST7735 TFT
 眼睛动画、Wi-Fi 管理，以及 DHT22、CJS-701、光敏和 PIR 的 MQTTS 遥测。
@@ -112,17 +112,42 @@ uv run --project server pytest firmware\tests -q
 
 `VCC` 禁止接 5V；`SCL/SDA` 是 SPI 信号，不是 I²C。
 
+## 传感器接线速查
+
+| 模块 | 模块引脚 | ESP32-S3 | 备注 |
+|---|---|---:|---|
+| CJS-701 | VCC / GND | 3.3V / GND | 3.3V 供电，共地 |
+| CJS-701 | 模块 TX | GPIO40 | **交叉连接**，ESP RX / UART1 |
+| CJS-701 | 模块 RX | GPIO41 | **交叉连接**，ESP TX / UART1 |
+| DHT22（当前未接） | VCC / GND / DATA | 3.3V / GND / GPIO2 | DATA 需 5.1kΩ 上拉到 3.3V |
+| 光敏模块 | VCC / GND / AO | 3.3V / GND / GPIO1 | ADC1_CH0 |
+| HC-SR501 | VCC / GND / OUT | 5V / GND / GPIO21 | 人体红外 |
+
+完整接线图和检查说明见根目录 `README.md` 与 `docs/wiring.svg`。
+
+设备串口可用以下只读命令检查 CJS-701：
+
+```text
+air        # 最新解析值
+airdiag    # UART 收包字节、有效帧、校验错误、末尾原始字节
+airparse   # 用示例帧验证解析器
+sensors    # PIR、光照、CJS-701、DHT22 总览
+```
+
+当前实机诊断：CJS-701 的 UART 已对调为 TX→GPIO40、RX→GPIO41，`airdiag` 为 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时读到 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；DHT22 当前未接，因此无效属预期。
+
 ## 版本历史
 
-### 与 v0.8.1 上位机配套的固件 — 2026-12-16
+### 与 v0.9.0 上位机配套的固件 — 2026-12-16
 
 - 显示驱动由 SSD1315 I²C OLED 替换为 ST7735S SPI TFT。
 - 分辨率更新为 128×160，SPI 时钟 20 MHz，RGB565 黑底白眼睛。
 - 增加 ST7735S 初始化、分块 DMA 刷新和 6 种状态动画适配。
-- 服务端与固件契约测试 `97 passed`；前端 TypeScript/Vite 构建通过。
+- 服务端与固件契约测试 `101 passed`；前端 TypeScript/Vite 构建通过。
 - 启用 8 MB Octal PSRAM（80 MHz）和 `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC`，修复 TLS 内存分配失败。
 - 实机通过 WSS 认证并收到 `server_ready` 与开场语音；MQTTS 已连接，availability 和 telemetry 上报正常。
-- v0.8.1 的 3D 上位机、自动灯光和无人自动扫地复用现有 PIR/光敏 MQTTS 遥测，不修改 GPIO，也不要求重新烧录；固件握手版本保持 `0.7.1`。
+- 新增 `airdiag` 只读诊断命令和 CJS-701 UART 收包/帧校验统计。
+- v0.9.0 已烧录带 `airdiag` 固件；Wi-Fi、Token、MQTT 等 NVS 配置保留，固件握手版本保持 `0.7.1`。
 
 ### v0.7.1 — 2026-12-13
 

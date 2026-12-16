@@ -30,8 +30,8 @@ def test_board_pin_map_is_explicit() -> None:
         "PIN_TFT_CS": 18,
         "PIN_PIR": 21,
         "PIN_LIGHT_AO": 1,
-        "PIN_CJS_RX": 41,
-        "PIN_CJS_TX": 40,
+        "PIN_CJS_RX": 40,
+        "PIN_CJS_TX": 41,
         "PIN_DHT_DATA": 2,
     }
 

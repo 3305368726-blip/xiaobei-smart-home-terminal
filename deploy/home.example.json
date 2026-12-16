@@ -66,6 +66,13 @@
       "room_id": "living_room",
       "kind": "vacuum",
       "control": "virtual"
+    },
+    {
+      "appliance_id": "air_purifier",
+      "name": "空气净化器",
+      "room_id": "living_room",
+      "kind": "purifier",
+      "control": "virtual"
     }
   ]
 }

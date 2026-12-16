@@ -11,6 +11,7 @@ def main() -> int:
     parser.add_argument("--port", required=True)
     parser.add_argument("--command", default="speaker")
     parser.add_argument("--seconds", type=float, default=8.0)
+    parser.add_argument("--delay", type=float, default=0.5)
     args = parser.parse_args()
 
     with serial.Serial(
@@ -21,7 +22,7 @@ def main() -> int:
     ) as port:
         port.dtr = False
         port.rts = False
-        time.sleep(0.5)
+        time.sleep(args.delay)
         while port.read(4096):
             pass
 

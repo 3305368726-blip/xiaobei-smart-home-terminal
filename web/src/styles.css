@@ -416,6 +416,11 @@ button {
   color: var(--success);
 }
 
+.device-icon.purifier {
+  background: rgba(93, 194, 255, 0.14);
+  color: #7dd3fc;
+}
+
 .device-title {
   display: flex;
   min-width: 0;
@@ -633,10 +638,6 @@ button {
   gap: 0.35rem;
   color: var(--muted);
   font-size: 0.72rem;
-}
-
-.form-grid label:last-child {
-  grid-column: 1 / -1;
 }
 
 .form-grid input,

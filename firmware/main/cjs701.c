@@ -13,15 +13,26 @@ static const char *TAG = "cjs701";
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static cjs701_reading_t s_latest;
 static int64_t s_sampled_at_us;
+static uint32_t s_rx_bytes;
+static uint32_t s_valid_frames;
+static uint32_t s_checksum_errors;
+static uint32_t s_parse_errors;
+static int64_t s_last_rx_at_us;
+static uint8_t s_tail[24];
+static size_t s_tail_len;
 
 static uint16_t read_u16(const uint8_t *data)
 {
     return ((uint16_t)data[0] << 8) | data[1];
 }
 
-esp_err_t cjs701_parse_frame(const uint8_t frame[18])
+static esp_err_t parse_frame_values(
+    const uint8_t frame[18],
+    cjs701_reading_t *reading
+)
 {
-    if (frame == NULL || frame[0] != 0xFF || frame[1] != 0x07) {
+    if (frame == NULL || reading == NULL ||
+        frame[0] != 0xFF || frame[1] != 0x07) {
         return ESP_ERR_INVALID_RESPONSE;
     }
     uint32_t sum = 0;
@@ -32,21 +43,38 @@ esp_err_t cjs701_parse_frame(const uint8_t frame[18])
         return ESP_ERR_INVALID_CRC;
     }
 
-    cjs701_reading_t reading = {
-        .valid = true,
-        .hcho_mg_m3 = read_u16(&frame[2]) * 0.001f,
-        .tvoc_mg_m3 = read_u16(&frame[4]) * 0.001f,
-        .eco2_ppm = read_u16(&frame[6]),
-        .temp_c = read_u16(&frame[8]) * 0.01f - 100.0f,
-        .humidity_pct = read_u16(&frame[10]) * 0.01f,
-        .aqi = read_u16(&frame[12]),
-        .eco_ppm = read_u16(&frame[14]) * 0.1f,
-    };
+    reading->valid = true;
+    reading->age_ms = 0;
+    reading->hcho_mg_m3 = read_u16(&frame[2]) * 0.001f;
+    reading->tvoc_mg_m3 = read_u16(&frame[4]) * 0.001f;
+    reading->eco2_ppm = read_u16(&frame[6]);
+    reading->temp_c = read_u16(&frame[8]) * 0.01f - 100.0f;
+    reading->humidity_pct = read_u16(&frame[10]) * 0.01f;
+    reading->aqi = read_u16(&frame[12]);
+    reading->eco_ppm = read_u16(&frame[14]) * 0.1f;
+    return ESP_OK;
+}
+
+esp_err_t cjs701_parse_frame(const uint8_t frame[18])
+{
+    cjs701_reading_t reading;
+    esp_err_t result = parse_frame_values(frame, &reading);
+    if (result != ESP_OK) {
+        return result;
+    }
     taskENTER_CRITICAL(&s_lock);
     s_latest = reading;
     s_sampled_at_us = esp_timer_get_time();
     taskEXIT_CRITICAL(&s_lock);
     return ESP_OK;
+}
+
+esp_err_t cjs701_parse_frame_preview(
+    const uint8_t frame[18],
+    cjs701_reading_t *reading
+)
+{
+    return parse_frame_values(frame, reading);
 }
 
 esp_err_t cjs701_get_latest(cjs701_reading_t *reading)
@@ -66,6 +94,26 @@ esp_err_t cjs701_get_latest(cjs701_reading_t *reading)
     return ESP_OK;
 }
 
+void cjs701_get_diagnostics(cjs701_diagnostics_t *diagnostics)
+{
+    if (diagnostics == NULL) {
+        return;
+    }
+    int64_t now_us = esp_timer_get_time();
+    taskENTER_CRITICAL(&s_lock);
+    diagnostics->rx_bytes = s_rx_bytes;
+    diagnostics->valid_frames = s_valid_frames;
+    diagnostics->checksum_errors = s_checksum_errors;
+    diagnostics->parse_errors = s_parse_errors;
+    diagnostics->has_rx = s_last_rx_at_us > 0;
+    diagnostics->last_rx_age_ms = diagnostics->has_rx
+        ? (uint32_t)((now_us - s_last_rx_at_us) / 1000)
+        : 0;
+    diagnostics->tail_len = s_tail_len;
+    memcpy(diagnostics->tail, s_tail, s_tail_len);
+    taskEXIT_CRITICAL(&s_lock);
+}
+
 static void cjs701_task(void *argument)
 {
     (void)argument;
@@ -80,6 +128,21 @@ static void cjs701_task(void *argument)
             sizeof(bytes),
             pdMS_TO_TICKS(1000)
         );
+        if (count > 0) {
+            int64_t now_us = esp_timer_get_time();
+            taskENTER_CRITICAL(&s_lock);
+            s_rx_bytes += (uint32_t)count;
+            s_last_rx_at_us = now_us;
+            for (int tail_index = 0; tail_index < count; ++tail_index) {
+                if (s_tail_len < sizeof(s_tail)) {
+                    s_tail[s_tail_len++] = bytes[tail_index];
+                } else {
+                    memmove(s_tail, s_tail + 1, sizeof(s_tail) - 1);
+                    s_tail[sizeof(s_tail) - 1] = bytes[tail_index];
+                }
+            }
+            taskEXIT_CRITICAL(&s_lock);
+        }
         for (int index = 0; index < count; ++index) {
             uint8_t byte = bytes[index];
             if (frame_length == 0) {
@@ -98,6 +161,17 @@ static void cjs701_task(void *argument)
                     esp_err_t result = cjs701_parse_frame(frame);
                     if (result != ESP_OK) {
                         ESP_LOGW(TAG, "invalid frame: %s", esp_err_to_name(result));
+                        taskENTER_CRITICAL(&s_lock);
+                        if (result == ESP_ERR_INVALID_CRC) {
+                            ++s_checksum_errors;
+                        } else {
+                            ++s_parse_errors;
+                        }
+                        taskEXIT_CRITICAL(&s_lock);
+                    } else {
+                        taskENTER_CRITICAL(&s_lock);
+                        ++s_valid_frames;
+                        taskEXIT_CRITICAL(&s_lock);
                     }
                     frame_length = 0;
                 }
