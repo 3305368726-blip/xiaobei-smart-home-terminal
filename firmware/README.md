@@ -114,15 +114,15 @@ uv run --project server pytest firmware\tests -q
 
 ## 版本历史
 
-### 与 v0.8.0 上位机配套的固件 — 2026-12-16
+### 与 v0.8.1 上位机配套的固件 — 2026-12-16
 
 - 显示驱动由 SSD1315 I²C OLED 替换为 ST7735S SPI TFT。
 - 分辨率更新为 128×160，SPI 时钟 20 MHz，RGB565 黑底白眼睛。
 - 增加 ST7735S 初始化、分块 DMA 刷新和 6 种状态动画适配。
-- 服务端与固件契约测试 `93 passed`；前端 TypeScript/Vite 构建通过。
+- 服务端与固件契约测试 `97 passed`；前端 TypeScript/Vite 构建通过。
 - 启用 8 MB Octal PSRAM（80 MHz）和 `CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC`，修复 TLS 内存分配失败。
 - 实机通过 WSS 认证并收到 `server_ready` 与开场语音；MQTTS 已连接，availability 和 telemetry 上报正常。
-- v0.8.0 的 3D 上位机和虚拟电器控制复用现有 PIR/光敏 MQTTS 遥测，不修改 GPIO，也不要求重新烧录；固件握手版本保持 `0.7.1`。
+- v0.8.1 的 3D 上位机、自动灯光和无人自动扫地复用现有 PIR/光敏 MQTTS 遥测，不修改 GPIO，也不要求重新烧录；固件握手版本保持 `0.7.1`。
 
 ### v0.7.1 — 2026-12-13
 

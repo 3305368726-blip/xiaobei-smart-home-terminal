@@ -13,13 +13,16 @@ REQUIRED_APPLIANCES = {
     "master_light",
     "master_ac",
     "second_light",
+    "robot_vacuum",
 }
 REQUIRED_NODES = {
+    "appliance_robot_vacuum",
     "light_living_glow",
     "light_master_glow",
     "light_second_glow",
     "ac_living_fan",
     "ac_master_fan",
+    "vacuum_robot_led",
     "occupancy_living_marker",
     "occupancy_master_marker",
     "occupancy_second_marker",

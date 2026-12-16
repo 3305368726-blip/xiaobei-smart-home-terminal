@@ -111,12 +111,12 @@ def appliance_state(controller: HomeController, appliance_id: str, *, now: datet
     )
 
 
-def test_default_layout_has_three_rooms_and_five_appliances() -> None:
+def test_default_layout_has_three_rooms_and_six_appliances() -> None:
     current = layout()
 
     assert [room.name for room in current.rooms] == ["客厅", "主卧", "次卧"]
-    assert len(current.appliances) == 5
-    assert {item.kind for item in current.appliances} == {"light", "ac"}
+    assert len(current.appliances) == 6
+    assert {item.kind for item in current.appliances} == {"light", "ac", "vacuum"}
 
 
 def test_example_home_layout_loads_and_validates() -> None:
@@ -143,6 +143,7 @@ def test_example_home_layout_loads_and_validates() -> None:
         "master_light",
         "master_ac",
         "second_light",
+        "robot_vacuum",
     ]
 
 
@@ -272,6 +273,63 @@ def test_stale_sensor_data_is_marked_unavailable_without_reversing_state() -> No
     assert living["stale"] is True
     assert living["occupancy"]["available"] is False
     assert appliance_state(controller, "living_light", now=now + timedelta(seconds=30)) is True
+
+
+def test_vacuum_starts_when_home_empty_and_stops_when_someone_arrives() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=False, light_raw=900, seq=1)
+
+    assert appliance_state(controller, "robot_vacuum", now=now) is True
+
+    later = now + timedelta(seconds=5)
+    send_telemetry(telemetry_store, now=later, detected=True, light_raw=900, seq=2)
+    assert appliance_state(controller, "robot_vacuum", now=later) is False
+
+
+def test_vacuum_does_not_start_when_any_room_occupancy_is_unavailable() -> None:
+    controller = HomeController(layout=layout(), telemetry=store())
+    now = fixed_now()
+
+    snapshot = controller.snapshot(now=now)
+    states = {item["appliance_id"]: item["on"] for item in snapshot["appliances"]}
+
+    assert states["robot_vacuum"] is False
+
+
+def test_manual_vacuum_control_overrides_until_presence_state_changes() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=False, light_raw=900, seq=1)
+    assert appliance_state(controller, "robot_vacuum", now=now) is True
+
+    controller.set_appliance_state(
+        "robot_vacuum",
+        False,
+        source="voice",
+        now=now + timedelta(seconds=5),
+    )
+    assert appliance_state(controller, "robot_vacuum", now=now + timedelta(seconds=6)) is False
+
+    controller.set_simulation(
+        "master_bedroom",
+        occupied=True,
+        dark=True,
+        now=now + timedelta(seconds=10),
+    )
+    assert appliance_state(controller, "robot_vacuum", now=now + timedelta(seconds=10)) is False
+
+    controller.set_simulation(
+        "master_bedroom",
+        occupied=False,
+        dark=True,
+        now=now + timedelta(seconds=20),
+    )
+    final_time = now + timedelta(seconds=150)
+    send_telemetry(telemetry_store, now=final_time, detected=False, light_raw=900, seq=2)
+    assert appliance_state(controller, "robot_vacuum", now=final_time) is True
 
 
 def test_state_and_automation_survive_controller_restart(tmp_path) -> None:

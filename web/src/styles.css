@@ -411,6 +411,11 @@ button {
   color: var(--accent);
 }
 
+.device-icon.vacuum {
+  background: rgba(73, 212, 156, 0.14);
+  color: var(--success);
+}
+
 .device-title {
   display: flex;
   min-width: 0;

@@ -13,9 +13,12 @@ registry="$config_root/devices.json"
 
 install -d -m 0750 -o root -g xiaobei "$config_root"
 
-export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install -y mosquitto mosquitto-clients
+if ! command -v mosquitto >/dev/null 2>&1 ||
+   ! command -v mosquitto_passwd >/dev/null 2>&1; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update
+  apt-get install -y mosquitto mosquitto-clients
+fi
 install -d -m 0750 -o root -g mosquitto /etc/mosquitto/certs
 
 set -a

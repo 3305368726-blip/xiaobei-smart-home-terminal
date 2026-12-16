@@ -59,6 +59,13 @@
       "room_id": "second_bedroom",
       "kind": "light",
       "control": "virtual"
+    },
+    {
+      "appliance_id": "robot_vacuum",
+      "name": "扫地机器人",
+      "room_id": "living_room",
+      "kind": "vacuum",
+      "control": "virtual"
     }
   ]
 }

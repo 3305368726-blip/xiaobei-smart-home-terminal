@@ -126,6 +126,24 @@ def test_missing_air_conditioner_in_second_bedroom() -> None:
     assert result.text == "次卧没有可控空调。"
 
 
+def test_vacuum_start_and_stop_voice_commands() -> None:
+    home, _ = create_home()
+    handler = HomeCommandHandler(home)
+
+    started = command(handler, "启动扫地机器人")
+    assert started is not None
+    assert started.text == "已打开扫地机器人。"
+    assert started.last_appliance_id == "robot_vacuum"
+
+    status = command(handler, "扫地机器人状态")
+    assert status is not None
+    assert status.text == "扫地机器人现在打开着。"
+
+    stopped = command(handler, "停止扫地")
+    assert stopped is not None
+    assert stopped.text == "已关闭扫地机器人。"
+
+
 def test_status_queries_and_listing() -> None:
     home, _ = create_home()
     handler = HomeCommandHandler(home)

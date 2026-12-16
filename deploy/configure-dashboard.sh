@@ -74,11 +74,11 @@ updated_secret = False
 result = []
 for line in lines:
     if line.startswith("XIAOBEI_DASHBOARD_PASSWORD_HASH="):
-        result.append(f"XIAOBEI_DASHBOARD_PASSWORD_HASH={password_hash}")
+        result.append(f"XIAOBEI_DASHBOARD_PASSWORD_HASH='{password_hash}'")
         updated_hash = True
     elif line.startswith("XIAOBEI_SESSION_SECRET="):
         if not line.split("=", 1)[1] or line.endswith("replace_with_session_secret"):
-            result.append(f"XIAOBEI_SESSION_SECRET={secrets.token_hex(32)}")
+            result.append(f"XIAOBEI_SESSION_SECRET='{secrets.token_hex(32)}'")
             updated_secret = True
         else:
             result.append(line)
@@ -86,9 +86,9 @@ for line in lines:
     else:
         result.append(line)
 if not updated_hash:
-    result.append(f"XIAOBEI_DASHBOARD_PASSWORD_HASH={password_hash}")
+    result.append(f"XIAOBEI_DASHBOARD_PASSWORD_HASH='{password_hash}'")
 if not updated_secret:
-    result.append(f"XIAOBEI_SESSION_SECRET={secrets.token_hex(32)}")
+    result.append(f"XIAOBEI_SESSION_SECRET='{secrets.token_hex(32)}'")
 env_path.write_text("\n".join(result) + "\n", encoding="utf-8")
 PY
 

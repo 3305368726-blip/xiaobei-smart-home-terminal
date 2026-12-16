@@ -56,6 +56,7 @@ const applianceList = byId<HTMLElement>("appliance-list");
 const roomList = byId<HTMLElement>("room-list");
 const automationForm = byId<HTMLFormElement>("automation-form");
 const autoEnabled = byId<HTMLInputElement>("auto-enabled");
+const autoVacuumEnabled = byId<HTMLInputElement>("auto-vacuum-enabled");
 const darkThreshold = byId<HTMLInputElement>("dark-threshold");
 const darkWhen = byId<HTMLSelectElement>("dark-when");
 const offDelay = byId<HTMLInputElement>("off-delay");
@@ -164,8 +165,12 @@ function buildApplianceCard(
   const header = element("div", "appliance-head");
   const icon = element(
     "span",
-    `device-icon ${appliance.kind === "light" ? "light" : "ac"}`,
-    appliance.kind === "light" ? "灯" : "空调",
+    `device-icon ${appliance.kind}`,
+    appliance.kind === "light"
+      ? "灯"
+      : appliance.kind === "ac"
+        ? "空调"
+        : "扫地",
   );
   const titleWrap = element("div", "device-title");
   titleWrap.append(
@@ -176,12 +181,28 @@ function buildApplianceCard(
 
   const footer = element("div", "appliance-foot");
   footer.append(
-    element("span", `state-text ${appliance.on ? "on" : ""}`, appliance.on ? "已开启" : "已关闭"),
+    element(
+      "span",
+      `state-text ${appliance.on ? "on" : ""}`,
+      appliance.kind === "vacuum"
+        ? appliance.on
+          ? "清扫中"
+          : "已停止"
+        : appliance.on
+          ? "已开启"
+          : "已关闭",
+    ),
   );
   const button = element(
     "button",
     `switch-button ${appliance.on ? "on" : ""}`,
-    appliance.on ? "关闭" : "开启",
+    appliance.kind === "vacuum"
+      ? appliance.on
+        ? "停止"
+        : "启动"
+      : appliance.on
+        ? "关闭"
+        : "开启",
   );
   button.type = "button";
   button.addEventListener("click", () => {
@@ -321,6 +342,7 @@ function renderAutomation(settings: AutomationSettings): void {
     return;
   }
   autoEnabled.checked = settings.auto_light_enabled;
+  autoVacuumEnabled.checked = settings.auto_vacuum_enabled;
   darkThreshold.value = String(settings.dark_threshold_raw);
   darkWhen.value = settings.dark_when;
   offDelay.value = String(settings.occupancy_off_delay_seconds);
@@ -340,7 +362,11 @@ async function toggleAppliance(applianceId: string, desired?: boolean): Promise<
   try {
     const snapshot = await setAppliance(applianceId, target);
     applySnapshot(snapshot);
-    showToast(`${appliance.name}${target ? "已打开" : "已关闭"}`);
+    if (appliance.kind === "vacuum") {
+      showToast(`${appliance.name}${target ? "已启动" : "已停止"}`);
+    } else {
+      showToast(`${appliance.name}${target ? "已打开" : "已关闭"}`);
+    }
   } catch (error) {
     handleError(error);
   }
@@ -425,6 +451,7 @@ automationForm.addEventListener("submit", (event) => {
     try {
       const snapshot = await updateAutomation({
         auto_light_enabled: autoEnabled.checked,
+        auto_vacuum_enabled: autoVacuumEnabled.checked,
         dark_threshold_raw: Number(darkThreshold.value),
         dark_when: darkWhen.value === "above" ? "above" : "below",
         occupancy_off_delay_seconds: Number(offDelay.value),

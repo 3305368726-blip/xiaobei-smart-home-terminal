@@ -10,6 +10,7 @@ const snapshot: HomeSnapshot = {
   server_time: "2026-12-16T10:00:00+00:00",
   automation: {
     auto_light_enabled: true,
+    auto_vacuum_enabled: true,
     dark_threshold_raw: 1500,
     dark_when: "below",
     occupancy_off_delay_seconds: 120,
@@ -83,6 +84,15 @@ const snapshot: HomeSnapshot = {
       on: false,
       updated_at: null,
     },
+    {
+      appliance_id: "robot_vacuum",
+      name: "扫地机器人",
+      room_id: "living_room",
+      kind: "vacuum",
+      control: "virtual",
+      on: true,
+      updated_at: null,
+    },
   ],
 };
 
@@ -91,6 +101,7 @@ describe("deriveSceneState", () => {
     const state = deriveSceneState(snapshot);
     expect(state.lights.living_light).toBe(true);
     expect(state.airConditioners.master_ac).toBe(false);
+    expect(state.vacuums.robot_vacuum).toBe(true);
     expect(state.occupancy.living).toEqual({ visible: true, simulated: false });
     expect(state.occupancy.master).toEqual({ visible: false, simulated: true });
   });

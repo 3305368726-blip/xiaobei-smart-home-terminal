@@ -17,11 +17,13 @@ REQUIRED_OBJECTS = {
     "appliance_master_light",
     "appliance_master_ac",
     "appliance_second_light",
+    "appliance_robot_vacuum",
     "light_living_glow",
     "light_master_glow",
     "light_second_glow",
     "ac_living_fan",
     "ac_master_fan",
+    "vacuum_robot_led",
     "occupancy_living_marker",
     "occupancy_master_marker",
     "occupancy_second_marker",
@@ -35,6 +37,7 @@ REQUIRED_APPLIANCES = {
     "master_light",
     "master_ac",
     "second_light",
+    "robot_vacuum",
 }
 
 
@@ -54,6 +57,7 @@ def validate_blend() -> None:
             "appliance_master_light",
             "appliance_master_ac",
             "appliance_second_light",
+            "appliance_robot_vacuum",
         }
     }
     if found_appliances != REQUIRED_APPLIANCES:
@@ -88,6 +92,7 @@ def validate_glb() -> None:
             "appliance_master_light",
             "appliance_master_ac",
             "appliance_second_light",
+            "appliance_robot_vacuum",
         }:
             appliance_id = node.get("extras", {}).get("appliance_id")
             if not appliance_id:

@@ -45,6 +45,13 @@ const OCCUPANCY_NODES: Record<string, string> = {
   second: "occupancy_second_marker",
 };
 
+const VACUUM_NODES: Record<string, { root: string; led: string }> = {
+  robot_vacuum: {
+    root: "appliance_robot_vacuum",
+    led: "vacuum_robot_led",
+  },
+};
+
 const ROOM_LABEL_NODES: Array<{ roomId: string; node: string }> = [
   { roomId: "living_room", node: "label_living" },
   { roomId: "master_bedroom", node: "label_master" },
@@ -69,12 +76,17 @@ export class ApartmentScene {
   private readonly acUnits = new Map<string, THREE.MeshStandardMaterial>();
   private readonly acFans = new Map<string, THREE.Object3D>();
   private readonly runningAc = new Set<string>();
+  private readonly vacuumLeds = new Map<string, THREE.MeshStandardMaterial>();
+  private readonly vacuumRoots = new Map<string, THREE.Object3D>();
+  private readonly vacuumRestPositions = new Map<string, THREE.Vector3>();
+  private readonly runningVacuums = new Set<string>();
   private readonly occupancyMarkers = new Map<string, THREE.Object3D>();
   private readonly roomLabels = new Map<string, RoomLabelEntry>();
   private readonly pickables: THREE.Mesh[] = [];
   private modelRoot: THREE.Object3D | null = null;
   private snapshot: HomeSnapshot | null = null;
   private loaded = false;
+  private vacuumPhase = 0;
   private pointerDown: { x: number; y: number } | null = null;
 
   constructor(container: HTMLElement, options: ApartmentSceneOptions) {
@@ -159,6 +171,9 @@ export class ApartmentScene {
     }
     for (const [applianceId, on] of Object.entries(visual.airConditioners)) {
       this.applyAcState(applianceId, on);
+    }
+    for (const [applianceId, on] of Object.entries(visual.vacuums)) {
+      this.applyVacuumState(applianceId, on);
     }
     for (const [visualId, occupancy] of Object.entries(visual.occupancy)) {
       const marker = this.occupancyMarkers.get(visualId);
@@ -254,6 +269,21 @@ export class ApartmentScene {
       }
     }
 
+    for (const [applianceId, nodes] of Object.entries(VACUUM_NODES)) {
+      const root = this.findNamed(nodes.root);
+      if (root) {
+        this.vacuumRoots.set(applianceId, root);
+        this.vacuumRestPositions.set(applianceId, root.position.clone());
+      }
+      const led = this.findNamed(nodes.led);
+      if (led instanceof THREE.Mesh) {
+        this.vacuumLeds.set(
+          applianceId,
+          led.material as THREE.MeshStandardMaterial,
+        );
+      }
+    }
+
     for (const [visualId, nodeName] of Object.entries(OCCUPANCY_NODES)) {
       const marker = this.findNamed(nodeName);
       if (marker) {
@@ -328,6 +358,21 @@ export class ApartmentScene {
     }
   }
 
+  private applyVacuumState(applianceId: string, on: boolean): void {
+    const led = this.vacuumLeds.get(applianceId);
+    if (led) {
+      led.color.set(on ? "#5ff4d6" : "#34424b");
+      led.emissive.set(on ? "#20d8b8" : "#18272d");
+      led.emissiveIntensity = on ? 2.6 : 0.1;
+      led.needsUpdate = true;
+    }
+    if (on) {
+      this.runningVacuums.add(applianceId);
+    } else {
+      this.runningVacuums.delete(applianceId);
+    }
+  }
+
   private updateRoomLabel(room: RoomSnapshot): void {
     const entry = this.roomLabels.get(room.room_id);
     if (!entry) {
@@ -346,6 +391,34 @@ export class ApartmentScene {
     const delta = Math.min(this.timer.getDelta(), 0.1);
     for (const applianceId of this.runningAc) {
       this.acFans.get(applianceId)?.rotateZ(-delta * 5.0);
+    }
+    if (this.runningVacuums.size > 0) {
+      this.vacuumPhase += delta;
+      const phase = this.vacuumPhase * 0.95;
+      for (const applianceId of this.runningVacuums) {
+        const root = this.vacuumRoots.get(applianceId);
+        const rest = this.vacuumRestPositions.get(applianceId);
+        if (!root || !rest) {
+          continue;
+        }
+        root.position.set(
+          -3.4 + Math.sin(phase * 1.08) * 1.65,
+          rest.y,
+          0.1 + Math.sin(phase * 0.82) * 2.2,
+        );
+        root.rotation.y += delta * 1.35;
+      }
+    } else {
+      const blend = 1 - Math.exp(-delta * 2.8);
+      for (const [applianceId, root] of this.vacuumRoots) {
+        if (this.runningVacuums.has(applianceId)) {
+          continue;
+        }
+        const rest = this.vacuumRestPositions.get(applianceId);
+        if (rest) {
+          root.position.lerp(rest, blend);
+        }
+      }
     }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);

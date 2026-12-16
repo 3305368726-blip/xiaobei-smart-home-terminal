@@ -205,6 +205,7 @@ def test_dashboard_automation_validation_and_update() -> None:
             "/v1/dashboard/automation",
             json={
                 "auto_light_enabled": False,
+                "auto_vacuum_enabled": False,
                 "dark_threshold_raw": 1800,
                 "dark_when": "above",
                 "occupancy_off_delay_seconds": 180,
@@ -214,6 +215,7 @@ def test_dashboard_automation_validation_and_update() -> None:
         assert updated.status_code == 200
         assert updated.json()["automation"] == {
             "auto_light_enabled": False,
+            "auto_vacuum_enabled": False,
             "dark_threshold_raw": 1800,
             "dark_when": "above",
             "occupancy_off_delay_seconds": 180,
@@ -243,7 +245,7 @@ def test_dashboard_websocket_sends_initial_snapshot() -> None:
         ) as websocket:
             event = websocket.receive_json()
             assert event["type"] == "snapshot"
-            assert len(event["data"]["appliances"]) == 5
+            assert len(event["data"]["appliances"]) == 6
 
 
 def test_voice_turn_executes_command_and_remembers_last_appliance() -> None:

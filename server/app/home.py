@@ -18,7 +18,7 @@ LOGGER = logging.getLogger("xiaobei.home")
 
 _IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 _LOCAL_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{1,62}$")
-_APPLIANCE_KINDS = {"light", "ac"}
+_APPLIANCE_KINDS = {"light", "ac", "vacuum"}
 
 
 class HomeError(ValueError):
@@ -124,6 +124,7 @@ class HomeLayout:
                 ApplianceConfig("master_light", "主卧灯", "master_bedroom", "light"),
                 ApplianceConfig("master_ac", "主卧空调", "master_bedroom", "ac"),
                 ApplianceConfig("second_light", "次卧灯", "second_bedroom", "light"),
+                ApplianceConfig("robot_vacuum", "扫地机器人", "living_room", "vacuum"),
             ),
         )
         layout.validate()
@@ -195,6 +196,7 @@ class HomeLayout:
 @dataclass(frozen=True)
 class AutomationSettings:
     auto_light_enabled: bool = True
+    auto_vacuum_enabled: bool = True
     dark_threshold_raw: int = 1500
     dark_when: str = "below"
     occupancy_off_delay_seconds: int = 120
@@ -210,6 +212,7 @@ class AutomationSettings:
     def to_dict(self) -> dict[str, Any]:
         return {
             "auto_light_enabled": self.auto_light_enabled,
+            "auto_vacuum_enabled": self.auto_vacuum_enabled,
             "dark_threshold_raw": self.dark_threshold_raw,
             "dark_when": self.dark_when,
             "occupancy_off_delay_seconds": self.occupancy_off_delay_seconds,
@@ -224,6 +227,9 @@ class AutomationSettings:
             settings = cls(
                 auto_light_enabled=bool(
                     value.get("auto_light_enabled", defaults.auto_light_enabled)
+                ),
+                auto_vacuum_enabled=bool(
+                    value.get("auto_vacuum_enabled", defaults.auto_vacuum_enabled)
                 ),
                 dark_threshold_raw=int(
                     value.get("dark_threshold_raw", defaults.dark_threshold_raw)
@@ -287,6 +293,8 @@ class HomeController:
             )
             for room in layout.rooms
         }
+        self._vacuum_manual_override = False
+        self._vacuum_last_state_key: tuple[bool, bool] | None = None
         self._revision = 0
         self._load_state()
 
@@ -342,6 +350,12 @@ class HomeController:
             None,
         )
 
+    def appliance_by_kind(self, kind: str) -> ApplianceConfig | None:
+        return next(
+            (item for item in self.layout.appliances if item.kind == kind),
+            None,
+        )
+
     def set_appliance_state(
         self,
         appliance_id: str,
@@ -362,6 +376,8 @@ class HomeController:
             )
             if appliance.kind == "light":
                 self._rooms[appliance.room_id].manual_override = True
+            elif appliance.kind == "vacuum":
+                self._vacuum_manual_override = True
             if changed:
                 self._revision += 1
                 self._persist()
@@ -396,6 +412,7 @@ class HomeController:
         self,
         *,
         auto_light_enabled: bool | None = None,
+        auto_vacuum_enabled: bool | None = None,
         dark_threshold_raw: int | None = None,
         dark_when: str | None = None,
         occupancy_off_delay_seconds: int | None = None,
@@ -409,6 +426,7 @@ class HomeController:
                     key: value
                     for key, value in {
                         "auto_light_enabled": auto_light_enabled,
+                        "auto_vacuum_enabled": auto_vacuum_enabled,
                         "dark_threshold_raw": dark_threshold_raw,
                         "dark_when": dark_when,
                         "occupancy_off_delay_seconds": occupancy_off_delay_seconds,
@@ -423,6 +441,8 @@ class HomeController:
                 for runtime in self._rooms.values():
                     runtime.manual_override = False
                     runtime.last_state_key = None
+                self._vacuum_manual_override = False
+                self._vacuum_last_state_key = None
                 for room in self.layout.rooms:
                     self._evaluate_room_unlocked(room.room_id, current_time)
                 self._revision += 1
@@ -434,6 +454,7 @@ class HomeController:
         with self._lock:
             for room in self.layout.rooms:
                 self._evaluate_room_unlocked(room.room_id, current_time)
+            self._evaluate_vacuum_unlocked(current_time)
 
             appliances_by_room: dict[str, list[dict[str, Any]]] = {}
             for item in self.layout.appliances:
@@ -662,6 +683,39 @@ class HomeController:
         else:
             runtime.dark = raw_value > threshold
         runtime.dark_available = True
+
+    def _evaluate_vacuum_unlocked(self, now: datetime) -> None:
+        vacuum = self.appliance_by_kind("vacuum")
+        if vacuum is None:
+            return
+        all_available = all(
+            self._rooms[room.room_id].occupied_available for room in self.layout.rooms
+        )
+        home_empty = all_available and not any(
+            self._rooms[room.room_id].occupied for room in self.layout.rooms
+        )
+        state_key = (all_available, home_empty)
+        if state_key != self._vacuum_last_state_key:
+            self._vacuum_last_state_key = state_key
+            self._vacuum_manual_override = False
+        if (
+            not self._automation.auto_vacuum_enabled
+            or not all_available
+            or self._vacuum_manual_override
+        ):
+            return
+        desired = home_empty
+        if (
+            self._appliance_on[vacuum.appliance_id] != desired
+            and self._set_appliance_unlocked(
+                vacuum.appliance_id,
+                desired,
+                now,
+                source="automation",
+            )
+        ):
+            self._revision += 1
+            self._persist()
 
     def _set_appliance_unlocked(
         self,

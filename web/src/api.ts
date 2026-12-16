@@ -84,6 +84,7 @@ export function setRoomSimulation(
 
 export function updateAutomation(payload: {
   auto_light_enabled: boolean;
+  auto_vacuum_enabled: boolean;
   dark_threshold_raw: number;
   dark_when: "below" | "above";
   occupancy_off_delay_seconds: number;

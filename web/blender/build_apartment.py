@@ -335,6 +335,74 @@ def build_ac(appliance_id: str, name: str, location: tuple[float, float, float])
         )
 
 
+def build_vacuum(appliance_id: str, name: str, dock: tuple[float, float, float]) -> None:
+    body_material = material(f"Mat_Vacuum_{appliance_id}", "#D7DCE2", roughness=0.38)
+    top_material = material(f"Mat_VacuumTop_{appliance_id}", "#303741", roughness=0.45)
+    led_material = material(
+        f"Mat_VacuumLed_{appliance_id}",
+        "#314047",
+        roughness=0.3,
+        emission="#22B8AA",
+        emission_strength=0.0,
+    )
+    dock_material = material("Mat_VacuumDock", "#20262D", roughness=0.55)
+    x, y, _ = dock
+    add_box("vacuum_dock", (0.58, 0.18, 0.34), (x, y - 0.42, 0.18), dock_material, bevel=0.05)
+
+    root = add_empty(f"appliance_{appliance_id}", location=dock)
+    root["appliance_id"] = appliance_id
+    body = add_cylinder(
+        f"vacuum_{name}_body",
+        0.36,
+        0.16,
+        (0.0, 0.0, 0.16),
+        body_material,
+        vertices=32,
+        parent=root,
+    )
+    body.location = (0.0, 0.0, 0.16)
+    top = add_cylinder(
+        f"vacuum_{name}_top",
+        0.27,
+        0.045,
+        (0.0, 0.0, 0.255),
+        top_material,
+        vertices=28,
+        parent=root,
+    )
+    top.location = (0.0, 0.0, 0.255)
+    sensor = add_cylinder(
+        f"vacuum_{name}_sensor",
+        0.075,
+        0.055,
+        (0.0, 0.0, 0.305),
+        top_material,
+        vertices=18,
+        parent=root,
+    )
+    sensor.location = (0.0, 0.0, 0.305)
+    bumper = add_box(
+        f"vacuum_{name}_bumper",
+        (0.46, 0.07, 0.09),
+        (0.0, -0.34, 0.17),
+        top_material,
+        bevel=0.025,
+        parent=root,
+    )
+    bumper.location = (0.0, -0.34, 0.17)
+    led = add_cylinder(
+        f"vacuum_{name}_led",
+        0.045,
+        0.02,
+        (0.0, 0.13, 0.292),
+        led_material,
+        vertices=20,
+        parent=root,
+    )
+    led.location = (0.0, 0.13, 0.292)
+    led["appliance_id"] = appliance_id
+
+
 def build_occupancy_marker(room_id: str, center: tuple[float, float, float]) -> None:
     color = material(
         f"Mat_Occupancy_{room_id}",
@@ -391,6 +459,7 @@ def build_scene() -> None:
     build_light("second_light", "second", (3.25, -2.0, 2.15))
     build_ac("living_ac", "living", (-3.25, 3.55, 2.05))
     build_ac("master_ac", "master", (3.3, 3.55, 2.05))
+    build_vacuum("robot_vacuum", "robot", (-1.15, -2.85, 0.0))
 
     build_occupancy_marker("living", (-3.25, 0.0, 0.0))
     build_occupancy_marker("master", (3.25, 2.0, 0.0))
