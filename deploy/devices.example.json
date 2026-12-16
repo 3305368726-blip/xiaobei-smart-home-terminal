@@ -4,7 +4,7 @@
   "devices": [
     {
       "device_id": "xiaobei-01",
-      "room": "默认房间",
+      "room": "客厅",
       "voice_token_hash": "0000000000000000000000000000000000000000000000000000000000000000",
       "enabled": true
     }

@@ -38,7 +38,7 @@ void app_main(void)
     }
     esp_err_t display_result = display_init();
     if (display_result != ESP_OK) {
-        ESP_LOGW(TAG, "OLED unavailable: %s", esp_err_to_name(display_result));
+        ESP_LOGW(TAG, "TFT unavailable: %s", esp_err_to_name(display_result));
     }
     ESP_ERROR_CHECK(audio_init());
     ESP_ERROR_CHECK(provisioning_init());

@@ -26,10 +26,26 @@ def test_display_api_and_state_mapping_are_wired() -> None:
     assert "display_init()" in app_main
 
 
-def test_display_driver_uses_ssd1315_i2c_addresses() -> None:
+def test_display_driver_uses_st7735_spi() -> None:
     display_c = (MAIN / "display.c").read_text(encoding="utf-8")
+    cmake = (MAIN / "CMakeLists.txt").read_text(encoding="utf-8")
 
-    assert "0x3C" in display_c
-    assert "0x3D" in display_c
-    assert "PIN_OLED_SDA" in display_c
-    assert "PIN_OLED_SCL" in display_c
+    assert "driver/spi_master.h" in display_c
+    assert "SPI2_HOST" in display_c
+    assert "ST7735S" in display_c
+    assert "TFT_WIDTH 128" in display_c
+    assert "TFT_HEIGHT 160" in display_c
+    for pin in (
+        "PIN_TFT_SCLK",
+        "PIN_TFT_MOSI",
+        "PIN_TFT_RST",
+        "PIN_TFT_DC",
+        "PIN_TFT_CS",
+    ):
+        assert pin in display_c
+    assert "i2c_master" not in display_c
+    assert "i2c_new_master_bus" not in display_c
+    assert "OLED_PRIMARY_ADDRESS" not in display_c
+    assert "OLED_SECONDARY_ADDRESS" not in display_c
+    assert "esp_driver_spi" in cmake
+    assert "esp_driver_i2c" not in cmake

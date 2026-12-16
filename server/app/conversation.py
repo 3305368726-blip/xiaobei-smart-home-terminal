@@ -7,13 +7,16 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from app.commands import HomeCommandHandler
 from app.devices import DeviceRecord, DeviceRegistry
+from app.home import HomeController
 from app.telemetry import DeviceTelemetry, TelemetryStore
 
 SYSTEM_PROMPT = """你是智能家居终端“小北”。
 用友好、自然、简洁的中文回答，不假装真人，不使用客服腔。
 每次回答1到4句，不使用Markdown、表情符号、网页链接或长列表。
 家庭传感器信息只依据提供的实时快照回答；没有数据、终端离线或数据过期时，必须明确说数据暂不可用，不得猜测。
+家庭电器状态只依据系统提供的状态回答，不要声称已经执行了未由系统确认的开关操作。
 涉及生命危险、违法犯罪或火灾时，提示联系身边可信任的人并拨打120、110或119。
 """
 
@@ -32,6 +35,7 @@ _GENERIC_SENSOR_PATTERN = re.compile(r"传感器|环境|家里状态|房间状�
 class ConversationAnswer:
     text: str
     history: list[dict[str, str]]
+    last_appliance_id: str | None = None
 
 
 class ConversationService:
@@ -42,12 +46,15 @@ class ConversationService:
         weather: object,
         telemetry: TelemetryStore,
         registry: DeviceRegistry,
+        home: HomeController | None = None,
         now: Callable[[], datetime] | None = None,
     ) -> None:
         self.chat = chat
         self.weather = weather
         self.telemetry = telemetry
         self.registry = registry
+        self.home = home
+        self.home_commands = HomeCommandHandler(home) if home is not None else None
         self.now = now or (lambda: datetime.now(ZoneInfo("Asia/Shanghai")))
 
     async def answer(
@@ -56,15 +63,36 @@ class ConversationService:
         *,
         history: Sequence[dict[str, str]],
         device_id: str,
+        last_appliance_id: str | None = None,
     ) -> ConversationAnswer:
         current = self.now()
+        if self.home_commands is not None:
+            outcome = self.home_commands.handle(
+                text,
+                current_device_id=device_id,
+                last_appliance_id=last_appliance_id,
+                now=current,
+            )
+            if outcome is not None:
+                return self._with_history(
+                    text,
+                    outcome.text,
+                    history,
+                    last_appliance_id=outcome.last_appliance_id,
+                )
+
         sensor_reply = self._answer_sensor_question(
             text,
             current_device_id=device_id,
             now=current,
         )
         if sensor_reply is not None:
-            return self._with_history(text, sensor_reply, history)
+            return self._with_history(
+                text,
+                sensor_reply,
+                history,
+                last_appliance_id=last_appliance_id,
+            )
 
         live_context: list[str] = []
         if _TIME_PATTERN.search(text):
@@ -75,9 +103,15 @@ class ConversationService:
 
         context = "\n".join(live_context) if live_context else "无额外实时环境信息。"
         sensor_context = self._home_sensor_context(current)
+        appliance_context = (
+            self.home.appliance_context(now=current)
+            if self.home is not None
+            else "暂无家庭电器状态。"
+        )
         user_prompt = (
             f"实时信息：\n{context}\n\n"
             f"家庭传感器快照：\n{sensor_context}\n\n"
+            f"家庭电器状态：\n{appliance_context}\n\n"
             f"用户问题：{text.strip()}"
         )
         messages = [
@@ -86,7 +120,12 @@ class ConversationService:
             {"role": "user", "content": user_prompt},
         ]
         reply = await self.chat.reply(messages)
-        return self._with_history(text, reply, history)
+        return self._with_history(
+            text,
+            reply,
+            history,
+            last_appliance_id=last_appliance_id,
+        )
 
     def _answer_sensor_question(
         self,
@@ -205,13 +244,19 @@ class ConversationService:
         text: str,
         reply: str,
         history: Sequence[dict[str, str]],
+        *,
+        last_appliance_id: str | None = None,
     ) -> ConversationAnswer:
         updated_history = [
             *list(history),
             {"role": "user", "content": text.strip()},
             {"role": "assistant", "content": reply},
         ][-12:]
-        return ConversationAnswer(text=reply, history=updated_history)
+        return ConversationAnswer(
+            text=reply,
+            history=updated_history,
+            last_appliance_id=last_appliance_id,
+        )
 
 
 def _number(value: Any) -> str:

@@ -11,8 +11,16 @@ http://115-29-185-41.sslip.io {
 
 115-29-185-41.sslip.io {
     encode zstd gzip
-    reverse_proxy 127.0.0.1:8100 {
-        flush_interval -1
+    @backend path /v1/* /healthz /readyz
+    handle @backend {
+        reverse_proxy 127.0.0.1:8100 {
+            flush_interval -1
+        }
+    }
+    handle {
+        root * /opt/xiaobei/web
+        try_files {path} /index.html
+        file_server
     }
 }
 

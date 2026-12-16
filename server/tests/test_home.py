@@ -1,0 +1,310 @@
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from app.devices import DeviceRegistry
+from app.home import AutomationSettings, HomeController, HomeLayout
+from app.security import hash_token
+from app.telemetry import TelemetryStore
+
+
+def fixed_now() -> datetime:
+    return datetime(2026, 12, 16, 10, 0, tzinfo=UTC)
+
+
+def registry() -> DeviceRegistry:
+    return DeviceRegistry.from_records(
+        home_id="home-01",
+        records=[
+            {
+                "device_id": "living-room-01",
+                "room": "客厅",
+                "voice_token_hash": hash_token("living-token"),
+            }
+        ],
+    )
+
+
+def layout() -> HomeLayout:
+    return HomeLayout.default(home_id="home-01", registry=registry())
+
+
+def telemetry_payload(
+    *,
+    detected: bool,
+    light_raw: int = 500,
+    seq: int = 1,
+) -> bytes:
+    return json.dumps(
+        {
+            "schema": 1,
+            "home_id": "home-01",
+            "device_id": "living-room-01",
+            "seq": seq,
+            "uptime_ms": 100000,
+            "reason": "periodic",
+            "sensors": {
+                "dht22": {
+                    "valid": True,
+                    "temperature_c": 23.4,
+                    "humidity_pct": 51.2,
+                    "age_ms": 500,
+                    "error": None,
+                },
+                "cjs701": {
+                    "valid": True,
+                    "hcho_mg_m3": 0.01,
+                    "tvoc_mg_m3": 0.12,
+                    "eco2_ppm": 600,
+                    "temperature_c": 23.8,
+                    "humidity_pct": 50.0,
+                    "aqi": 30,
+                    "eco_ppm": 2.0,
+                    "age_ms": 500,
+                    "error": None,
+                },
+                "light": {
+                    "valid": True,
+                    "raw": light_raw,
+                    "millivolts": 1000,
+                    "error": None,
+                },
+                "motion": {
+                    "valid": True,
+                    "detected": detected,
+                    "error": None,
+                },
+            },
+        }
+    ).encode()
+
+
+def store() -> TelemetryStore:
+    return TelemetryStore(registry=registry(), stale_seconds=15)
+
+
+def send_telemetry(
+    target: TelemetryStore,
+    *,
+    now: datetime,
+    detected: bool,
+    light_raw: int = 500,
+    seq: int = 1,
+) -> None:
+    target.handle_message(
+        "xiaobei/v1/homes/home-01/devices/living-room-01/telemetry",
+        telemetry_payload(detected=detected, light_raw=light_raw, seq=seq),
+        now=now,
+    )
+
+
+def appliance_state(controller: HomeController, appliance_id: str, *, now: datetime) -> bool:
+    snapshot = controller.snapshot(now=now)
+    return bool(
+        next(
+            item["on"]
+            for item in snapshot["appliances"]
+            if item["appliance_id"] == appliance_id
+        )
+    )
+
+
+def test_default_layout_has_three_rooms_and_five_appliances() -> None:
+    current = layout()
+
+    assert [room.name for room in current.rooms] == ["客厅", "主卧", "次卧"]
+    assert len(current.appliances) == 5
+    assert {item.kind for item in current.appliances} == {"light", "ac"}
+
+
+def test_example_home_layout_loads_and_validates() -> None:
+    project_root = Path(__file__).resolve().parents[2]
+    layout_path = project_root / "deploy" / "home.example.json"
+    deployed = HomeLayout.from_file(layout_path)
+    devices = DeviceRegistry.from_records(
+        home_id="home-01",
+        records=[
+            {
+                "device_id": "xiaobei-01",
+                "room": "客厅",
+                "voice_token_hash": hash_token("xiaobei-token"),
+            }
+        ],
+    )
+
+    deployed.validate(devices)
+
+    assert [room.name for room in deployed.rooms] == ["客厅", "主卧", "次卧"]
+    assert [item.appliance_id for item in deployed.appliances] == [
+        "living_light",
+        "living_ac",
+        "master_light",
+        "master_ac",
+        "second_light",
+    ]
+
+
+def test_real_pir_auto_light_turns_on_and_off_after_delay() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=500, seq=1)
+
+    first = controller.snapshot(now=now)
+    living = next(room for room in first["rooms"] if room["room_id"] == "living_room")
+    assert living["occupancy"]["present"] is True
+    assert living["dark"]["is_dark"] is True
+    assert appliance_state(controller, "living_light", now=now) is True
+
+    during_hold = now + timedelta(seconds=60)
+    send_telemetry(
+        telemetry_store,
+        now=during_hold,
+        detected=False,
+        light_raw=500,
+        seq=2,
+    )
+    assert appliance_state(controller, "living_light", now=during_hold) is True
+
+    after_delay = now + timedelta(seconds=121)
+    send_telemetry(
+        telemetry_store,
+        now=after_delay,
+        detected=False,
+        light_raw=500,
+        seq=3,
+    )
+    snapshot = controller.snapshot(now=after_delay)
+    living = next(room for room in snapshot["rooms"] if room["room_id"] == "living_room")
+    assert living["occupancy"]["present"] is False
+    assert appliance_state(controller, "living_light", now=after_delay) is False
+
+
+def test_bright_room_does_not_auto_turn_on_light() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=3000)
+
+    snapshot = controller.snapshot(now=now)
+    living = next(room for room in snapshot["rooms"] if room["room_id"] == "living_room")
+    assert living["dark"]["is_dark"] is False
+    assert appliance_state(controller, "living_light", now=now) is False
+
+
+def test_manual_override_holds_until_occupancy_or_darkness_changes() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=500, seq=1)
+    assert appliance_state(controller, "living_light", now=now) is True
+
+    controller.set_appliance_state(
+        "living_light",
+        False,
+        source="voice",
+        now=now + timedelta(seconds=5),
+    )
+    still_occupied = now + timedelta(seconds=10)
+    send_telemetry(
+        telemetry_store,
+        now=still_occupied,
+        detected=True,
+        light_raw=500,
+        seq=2,
+    )
+    assert appliance_state(controller, "living_light", now=still_occupied) is False
+
+    bright = now + timedelta(seconds=15)
+    send_telemetry(
+        telemetry_store,
+        now=bright,
+        detected=True,
+        light_raw=3000,
+        seq=3,
+    )
+    assert appliance_state(controller, "living_light", now=bright) is False
+
+    dark_again = now + timedelta(seconds=20)
+    send_telemetry(
+        telemetry_store,
+        now=dark_again,
+        detected=True,
+        light_raw=500,
+        seq=4,
+    )
+    assert appliance_state(controller, "living_light", now=dark_again) is True
+
+
+def test_simulated_bedroom_uses_same_hold_and_auto_rules() -> None:
+    controller = HomeController(layout=layout(), telemetry=store())
+    now = fixed_now()
+    controller.set_simulation(
+        "master_bedroom",
+        occupied=True,
+        dark=True,
+        now=now,
+    )
+    assert controller.snapshot(now=now)["rooms"][1]["occupancy"]["present"] is True
+    assert appliance_state(controller, "master_light", now=now) is True
+
+    controller.set_simulation(
+        "master_bedroom",
+        occupied=False,
+        dark=True,
+        now=now + timedelta(seconds=10),
+    )
+    assert appliance_state(controller, "master_light", now=now + timedelta(seconds=10)) is True
+    assert appliance_state(controller, "master_light", now=now + timedelta(seconds=121)) is False
+
+
+def test_stale_sensor_data_is_marked_unavailable_without_reversing_state() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=500)
+    assert appliance_state(controller, "living_light", now=now) is True
+
+    stale = controller.snapshot(now=now + timedelta(seconds=30))
+    living = next(room for room in stale["rooms"] if room["room_id"] == "living_room")
+    assert living["stale"] is True
+    assert living["occupancy"]["available"] is False
+    assert appliance_state(controller, "living_light", now=now + timedelta(seconds=30)) is True
+
+
+def test_state_and_automation_survive_controller_restart(tmp_path) -> None:
+    state_path = tmp_path / "home-state.json"
+    telemetry_store = store()
+    controller = HomeController(
+        layout=layout(),
+        telemetry=telemetry_store,
+        state_path=state_path,
+    )
+    now = fixed_now()
+    controller.set_appliance_state("living_light", True, source="dashboard", now=now)
+    controller.set_appliance_state("living_ac", True, source="voice", now=now)
+    controller.update_automation(
+        auto_light_enabled=False,
+        dark_threshold_raw=1800,
+        dark_when="above",
+        occupancy_off_delay_seconds=180,
+        now=now,
+    )
+
+    reloaded = HomeController(
+        layout=layout(),
+        telemetry=telemetry_store,
+        state_path=state_path,
+    )
+    snapshot = reloaded.snapshot(now=now)
+    assert snapshot["automation"] == AutomationSettings(
+        auto_light_enabled=False,
+        dark_threshold_raw=1800,
+        dark_when="above",
+        occupancy_off_delay_seconds=180,
+    ).to_dict()
+    states = {item["appliance_id"]: item["on"] for item in snapshot["appliances"]}
+    assert states["living_light"] is True
+    assert states["living_ac"] is True

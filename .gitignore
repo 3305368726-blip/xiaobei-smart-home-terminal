@@ -5,6 +5,10 @@ __pycache__/
 .ruff_cache/
 .venv/
 server/.venv/
+web/node_modules/
+web/dist/
+web/.vite/
+*.blend1
 
 # Secrets and local configuration
 .env

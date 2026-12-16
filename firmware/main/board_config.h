@@ -10,8 +10,11 @@
 
 #define PIN_BUTTON 7
 
-#define PIN_OLED_SDA 11
-#define PIN_OLED_SCL 12
+#define PIN_TFT_SCLK 12
+#define PIN_TFT_MOSI 11
+#define PIN_TFT_RST 13
+#define PIN_TFT_DC 14
+#define PIN_TFT_CS 18
 
 #define PIN_PIR 21
 #define PIN_LIGHT_AO 1

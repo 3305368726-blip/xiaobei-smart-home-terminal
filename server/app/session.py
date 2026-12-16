@@ -19,6 +19,7 @@ def pcm_to_wav(pcm: bytes, *, sample_rate: int = 16000) -> bytes:
 @dataclass
 class _ConversationState:
     history: list[dict[str, str]] = field(default_factory=list)
+    last_appliance_id: str | None = None
     last_active: datetime | None = None
 
 
@@ -33,9 +34,25 @@ class SessionStore:
         state.last_active = now
         return list(state.history)
 
-    def update(self, device_id: str, history: list[dict[str, str]], now: datetime) -> None:
+    def last_appliance(self, device_id: str, now: datetime) -> str | None:
+        self._expire(now)
+        state = self._states.get(device_id)
+        if state is None:
+            return None
+        state.last_active = now
+        return state.last_appliance_id
+
+    def update(
+        self,
+        device_id: str,
+        history: list[dict[str, str]],
+        now: datetime,
+        *,
+        last_appliance_id: str | None = None,
+    ) -> None:
         self._states[device_id] = _ConversationState(
             history=list(history)[-12:],
+            last_appliance_id=last_appliance_id,
             last_active=now,
         )
 

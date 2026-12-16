@@ -18,8 +18,8 @@ idf_component_register(
     REQUIRES
         driver
         esp_adc
-        esp_driver_i2c
         esp_driver_rmt
+        esp_driver_spi
         esp_wifi
         esp_websocket_client
         esp_timer

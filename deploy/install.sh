@@ -21,6 +21,7 @@ install -d -o "$service_user" -g "$service_user" "$install_root/.cache"
 install -d -o "$service_user" -g "$service_user" "$install_root/.cache/uv"
 install -d -m 0750 -o root -g "$service_user" "$config_root"
 install -d -m 0755 /var/www/certbot
+install -d -o "$service_user" -g "$service_user" "$install_root/server"
 
 rsync -a --delete \
   --exclude '.git' \
@@ -29,6 +30,7 @@ rsync -a --delete \
   --exclude '.pytest_cache' \
   "$repo_root/server/" "$install_root/server/"
 chown -R "$service_user:$service_user" "$install_root/server"
+chmod -R u=rwX,g=rX,o= "$install_root/server"
 
 if [[ ! -f "$config_root/xiaobei.env" ]]; then
   install -m 0640 -o root -g "$service_user" \
@@ -40,6 +42,20 @@ if grep -q '^DEEPSEEK_API_KEY=replace_with_dedicated_deepseek_key$' \
   echo "Set DEEPSEEK_API_KEY in $config_root/xiaobei.env before starting." >&2
   exit 2
 fi
+
+if [[ ! -f "$config_root/home.json" ]]; then
+  install -m 0640 -o root -g "$service_user" \
+    "$repo_root/deploy/home.example.json" "$config_root/home.json"
+fi
+
+if [[ ! -d "$repo_root/web/dist" ]]; then
+  echo "Build the web dashboard first: cd web && npm ci && npm run build" >&2
+  exit 4
+fi
+install -d -m 0755 -o "$service_user" -g "$service_user" "$install_root/web"
+rsync -a --delete "$repo_root/web/dist/" "$install_root/web/"
+chown -R "$service_user:$service_user" "$install_root/web"
+chmod -R u=rwX,g=rX,o=rX "$install_root/web"
 
 if ! command -v caddy >/dev/null 2>&1; then
   echo "Install Caddy first: https://caddyserver.com/docs/install" >&2

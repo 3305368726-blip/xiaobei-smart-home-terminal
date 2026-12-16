@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09121d" />
+    <title>小北 · 3D 智能家居控制台</title>
+  </head>
+  <body>
+    <div id="app">
+      <section id="login-view" class="login-shell">
+        <form id="login-form" class="login-card">
+          <div class="brand-mark">XB</div>
+          <p class="eyebrow">XIAOBEI SMART HOME</p>
+          <h1>小北 3D 控制台</h1>
+          <p class="login-copy">两室一厅智能家居演示终端</p>
+          <label class="field-label" for="login-password">管理员密码</label>
+          <input
+            id="login-password"
+            class="text-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="请输入管理员密码"
+            required
+          />
+          <button id="login-button" class="primary-button" type="submit">进入家庭</button>
+          <p id="login-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+
+      <main id="dashboard-view" class="dashboard hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">XIAOBEI SMART HOME · 江北大学演示场景</p>
+            <h1>小北 · 两室一厅 3D 控制台</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="connection-badge" class="status-badge">正在连接</span>
+            <span id="clock-label" class="clock-label"></span>
+            <button id="refresh-button" class="ghost-button" type="button">刷新</button>
+            <button id="logout-button" class="ghost-button" type="button">退出</button>
+          </div>
+        </header>
+
+        <div class="workspace">
+          <section class="scene-column">
+            <div id="scene-host" class="scene-host"></div>
+            <div class="scene-legend">
+              <span><i class="legend-dot glow"></i>可控灯具</span>
+              <span><i class="legend-dot occupancy"></i>人体标记</span>
+              <span>拖动旋转 · 滚轮缩放 · 点击设备开关</span>
+            </div>
+            <div id="toast" class="toast hidden" role="status"></div>
+          </section>
+
+          <aside class="side-panel">
+            <section class="panel-section">
+              <div class="section-heading">
+                <h2>可控设备</h2>
+                <span>虚拟设备</span>
+              </div>
+              <div id="appliance-list" class="appliance-grid"></div>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-heading">
+                <h2>房间状态</h2>
+                <span>真实与模拟</span>
+              </div>
+              <div id="room-list" class="room-list"></div>
+            </section>
+
+            <section class="panel-section">
+              <div class="section-heading">
+                <h2>自动灯光</h2>
+                <span>PIR + 光照</span>
+              </div>
+              <form id="automation-form" class="automation-form">
+                <label class="toggle-row">
+                  <span>启用自动灯光</span>
+                  <input id="auto-enabled" type="checkbox" />
+                </label>
+                <div class="form-grid">
+                  <label>
+                    <span>偏暗阈值（ADC）</span>
+                    <input id="dark-threshold" type="number" min="0" max="4095" />
+                  </label>
+                  <label>
+                    <span>偏暗判定</span>
+                    <select id="dark-when">
+                      <option value="below">ADC 低于阈值算暗</option>
+                      <option value="above">ADC 高于阈值算暗</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>无人关灯延时（秒）</span>
+                    <input id="off-delay" type="number" min="5" max="3600" />
+                  </label>
+                </div>
+                <button class="secondary-button" type="submit">保存自动灯光设置</button>
+              </form>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

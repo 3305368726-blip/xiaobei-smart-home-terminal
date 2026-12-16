@@ -20,7 +20,7 @@
 
   <rect width="1600" height="1000" fill="#f8fafc"/>
   <text x="55" y="60" class="title">小北智能家居终端接线图</text>
-  <text x="55" y="92" class="subtitle">ESP32-S3 • 高电平按键 • OLED 状态显示 • MAX98357A 扬声器</text>
+  <text x="55" y="92" class="subtitle">ESP32-S3 • 高电平按键 • ST7735S TFT 状态显示 • MAX98357A 扬声器</text>
 
   <!-- ESP32 -->
   <rect class="esp" x="560" y="330" width="430" height="330"/>
@@ -56,7 +56,7 @@
   <text x="407" y="238" class="small">GPIO7</text>
 
   <!-- INMP441 -->
-  <rect class="module" x="85" y="420" width="315" height="205"/>
+  <rect class="module" x="85" y="420" width="315" height="225"/>
   <text x="115" y="455" class="label">INMP441 麦克风</text>
   <text x="115" y="490" class="pin">VDD</text>
   <text x="115" y="525" class="pin">GND</text>
@@ -70,27 +70,34 @@
 
   <!-- Power and ground rails -->
   <path class="wire power" d="M400 490 H455 V305 H1080 V430"/>
-  <text x="435" y="295" class="small">3.3V：INMP441、OLED、按键</text>
+  <text x="495" y="286" class="small">3.3V：INMP441、TFT（VCC/BLK）、按键</text>
   <path class="wire ground" d="M400 525 H440 V690 H1080 V570"/>
   <text x="445" y="708" class="small">GND：所有模块共地</text>
 
-  <!-- OLED -->
-  <rect class="module" x="1150" y="105" width="340" height="190"/>
-  <text x="1180" y="145" class="label">0.96 寸 OLED</text>
-  <text x="1180" y="176" class="small">SSD1315 128×64</text>
-  <text x="1180" y="211" class="pin">GND</text>
-  <text x="1180" y="244" class="pin">VCC</text>
-  <text x="1180" y="277" class="pin">SCL</text>
-  <text x="1350" y="211" class="pin" text-anchor="end">SDA</text>
-
-  <path class="wire ground" d="M1150 211 H1095 V690"/>
-  <path class="wire power" d="M1150 244 H1120 V305"/>
-  <path class="wire data" d="M1150 277 H1085 V450 H990"/>
-  <path class="wire data" d="M1350 277 H1420 V315 H900 V450 H910"/>
-  <text x="1005" y="438" class="small">GPIO11 / GPIO12</text>
+  <!-- ST7735 TFT -->
+  <rect class="module" x="1090" y="88" width="455" height="315"/>
+  <text x="1120" y="122" class="label">1.8 寸 TFT</text>
+  <text x="1120" y="149" class="small">ST7735S • 128×160 • SPI</text>
+  <text x="1120" y="170" class="small">SCL / SDA 为 SPI，不是 I²C</text>
+  <text x="1120" y="198" class="pin">GND</text>
+  <text x="1120" y="223" class="pin">VCC</text>
+  <text x="1120" y="248" class="pin">SCL</text>
+  <text x="1120" y="273" class="pin">SDA</text>
+  <text x="1120" y="298" class="pin">RST</text>
+  <text x="1120" y="323" class="pin">DC</text>
+  <text x="1120" y="348" class="pin">CS</text>
+  <text x="1120" y="373" class="pin">BLK</text>
+  <text x="1360" y="198" class="small">GND</text>
+  <text x="1360" y="223" class="small">3.3V（禁止 5V）</text>
+  <text x="1360" y="248" class="small">GPIO12（SCLK）</text>
+  <text x="1360" y="273" class="small">GPIO11（MOSI）</text>
+  <text x="1360" y="298" class="small">GPIO13</text>
+  <text x="1360" y="323" class="small">GPIO14</text>
+  <text x="1360" y="348" class="small">GPIO18</text>
+  <text x="1360" y="373" class="small">3.3V（背光常亮）</text>
 
   <!-- MAX98357A -->
-  <rect class="module" x="1120" y="430" width="390" height="205"/>
+  <rect class="module" x="1120" y="430" width="390" height="230"/>
   <text x="1150" y="468" class="label">MAX98357A 功放</text>
   <text x="1150" y="503" class="pin">VIN</text>
   <text x="1150" y="538" class="pin">GND</text>

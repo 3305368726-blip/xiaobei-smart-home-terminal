@@ -1,24 +1,33 @@
 # 小北智能家居终端
 
-小北是一台按键式智能家居语音终端。ESP32-S3 采集温湿度、空气质量、光照和人体存在状态，通过 MQTTS 上报给用户自写上位机；按键语音通过独立 WSS 链路完成 ASR、DeepSeek 对话和 `stella` 女声 TTS。
+小北是一台按键式智能家居语音终端。ESP32-S3 采集温湿度、空气质量、光照和人体存在状态，通过 MQTTS 上报云端；云端提供浏览器 3D 上位机，按键语音通过独立 WSS 链路完成 ASR、DeepSeek 对话和 `stella` 女声 TTS。
 
-第一版支持单家庭、多终端。每台终端使用独立 `device_id`、语音 Token 和 MQTT 账号；云端注册表保存房间名称。项目不包含外部灯、插座等设备控制，也不内置上位机页面。
+第一版支持单家庭、多终端。每台终端使用独立 `device_id`、语音 Token 和 MQTT 账号；云端注册表保存房间名称。v0.8.0 增加两室一厅 Blender/Three.js 3D 上位机、五个虚拟电器、语音开关控制和 PIR 自动灯光；仍未接入真实灯具、插座或空调红外控制。
 
 ## 项目目标
 
 - 家庭环境传感器每 5 秒上报，PIR 状态变化时立即上报。
-- 上位机通过标准 MQTT TLS、QoS 1 和 retained 消息获取最新状态。
+- 浏览器 3D 上位机显示房间、传感器、在线状态和虚拟电器，并实时同步云端状态。
+- 客厅使用真实 PIR 和光敏数据；主卧、次卧使用明确标注的模拟有人/偏暗输入。
+- 语音和页面可控制客厅灯、客厅空调、主卧灯、主卧空调、次卧灯；控制经由确定性解析器执行。
 - 语音回答本机或其他已注册房间的传感器问题，并保留天气、时间和简短闲聊。
 - 设备离线、传感器不可用或数据超过 15 秒时明确说明，不得编造。
 - 语音 WSS 与遥测 MQTTS 独立运行，一条链路故障不得阻断另一条。
 
 ## 当前实现状态
 
-- ESP32-S3 已实现 I2S 麦克风、MAX98357A 播放、SSD1315 OLED 眼睛、高电平按键和 Wi-Fi。
+- ESP32-S3 已实现 I2S 麦克风、MAX98357A 播放、ST7735S TFT 眼睛、高电平按键和 Wi-Fi。
+- 已启用板载 8 MB Octal PSRAM，mbedTLS 使用 PSRAM 内存，WSS 认证、开场问候和 TTS 播报已实机验证。
+- MQTTS 8883 已放行，设备已上线并向云端周期上报 availability 和 telemetry。
 - 已接入 DHT22、CJS-701、光敏模块和 HC-SR501。
 - 固件新增 MQTTS 遥测模块、LWT、retained 状态和 5 秒发布任务。
 - 云端新增多终端注册表、遥测缓存、本机/房间传感器查询和 MQTT 后台订阅。
 - 当前固件、服务端、部署和测试均不包含门体、门锁或舵机控制能力。
+- 已新增 Blender 两室一厅开顶模型、GLB 导出和浏览器 3D 控制台。
+- 已新增虚拟电器状态机、120 秒无人保持、偏暗自动开灯、手动优先和状态持久化。
+- 已新增语音确定性开关控制、连续追问以及主卧/次卧模拟演示。
+- 已新增管理员密码登录、HttpOnly/Secure 会话 Cookie、登录限流和 CSRF 请求头检查。
+- 最新固件继续使用 `0.7.1`，本版本不需要重新烧录 ESP32-S3；现有 PIR、光敏和 MQTTS 遥测直接驱动 3D 场景。
 - 校园知识库和校园助理代码已归档到 `archive/campus-assistant/`。
 
 ## 系统架构
@@ -31,26 +40,49 @@ ESP32-S3
   │                                      └─ DeepSeek TTS
   │
   └─ MQTTS :8883 ─────────> Mosquitto
-                              ├─ 用户上位机订阅遥测
                               └─ FastAPI gateway 订阅最新快照
+
+浏览器
+  └─ HTTPS :443 ──> Caddy
+                     ├─ /opt/xiaobei/web（Blender GLB + Three.js 上位机）
+                     └─ /v1/* ──> FastAPI :8100
+                                    ├─ Dashboard 登录与控制 API
+                                    ├─ HomeController（虚拟电器/自动灯光）
+                                    └─ 语音 WSS 与 HomeController 共用状态
 ```
 
 录音为 16 kHz、16-bit、单声道 PCM；TTS 为 24 kHz、16-bit、单声道 PCM。传感器原始音频和完整对话正文不写入服务器磁盘。
+
+## 项目结构
+
+| 目录 | 内容 |
+|---|---|
+| `firmware/` | ESP32-S3 ESP-IDF 固件、ST7735 眼睛动画、音频、语音会话和 MQTTS 遥测 |
+| `server/app/` | FastAPI 语音网关、MQTT 订阅、家庭状态机、自动灯光、语音指令解析和上位机 API |
+| `server/tests/` | 服务端、鉴权、自动灯光、语音指令、3D 资产契约和 WebSocket 测试 |
+| `web/` | Vite + TypeScript + Three.js 3D 上位机 |
+| `web/blender/` | Blender 构建脚本、`.blend` 源模型和场景节点校验脚本 |
+| `web/public/models/` | 浏览器加载的 `xiaobei_apartment.glb` |
+| `deploy/` | systemd、Caddy、Mosquitto、家庭布局和管理员密码配置脚本 |
+| `docs/` | 接线图、PRD、历史设计规格和 MQTT 示例 |
+| `archive/` | 校园生活助理和旧母座方案归档，不参与当前运行 |
 
 ## 硬件
 
 | 器件 | 型号/用途 |
 |---|---|
-| 主控 | ESP32-S3-DevKitC-1 / ESP32-S3-WROOM-1 |
+| 主控 | ESP32-S3-DevKitC-1 / ESP32-S3-WROOM-1 N16R8（16 MB Flash + 8 MB PSRAM） |
 | 麦克风 | INMP441 I2S |
 | 功放 | MAX98357A I2S |
 | 扬声器 | 4Ω 3W 或 8Ω 2W |
-| 显示 | SSD1315 0.96 寸 128×64 OLED |
+| 显示 | ST7735S 1.8 寸 128×160 SPI TFT |
 | 按键 | 按下输出高电平 |
 | 温湿度 | DHT22 / AM2302 |
 | 空气质量 | CJS-701 |
 | 光照 | 光敏模块 AO |
 | 人体 | HC-SR501 |
+
+本版本没有增加继电器、强电模块、空调红外发射管或第二块 ESP32-S3。五个灯具/空调均为 3D 上位机中的虚拟设备，不能直接控制真实市电或家电。
 
 ### GPIO
 
@@ -59,7 +91,7 @@ ESP32-S3
 | INMP441 BCLK / WS / DATA | GPIO4 / GPIO5 / GPIO6 |
 | MAX98357A BCLK / LRC / DIN | GPIO16 / GPIO15 / GPIO17 |
 | 按键 | GPIO7，按下高电平 |
-| OLED SDA / SCL | GPIO11 / GPIO12 |
+| TFT SCLK / MOSI / CS / DC / RST | GPIO12 / GPIO11 / GPIO18 / GPIO14 / GPIO13 |
 | HC-SR501 OUT | GPIO21 |
 | 光敏 AO | GPIO1 / ADC1_CH0 |
 | CJS-701 ESP RX / TX | GPIO41 / GPIO40 |
@@ -73,9 +105,15 @@ ESP32-S3
 
 MAX98357A 必须使用 5V 供电，扬声器只接 `OUT+ / OUT−`，任何一端都不能接地。DHT22 数据线使用 5.1kΩ 上拉到 3.3V；模块已有上拉时不要重复添加。
 
-### 现有语音主板 v1.2
+ST7735 TFT 的 `VCC` 和 `BLK` 接 3.3V，`GND` 与 ESP32-S3 共地。模块上的 `SCL`、`SDA` 在本屏上是 SPI 时钟和 MOSI 数据线，不是 I²C 总线；禁止给 `VCC` 接 5V。
 
-现有 100 × 80 mm 双层板仍可作为智能家居终端底板，包含 ESP32-S3 DevKit 插装位、INMP441、MAX98357A、OLED、按键和扬声器端子。环境传感器通过板外排针接入 GPIO1/2/21/40/41。
+### 当前自制扩展板
+
+当前硬件使用后续绘制、已将 ESP32-S3 全部可用 GPIO 引出的自制 PCB，8 针 ST7735 TFT 接口按上表连接并固定 `BLK=3.3V`。
+
+### 历史语音主板 v1.2
+
+仓库内 100 × 80 mm 双层板 v1.2 仅为历史资料，其 4 针 OLED 座不兼容当前 ST7735 TFT，不能直接插接新屏。
 
 - [Gerber](hardware/eda/xiaobei-mainboard-20261205-gerber-v1.2.zip)
 - [嘉立创 EDA 工程](hardware/eda/xiaobei-mainboard-20261205-final-v1.2.epro2)
@@ -150,6 +188,35 @@ xiaobei/v1/homes/home-01/devices/+/availability
 
 上位机订阅示例见 [docs/upper-computer-mqtt.md](docs/upper-computer-mqtt.md)。
 
+## 3D 上位机与虚拟电器
+
+- 场景房间：客厅、主卧、次卧。
+- 可控虚拟设备：客厅灯、客厅空调、主卧灯、主卧空调、次卧灯；仅支持开关，不支持温度、模式或真实红外码。
+- 客厅：`xiaobei-01` 的真实 PIR 和光敏数据；传感器离线或超过 15 秒视为不可用。
+- 主卧、次卧：上位机提供“有人/无人”和“偏暗/偏亮”模拟开关，页面明确标记为模拟演示，不伪造温湿度或空气质量数值。
+- 占用保持：PIR 检测到运动后标记有人；连续 120 秒无运动后变为无人。模拟房间使用相同保持规则。
+- 自动灯光：有人且偏暗时自动开灯；无人持续 120 秒后自动关灯；手动开关立即生效，并在本次占用/明暗状态不变期间不被自动逻辑覆盖。
+- 光敏阈值：默认 ADC `1500`、`below`（ADC 低于阈值为暗），可在页面修改；首次部署应按真实环境明暗读数校准。
+- 状态持久化：虚拟电器状态和自动灯光参数保存在 `/var/lib/xiaobei/home-state.json`；服务重启后恢复，瞬时有人状态重新计算。
+- 3D 模型：Blender 脚本生成两室一厅开顶模型并导出 GLB；固定节点包括 `appliance_*`、`light_*_glow`、`ac_*_fan`、`occupancy_*_marker` 和 `label_*`。
+
+### 上位机接口
+
+```text
+GET  /v1/dashboard/auth
+POST /v1/dashboard/login
+POST /v1/dashboard/logout
+GET  /v1/dashboard/state
+POST /v1/dashboard/appliances/{appliance_id}/state
+POST /v1/dashboard/rooms/{room_id}/simulation
+PATCH /v1/dashboard/automation
+WS   /v1/dashboard/stream
+```
+
+- 登录使用管理员密码的 scrypt 哈希；浏览器保存 HttpOnly、Secure、SameSite=Strict 会话 Cookie。
+- 所有修改接口必须携带 `X-Xiaobei-CSRF: 1`；未启用 CORS，浏览器不会收到 MQTT 凭据。
+- `/etc/xiaobei/home.json` 保存房间、设备映射和五个电器定义；`deploy/home.example.json` 是默认模板。
+
 ## 多终端注册表
 
 云端注册表默认位于 `/etc/xiaobei/devices.json`：
@@ -204,10 +271,13 @@ reboot
 服务器为阿里云杭州 ECS `i-bp17nshcvr5lxl2awblp`，公网 `115.29.185.41`，Ubuntu 22.04。
 
 1. 安全组开放 TCP `80`、`443` 和 `8883`。
-2. 将源码上传到服务器。
-3. 确认 `/etc/xiaobei/xiaobei.env` 中填写独立 DeepSeek Key。
-4. 执行 `sudo bash deploy/install.sh`。
-5. 检查 Caddy、Mosquitto 和 `xiaobei.service`。
+2. 在本地构建上位机：`cd web && npm ci && npm run build`。
+3. 将源码（包含 `web/dist`）上传到服务器。
+4. 确认 `/etc/xiaobei/xiaobei.env` 中填写独立 DeepSeek Key。
+5. 执行 `sudo bash deploy/install.sh`。
+6. 首次部署运行 `sudo bash deploy/configure-dashboard.sh` 设置管理员密码；自动部署可使用 `--generate`，密码只保存在 `/root/xiaobei-dashboard-password.txt`。
+7. 核对 `/etc/xiaobei/home.json`，并用 `sudo python3 deploy/apply-smart-home-layout.py /etc/xiaobei/devices.json /etc/xiaobei/home.json` 将设备房间名称同步为布局中的“客厅”等名称。
+8. 检查 Caddy、Mosquitto 和 `xiaobei.service`，访问 `https://115-29-185-41.sslip.io/`。
 
 部署脚本会：
 
@@ -216,6 +286,9 @@ reboot
 - 生成 gateway、dashboard 和每台终端凭据。
 - 生成主题 ACL，设备只能发布自己的主题。
 - 复用 Caddy 自动续期的同域证书，通过每小时 systemd timer 同步到 Mosquitto。
+- 将 `web/dist` 安装到 `/opt/xiaobei/web`，由 Caddy 在同一 HTTPS 域名提供页面。
+- 安装 `/etc/xiaobei/home.json`，为虚拟电器、自动灯光和状态持久化提供配置。
+- 通过 systemd `StateDirectory=xiaobei` 创建 `/var/lib/xiaobei/`。
 
 敏感凭据位置：
 
@@ -223,6 +296,7 @@ reboot
 /root/xiaobei-mqtt-dashboard-password.txt
 /root/xiaobei-mqtt-gateway-password.txt
 /root/xiaobei-device-<device-id>.txt
+/root/xiaobei-dashboard-password.txt（仅 `--generate` 模式生成）
 ```
 
 上位机 MQTT 用户名为 `dashboard`，密码保存在
@@ -233,7 +307,9 @@ reboot
 - “这里多少度”“本机空气质量怎么样”：查询当前发起会话的终端。
 - “卧室温度多少”“客厅有人吗”：按注册表中的房间名称查询对应终端。
 - 终端离线、没有快照或快照超过 15 秒：回答“数据暂时不可用”。
-- 其他问题交给 DeepSeek，家庭传感器快照作为上下文注入。
+- 支持语音控制：“打开客厅灯”“关闭主卧空调”“把次卧灯关掉”；省略房间时默认当前设备所在房间；连续追问“把它关掉”使用当前会话最近控制的设备。
+- 控制指令由确定性解析器执行，DeepSeek 不能直接执行开关动作；闲聊和环境问答才交给 DeepSeek。
+- 其他问题交给 DeepSeek，家庭传感器快照和虚拟电器状态作为上下文注入。
 - 天气默认无锡，可通过 `WEATHER_LATITUDE`、`WEATHER_LONGITUDE` 和 `WEATHER_LOCATION_NAME` 修改。
 
 ## 本地开发与测试
@@ -243,6 +319,18 @@ $env:UV_CACHE_DIR='D:\DevCache\uv-cache'
 $env:UV_PYTHON_INSTALL_DIR='D:\DevCache\uv-python'
 uv run --project server pytest server\tests firmware\tests -v
 uv run --project server ruff check server
+```
+
+上位机与 Blender 模型：
+
+```powershell
+cd web
+npm ci
+npm test
+npm run build
+cd ..
+& 'D:\develop\blender\blender.exe' --background --factory-startup --python web\blender\build_apartment.py
+& 'D:\develop\blender\blender.exe' --background --factory-startup --python web\blender\validate_scene.py
 ```
 
 固件构建：
@@ -271,13 +359,24 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 | TTS | 24 kHz / s16le / mono |
 | DeepSeek 模型 | `deepseek-flash` |
 | TTS 音色 | `stella` |
+| 3D 场景 | 两室一厅、3 灯 + 2 空调 |
+| 自动开灯阈值 | ADC `1500`，`below`（可在页面修改） |
+| 无人关灯延时 | 120 秒 |
+| 光敏数据陈旧阈值 | 15 秒 |
+| 管理员会话 | HttpOnly + Secure + SameSite=Strict，默认 12 小时 |
+| 上位机状态文件 | `/var/lib/xiaobei/home-state.json` |
+| 家庭布局文件 | `/etc/xiaobei/home.json` |
 
 ## 安全与隐私
 
 - MQTT 禁止匿名，设备与上位机账号分离。
 - 设备 ACL 只能写自己的 telemetry/availability。
 - dashboard 账号只能读取当前家庭的主题通配。
+- 3D 上位机使用独立管理员密码哈希登录，密码不以明文写入仓库或 `xiaobei.env`。
+- 会话 Cookie 仅通过 HTTPS 传输；修改接口必须带 `X-Xiaobei-CSRF: 1`。
+- 登录失败超过 5 次后限流 5 分钟；浏览器从不接触 gateway MQTT 密码。
 - API Key、语音 Token 和 MQTT 密码不进入固件源码或 Git。
+- 真实强电控制、继电器和空调红外码不在本版本范围内；页面明确标注所有可开关设备为虚拟设备。
 - 对话历史只保存在内存，30 分钟无交互后清除。
 - 原始录音不落盘；日志不记录 Token、密码、完整对话或音频。
 
@@ -288,8 +387,27 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 不要允许设备账号订阅或发布其他家庭、其他终端主题。
 - 不要把过期传感器值当成当前状态回答。
 - 不要在未确认供电能力时提高扬声器功率。
+- 不要把 ST7735 TFT 的 VCC 接 5V，也不要把其 SCL/SDA 当成 I²C 接线。
+- 不要把虚拟灯、虚拟空调描述成已经控制真实家电。
+- 不要把管理员密码、会话密钥或 `/root/xiaobei-dashboard-password.txt` 提交到 Git。
+- 不要让浏览器直接获取 gateway MQTT 密码，也不要绕过登录 Cookie 或 CSRF 请求头。
+- 不要允许 DeepSeek 输出直接执行电器开关；所有控制必须经过确定性指令解析器。
 
 ## 版本历史
+
+### v0.8.0 — 2026-12-16
+
+- 显示由 SSD1315 0.96 寸 128×64 I²C OLED 更换为 ST7735S 1.8 寸 128×160 SPI TFT。
+- 新增 GPIO12/11/18/14/13 的 SPI、CS、DC、RST 引脚分配，背光 `BLK` 固定接 3.3V。
+- 眼睛动画改为 128×160 RGB565 黑底白眼睛，保留待机、录音、思考、播放、离线和错误六种状态。
+- 全量测试 `93 passed`（服务端与固件契约）及前端 `1 passed`，Ruff 和 TypeScript/Vite 构建通过。
+- 启用 8 MB Octal PSRAM（80 MHz）并将 mbedTLS 内存放在 PSRAM，修复 TLS `MBEDTLS_ERR_SSL_ALLOC_FAILED`。
+- 实机验证 Wi-Fi、WSS 认证、`server_ready`、开场问候、TTS 音频接收，以及 MQTTS 在线状态和遥测 JSON 上报。
+- 新增 Blender 两室一厅开顶模型、GLB 导出和 Three.js 浏览器 3D 上位机。
+- 新增客厅、主卧、次卧三盏虚拟灯及客厅、主卧两台虚拟空调，共 5 个可控设备。
+- 新增真实 PIR/光敏自动灯光、120 秒无人保持、手动优先、卧室模拟有人/明暗和状态持久化。
+- 新增语音确定性控制、连续追问、管理员密码登录、会话 Cookie、CSRF 校验和登录限流。
+- 最新固件仍以 `fw_version 0.7.1` 握手；v0.8.0 的 3D 上位机不需要重新烧录固件。
 
 ### v0.7.1 — 2026-12-13
 
@@ -316,6 +434,11 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 ### 已放弃或未采用方案
 
 - **Home Assistant 接入**：第一版上位机由用户自行开发，选择直接 MQTT JSON，减少额外平台依赖。
+- **Blender 作为云服务器运行程序**：Blender 用于制作和导出 GLB，实际页面由 Three.js 在浏览器渲染。
+- **浏览器直连 MQTT 控制设备**：会把 broker 凭据暴露到前端；改为浏览器只访问 FastAPI 会话接口。
+- **首版接入强电继电器和空调红外发射**：需要额外硬件、具体空调品牌红外码和强电安全设计；首版使用明确标注的虚拟电器。
+- **用大模型直接解析并执行开关**：存在误操作和幻觉风险；控制由确定性中文指令解析器执行。
+- **单块 ESP32 采集三个真实房间 PIR**：首版没有额外布线和第二/第三块终端；客厅用真实 PIR，两个卧室明确标注为模拟输入。
 - **MQTT over WebSocket**：需要额外 Caddy/Mosquitto 转发配置；选择标准 MQTTS 8883。
 - **设备只连 WSS、由云端桥接 MQTT**：设备连接少，但遥测依赖语音网关；最终采用双通道独立链路。
 - **全屋单一保留状态**：多终端订阅和离线判断不清晰；改为每设备 telemetry/availability。

@@ -13,6 +13,8 @@ class Settings:
     deepseek_api_key: str = ""
     home_id: str = "home-01"
     device_registry_path: str = "/etc/xiaobei/devices.json"
+    home_config_path: str = ""
+    home_state_path: str = ""
     mqtt_enabled: bool = False
     mqtt_host: str = "127.0.0.1"
     mqtt_port: int = 1883
@@ -29,6 +31,10 @@ class Settings:
     per_day_limit: int = 120
     max_audio_seconds: int = 15
     session_idle_seconds: int = 1800
+    dashboard_password_hash: str = ""
+    dashboard_session_secret: str = ""
+    dashboard_cookie_secure: bool = True
+    dashboard_session_seconds: int = 43200
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -57,6 +63,12 @@ class Settings:
             deepseek_api_key=api_key,
             home_id=os.environ.get("XIAOBEI_HOME_ID", "home-01"),
             device_registry_path=registry_path,
+            home_config_path=os.environ.get(
+                "XIAOBEI_HOME_CONFIG", "/etc/xiaobei/home.json"
+            ),
+            home_state_path=os.environ.get(
+                "XIAOBEI_HOME_STATE_PATH", "/var/lib/xiaobei/home-state.json"
+            ),
             mqtt_enabled=os.environ.get("XIAOBEI_MQTT_ENABLED", "1")
             not in {"0", "false", "False"},
             mqtt_host=os.environ.get("XIAOBEI_MQTT_HOST", "127.0.0.1"),
@@ -86,4 +98,17 @@ class Settings:
             per_day_limit=int(os.environ.get("XIAOBEI_PER_DAY", "120")),
             max_audio_seconds=int(os.environ.get("XIAOBEI_MAX_AUDIO_SECONDS", "15")),
             session_idle_seconds=int(os.environ.get("XIAOBEI_SESSION_IDLE_SECONDS", "1800")),
+            dashboard_password_hash=os.environ.get(
+                "XIAOBEI_DASHBOARD_PASSWORD_HASH", ""
+            ),
+            dashboard_session_secret=os.environ.get(
+                "XIAOBEI_SESSION_SECRET", ""
+            ),
+            dashboard_cookie_secure=os.environ.get(
+                "XIAOBEI_DASHBOARD_COOKIE_SECURE", "1"
+            )
+            not in {"0", "false", "False"},
+            dashboard_session_seconds=int(
+                os.environ.get("XIAOBEI_DASHBOARD_SESSION_SECONDS", "43200")
+            ),
         )

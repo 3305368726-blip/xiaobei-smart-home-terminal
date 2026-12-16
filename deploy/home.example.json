@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "home_id": "home-01",
+  "rooms": [
+    {
+      "room_id": "living_room",
+      "name": "客厅",
+      "device_id": "xiaobei-01",
+      "simulated": false,
+      "aliases": ["客厅", "起居室"]
+    },
+    {
+      "room_id": "master_bedroom",
+      "name": "主卧",
+      "device_id": null,
+      "simulated": true,
+      "aliases": ["主卧", "主卧室"]
+    },
+    {
+      "room_id": "second_bedroom",
+      "name": "次卧",
+      "device_id": null,
+      "simulated": true,
+      "aliases": ["次卧", "次卧室"]
+    }
+  ],
+  "appliances": [
+    {
+      "appliance_id": "living_light",
+      "name": "客厅灯",
+      "room_id": "living_room",
+      "kind": "light",
+      "control": "virtual"
+    },
+    {
+      "appliance_id": "living_ac",
+      "name": "客厅空调",
+      "room_id": "living_room",
+      "kind": "ac",
+      "control": "virtual"
+    },
+    {
+      "appliance_id": "master_light",
+      "name": "主卧灯",
+      "room_id": "master_bedroom",
+      "kind": "light",
+      "control": "virtual"
+    },
+    {
+      "appliance_id": "master_ac",
+      "name": "主卧空调",
+      "room_id": "master_bedroom",
+      "kind": "ac",
+      "control": "virtual"
+    },
+    {
+      "appliance_id": "second_light",
+      "name": "次卧灯",
+      "room_id": "second_bedroom",
+      "kind": "light",
+      "control": "virtual"
+    }
+  ]
+}

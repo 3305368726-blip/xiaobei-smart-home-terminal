@@ -12,8 +12,11 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 from app.config import Settings
 from app.conversation import ConversationService
+from app.dashboard import router as dashboard_router
+from app.dashboard_auth import DashboardAuth
 from app.deepseek import DeepSeekClient
 from app.devices import DeviceRegistry
+from app.home import HomeController, HomeLayout
 from app.mqtt_bridge import run_mqtt_subscriber
 from app.protocol import ProtocolError, parse_client_event
 from app.security import RateLimiter
@@ -39,6 +42,8 @@ def create_app(
     failure_gate: FailureGate | None = None,
     device_registry: DeviceRegistry | None = None,
     telemetry_store: TelemetryStore | None = None,
+    home_controller: HomeController | None = None,
+    dashboard_auth: DashboardAuth | None = None,
 ) -> FastAPI:
     resolved_settings = settings
 
@@ -57,6 +62,24 @@ def create_app(
             registry=registry,
             stale_seconds=resolved_settings.telemetry_stale_seconds,
         )
+        if home_controller is not None:
+            home = home_controller
+        else:
+            if resolved_settings.home_config_path:
+                config_path = Path(resolved_settings.home_config_path)
+                layout = (
+                    HomeLayout.from_file(config_path)
+                    if config_path.exists()
+                    else HomeLayout.default(home_id=registry.home_id, registry=registry)
+                )
+            else:
+                layout = HomeLayout.default(home_id=registry.home_id, registry=registry)
+            layout.validate(registry)
+            home = HomeController(
+                layout=layout,
+                telemetry=store,
+                state_path=resolved_settings.home_state_path or None,
+            )
 
         if asr is None or conversation is None or tts is None:
             deepseek = DeepSeekClient(
@@ -78,6 +101,7 @@ def create_app(
                 weather=weather,
                 telemetry=store,
                 registry=registry,
+                home=home,
             )
         else:
             active_asr = asr
@@ -87,6 +111,7 @@ def create_app(
         app.state.settings = resolved_settings
         app.state.device_registry = registry
         app.state.telemetry = store
+        app.state.home = home
         app.state.asr = active_asr
         app.state.conversation = active_conversation
         app.state.tts = active_tts
@@ -98,6 +123,12 @@ def create_app(
             per_day=resolved_settings.per_day_limit,
         )
         app.state.failure_gate = failure_gate or FailureGate()
+        app.state.dashboard_auth = dashboard_auth or DashboardAuth(
+            password_hash=resolved_settings.dashboard_password_hash,
+            session_secret=resolved_settings.dashboard_session_secret,
+            ttl_seconds=resolved_settings.dashboard_session_seconds,
+            cookie_secure=resolved_settings.dashboard_cookie_secure,
+        )
 
         if resolved_settings.mqtt_enabled:
             if not resolved_settings.mqtt_gateway_password:
@@ -118,7 +149,8 @@ def create_app(
                 if close is not None:
                     await close()
 
-    app = FastAPI(title="Xiaobei Smart Home Terminal", version="0.7.1", lifespan=lifespan)
+    app = FastAPI(title="Xiaobei Smart Home Terminal", version="0.8.0", lifespan=lifespan)
+    app.include_router(dashboard_router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
@@ -325,11 +357,15 @@ def create_app(
                     history = websocket.app.state.sessions.history(
                         authenticated.device_id, now
                     )
+                    last_appliance_id = websocket.app.state.sessions.last_appliance(
+                        authenticated.device_id, now
+                    )
                     try:
                         answer = await websocket.app.state.conversation.answer(
                             transcript,
                             history=history,
                             device_id=authenticated.device_id,
+                            last_appliance_id=last_appliance_id,
                         )
                     except Exception as exc:  # noqa: BLE001 - protocol boundary
                         LOGGER.warning("chat_failed code=%s", type(exc).__name__)
@@ -342,7 +378,10 @@ def create_app(
                         await _send_state(websocket, "idle")
                         continue
                     websocket.app.state.sessions.update(
-                        authenticated.device_id, answer.history, now
+                        authenticated.device_id,
+                        answer.history,
+                        now,
+                        last_appliance_id=answer.last_appliance_id,
                     )
                     await websocket.send_json(
                         {
