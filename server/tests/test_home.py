@@ -368,6 +368,23 @@ def test_purifier_does_not_start_when_air_quality_is_unavailable() -> None:
     assert states["air_purifier"] is False
 
 
+def test_living_room_uses_cjs701_temperature_and_bedrooms_use_simulation() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=False, light_raw=900)
+
+    snapshot = controller.snapshot(now=now)
+    rooms = {room["room_id"]: room for room in snapshot["rooms"]}
+
+    assert rooms["living_room"]["temperature_c"] == 23.8
+    assert rooms["living_room"]["humidity_pct"] == 50.0
+    assert rooms["master_bedroom"]["temperature_c"] == 24.0
+    assert rooms["master_bedroom"]["humidity_pct"] == 52.0
+    assert rooms["second_bedroom"]["temperature_c"] == 23.5
+    assert rooms["second_bedroom"]["humidity_pct"] == 50.0
+
+
 def test_state_and_automation_survive_controller_restart(tmp_path) -> None:
     state_path = tmp_path / "home-state.json"
     telemetry_store = store()

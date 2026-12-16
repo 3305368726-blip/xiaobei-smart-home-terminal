@@ -36,6 +36,8 @@ class RoomConfig:
     device_id: str | None
     simulated: bool
     aliases: tuple[str, ...] = ()
+    simulated_temperature_c: float | None = None
+    simulated_humidity_pct: float | None = None
 
 
 @dataclass(frozen=True)
@@ -109,6 +111,8 @@ class HomeLayout:
                     device_id=None,
                     simulated=True,
                     aliases=("主卧", "主卧室"),
+                    simulated_temperature_c=24.0,
+                    simulated_humidity_pct=52.0,
                 ),
                 RoomConfig(
                     room_id="second_bedroom",
@@ -116,6 +120,8 @@ class HomeLayout:
                     device_id=None,
                     simulated=True,
                     aliases=("次卧", "次卧室"),
+                    simulated_temperature_c=23.5,
+                    simulated_humidity_pct=50.0,
                 ),
             ),
             appliances=(
@@ -543,9 +549,13 @@ class HomeController:
             stale_seconds=self.telemetry.stale_seconds,
         )
         sensors = snapshot.sensors if snapshot is not None else {}
-        temperature = _valid_sensor_value(sensors.get("dht22"), "temperature_c")
-        humidity = _valid_sensor_value(sensors.get("dht22"), "humidity_pct")
         air = sensors.get("cjs701") if isinstance(sensors.get("cjs701"), dict) else {}
+        if room.simulated:
+            temperature = room.simulated_temperature_c
+            humidity = room.simulated_humidity_pct
+        else:
+            temperature = _valid_sensor_value(air, "temperature_c")
+            humidity = _valid_sensor_value(air, "humidity_pct")
         light_raw = _valid_sensor_value(sensors.get("light"), "raw")
         light_millivolts = _valid_sensor_value(sensors.get("light"), "millivolts")
         return {
@@ -902,6 +912,14 @@ def _room_from_dict(value: Any) -> RoomConfig:
     device_id = value.get("device_id")
     simulated = value.get("simulated")
     aliases = value.get("aliases", [])
+    simulated_temperature_c = _optional_number(
+        value.get("simulated_temperature_c"),
+        "simulated_temperature_c",
+    )
+    simulated_humidity_pct = _optional_number(
+        value.get("simulated_humidity_pct"),
+        "simulated_humidity_pct",
+    )
     if not isinstance(room_id, str) or not _LOCAL_ID.fullmatch(room_id):
         raise HomeError("room_id is required")
     if not isinstance(name, str) or not name.strip():
@@ -920,6 +938,8 @@ def _room_from_dict(value: Any) -> RoomConfig:
         device_id=device_id,
         simulated=simulated,
         aliases=tuple(item.strip() for item in aliases if item.strip()),
+        simulated_temperature_c=simulated_temperature_c,
+        simulated_humidity_pct=simulated_humidity_pct,
     )
 
 
@@ -948,3 +968,11 @@ def _appliance_from_dict(value: Any) -> ApplianceConfig:
         kind=kind,
         control=control,
     )
+
+
+def _optional_number(value: Any, field: str) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise HomeError(f"{field} must be a number")
+    return float(value)

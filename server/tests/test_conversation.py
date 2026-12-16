@@ -7,6 +7,7 @@ import pytest
 
 from app.conversation import ConversationService
 from app.devices import DeviceRegistry
+from app.home import HomeController, HomeLayout
 from app.security import hash_token
 from app.telemetry import TelemetryStore
 
@@ -232,3 +233,45 @@ async def test_history_is_trimmed_to_six_rounds() -> None:
 
     assert len(result.history) == 12
     assert result.history[0]["content"] == "message-10"
+
+
+@pytest.mark.asyncio
+async def test_home_layout_uses_cjs701_for_living_and_simulation_for_bedrooms() -> None:
+    devices = registry()
+    telemetry = populated_store()
+    home = HomeController(
+        layout=HomeLayout.default(home_id="home-01", registry=devices),
+        telemetry=telemetry,
+    )
+    chat = FakeChatClient()
+    conversation = ConversationService(
+        chat=chat,
+        weather=FakeWeatherClient(),
+        telemetry=telemetry,
+        registry=devices,
+        home=home,
+        now=fixed_now,
+    )
+
+    living = await conversation.answer(
+        "客厅温度多少",
+        history=[],
+        device_id="living-room-01",
+    )
+    master = await conversation.answer(
+        "主卧温度多少",
+        history=[],
+        device_id="living-room-01",
+    )
+    secondary_air = await conversation.answer(
+        "次卧空气质量怎么样",
+        history=[],
+        device_id="living-room-01",
+    )
+
+    assert "24.1" in living.text
+    assert "48" in living.text
+    assert "24" in master.text
+    assert "52" in master.text
+    assert "模拟数据" in master.text
+    assert secondary_air.text == "次卧暂未接入空气质量传感器。"

@@ -102,7 +102,11 @@ class ConversationService:
             live_context.append(await self.weather.current_summary())
 
         context = "\n".join(live_context) if live_context else "无额外实时环境信息。"
-        sensor_context = self._home_sensor_context(current)
+        sensor_context = (
+            self._home_layout_sensor_context(current)
+            if self.home is not None
+            else self._home_sensor_context(current)
+        )
         appliance_context = (
             self.home.appliance_context(now=current)
             if self.home is not None
@@ -146,6 +150,13 @@ class ConversationService:
         ):
             return None
 
+        if self.home is not None:
+            return self._answer_home_layout_sensor_question(
+                text,
+                current_device_id=current_device_id,
+                now=now,
+            )
+
         record = self._target_device(text, current_device_id)
         if record is None:
             return "没有找到对应的房间终端。"
@@ -164,6 +175,95 @@ class ConversationService:
         if _TEMPERATURE_PATTERN.search(text):
             return self._temperature_answer(record, snapshot)
         return self._all_sensor_answer(record, snapshot)
+
+    def _answer_home_layout_sensor_question(
+        self,
+        text: str,
+        *,
+        current_device_id: str,
+        now: datetime,
+    ) -> str:
+        assert self.home is not None
+        snapshot = self.home.snapshot(now=now)
+        room_config = self.home.find_room(text)
+        if room_config is None:
+            room_config = self.home.room_for_device(current_device_id)
+        if room_config is None:
+            return "没有找到对应的房间终端。"
+        room = next(
+            (item for item in snapshot["rooms"] if item["room_id"] == room_config.room_id),
+            None,
+        )
+        if room is None:
+            return f"{room_config.name}的传感器数据暂时不可用。"
+
+        if _AIR_PATTERN.search(text):
+            return self._home_layout_air_answer(room)
+        if _MOTION_PATTERN.search(text):
+            return self._home_layout_motion_answer(room)
+        if _LIGHT_PATTERN.search(text):
+            return self._home_layout_light_answer(room)
+        if _TEMPERATURE_PATTERN.search(text):
+            return self._home_layout_temperature_answer(room)
+        return (
+            self._home_layout_temperature_answer(room)
+            + self._home_layout_air_answer(room)
+            + self._home_layout_light_answer(room)
+            + self._home_layout_motion_answer(room)
+        )
+
+    def _home_layout_temperature_answer(self, room: dict[str, Any]) -> str:
+        temperature = room.get("temperature_c")
+        humidity = room.get("humidity_pct")
+        if temperature is None and humidity is None:
+            return f"{room['name']}的温湿度数据暂时不可用。"
+        suffix = "（模拟数据）" if room.get("source") == "simulation" else ""
+        return (
+            f"{room['name']}当前温度{_number(temperature)}摄氏度，"
+            f"湿度{_number(humidity)}%{suffix}。"
+        )
+
+    def _home_layout_air_answer(self, room: dict[str, Any]) -> str:
+        if room.get("aqi") is None:
+            return f"{room['name']}暂未接入空气质量传感器。"
+        return (
+            f"{room['name']}当前空气质量指数{_number(room.get('aqi'))}，"
+            f"eCO₂ {_number(room.get('eco2_ppm'))} ppm，"
+            f"TVOC {_number(room.get('tvoc_mg_m3'))} mg/m³，"
+            f"甲醛{_number(room.get('hcho_mg_m3'))} mg/m³。"
+        )
+
+    def _home_layout_light_answer(self, room: dict[str, Any]) -> str:
+        light = room.get("light", {})
+        if not light.get("valid"):
+            return f"{room['name']}的光照数据暂时不可用。"
+        return (
+            f"{room['name']}当前光照ADC {_number(light.get('raw'))}，"
+            f"约{_number(light.get('millivolts'))}毫伏。"
+        )
+
+    def _home_layout_motion_answer(self, room: dict[str, Any]) -> str:
+        occupancy = room.get("occupancy", {})
+        if not occupancy.get("available"):
+            return f"{room['name']}的人体状态暂时不可用。"
+        state = "检测到有人" if occupancy.get("present") else "未检测到有人"
+        suffix = "（模拟）" if occupancy.get("source") == "simulation" else ""
+        return f"{room['name']}当前{state}{suffix}。"
+
+    def _home_layout_sensor_context(self, now: datetime) -> str:
+        assert self.home is not None
+        snapshot = self.home.snapshot(now=now)
+        lines: list[str] = []
+        for room in snapshot["rooms"]:
+            parts = [self._home_layout_temperature_answer(room)]
+            if room.get("aqi") is not None:
+                parts.append(self._home_layout_air_answer(room))
+            if room.get("light", {}).get("valid"):
+                parts.append(self._home_layout_light_answer(room))
+            if room.get("occupancy", {}).get("available"):
+                parts.append(self._home_layout_motion_answer(room))
+            lines.append(f"{room['name']}：{''.join(parts)}")
+        return "\n".join(lines) if lines else "暂无传感器数据。"
 
     def _target_device(self, text: str, current_device_id: str) -> DeviceRecord | None:
         room_matches = [
