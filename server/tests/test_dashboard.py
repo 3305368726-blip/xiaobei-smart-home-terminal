@@ -252,6 +252,23 @@ def test_dashboard_websocket_sends_initial_snapshot() -> None:
             assert len(event["data"]["appliances"]) == 7
 
 
+def test_dashboard_websocket_keeps_clock_heartbeat_when_state_is_unchanged() -> None:
+    app, _ = make_app()
+    with TestClient(app, base_url="https://testserver") as client:
+        login(client)
+        token = client.cookies.get("xiaobei_session")
+        assert token
+        with client.websocket_connect(
+            "/v1/dashboard/stream",
+            headers={"Cookie": f"xiaobei_session={token}"},
+        ) as websocket:
+            first = websocket.receive_json()
+            second = websocket.receive_json()
+            assert first["type"] == "snapshot"
+            assert second["type"] == "snapshot"
+            assert second["data"]["server_time"] != first["data"]["server_time"]
+
+
 def test_voice_turn_executes_command_and_remembers_last_appliance() -> None:
     app, home = make_app(asr_text="打开客厅灯")
     with TestClient(app, base_url="https://testserver") as client:

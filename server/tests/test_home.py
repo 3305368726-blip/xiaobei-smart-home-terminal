@@ -252,7 +252,7 @@ def test_manual_override_holds_until_occupancy_or_darkness_changes() -> None:
     assert appliance_state(controller, "living_light", now=dark_again) is True
 
 
-def test_simulated_bedroom_uses_same_hold_and_auto_rules() -> None:
+def test_simulated_bedroom_changes_immediately_and_applies_auto_rules() -> None:
     controller = HomeController(layout=layout(), telemetry=store())
     now = fixed_now()
     controller.set_simulation(
@@ -270,8 +270,9 @@ def test_simulated_bedroom_uses_same_hold_and_auto_rules() -> None:
         dark=True,
         now=now + timedelta(seconds=10),
     )
-    assert appliance_state(controller, "master_light", now=now + timedelta(seconds=10)) is True
-    assert appliance_state(controller, "master_light", now=now + timedelta(seconds=121)) is False
+    snapshot = controller.snapshot(now=now + timedelta(seconds=10))
+    assert snapshot["rooms"][1]["occupancy"]["present"] is False
+    assert appliance_state(controller, "master_light", now=now + timedelta(seconds=10)) is False
 
 
 def test_stale_sensor_data_is_marked_unavailable_without_reversing_state() -> None:

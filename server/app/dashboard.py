@@ -173,14 +173,17 @@ async def dashboard_stream(websocket: WebSocket) -> None:
     await websocket.accept()
     home: HomeController = websocket.app.state.home
     last_fingerprint: str | None = None
+    last_sent_at = 0.0
     try:
         while True:
             snapshot = home.snapshot()
             comparable = {key: value for key, value in snapshot.items() if key != "server_time"}
             fingerprint = json.dumps(comparable, ensure_ascii=False, sort_keys=True)
-            if fingerprint != last_fingerprint:
+            now_monotonic = asyncio.get_running_loop().time()
+            if fingerprint != last_fingerprint or now_monotonic - last_sent_at >= 1.0:
                 await websocket.send_json({"type": "snapshot", "data": snapshot})
                 last_fingerprint = fingerprint
+                last_sent_at = now_monotonic
             try:
                 message = await asyncio.wait_for(websocket.receive(), timeout=0.5)
                 if message["type"] == "websocket.disconnect":

@@ -607,15 +607,8 @@ class HomeController:
         if room.simulated:
             runtime.occupied_available = True
             runtime.occupancy_source = "simulation"
-            if runtime.sim_occupied:
-                runtime.occupied = True
-                runtime.last_motion_at = now
-            elif runtime.occupied:
-                last_motion = runtime.last_motion_at or now
-                elapsed = (now - last_motion).total_seconds()
-                if elapsed >= self._automation.occupancy_off_delay_seconds:
-                    runtime.occupied = False
-                    runtime.last_motion_at = None
+            runtime.occupied = runtime.sim_occupied
+            runtime.last_motion_at = now if runtime.occupied else None
             runtime.dark_available = True
             runtime.dark = runtime.sim_dark
         else:

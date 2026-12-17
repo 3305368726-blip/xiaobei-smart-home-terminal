@@ -69,6 +69,14 @@ let scene: ApartmentScene | null = null;
 let stopStream: (() => void) | null = null;
 let toastTimer: number | null = null;
 let automationDirty = false;
+let clockOffsetMs = 0;
+
+function updateClockLabel(): void {
+  const current = new Date(Date.now() + clockOffsetMs);
+  clockLabel.textContent = current.toLocaleTimeString("zh-CN", { hour12: false });
+}
+
+window.setInterval(updateClockLabel, 1000);
 
 function showToast(message: string, error = false): void {
   toast.textContent = message;
@@ -144,10 +152,11 @@ function applySnapshot(snapshot: HomeSnapshot): void {
   renderRooms(snapshot);
   renderAutomation(snapshot.automation);
   if (snapshot.server_time) {
-    const time = new Date(snapshot.server_time);
-    clockLabel.textContent = Number.isNaN(time.getTime())
-      ? ""
-      : time.toLocaleTimeString("zh-CN", { hour12: false });
+    const serverTime = Date.parse(snapshot.server_time);
+    if (!Number.isNaN(serverTime)) {
+      clockOffsetMs = serverTime - Date.now();
+      updateClockLabel();
+    }
   }
 }
 
