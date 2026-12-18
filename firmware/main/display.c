@@ -479,28 +479,28 @@ static void render_data_frame(board_state_t state)
     );
 
     draw_text(0, 105, "2ND", COLOR_CYAN);
-    x = draw_appliance_value(
+    draw_appliance_value(
         22,
         105,
         "L:",
         states_ready,
         appliances.second_light
     );
-    draw_appliance_value(
-        x + 4,
-        105,
-        "VAC:",
-        states_ready,
-        appliances.robot_vacuum
-    );
 
     draw_text(0, 117, "AIR", COLOR_CYAN);
-    draw_appliance_value(
+    x = draw_appliance_value(
         22,
         117,
         "PUR:",
         states_ready,
         appliances.air_purifier
+    );
+    draw_appliance_value(
+        x + 4,
+        117,
+        "VAC:",
+        states_ready,
+        appliances.robot_vacuum
     );
 
     draw_hline(127, COLOR_MUTED);
