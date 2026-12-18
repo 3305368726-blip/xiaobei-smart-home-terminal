@@ -22,6 +22,7 @@
 #include "living_light.h"
 #include "pir_sensor.h"
 #include "vacuum_servo.h"
+#include "ws_client.h"
 
 #define CONFIG_NAMESPACE "xiaobei"
 #define CONFIG_LINE_SIZE 384
@@ -94,6 +95,7 @@ static void send_help(void)
     printf("  buttonwatch [seconds]   log button level changes for 5 seconds by default\n");
     printf("  mic [seconds]           measure microphone peak/RMS for 2 seconds by default\n");
     printf("  streamtest [seconds]    exercise the normal microphone task for 3 seconds\n");
+    printf("  wstest [frames] [ms]    send 640-byte WebSocket frames for transport diagnostics\n");
     printf("  show\n");
     printf("  reboot\n\n");
 }
@@ -159,6 +161,51 @@ static void print_dht22_reading(void)
         reading.humidity_pct,
         (unsigned long)reading.age_ms,
         (unsigned long)reading.error_count
+    );
+}
+
+static void run_websocket_upload_test(int frames, int interval_ms)
+{
+    if (frames < 1 || frames > 200 || interval_ms < 0 || interval_ms > 2000) {
+        printf("usage: wstest [1-200 frames] [0-2000 ms]\n");
+        return;
+    }
+    if (!ws_client_is_connected()) {
+        printf("wstest result=disconnected\n");
+        return;
+    }
+
+    static const char start[] =
+        "{\"type\":\"utterance_start\",\"turn_id\":\"turn-wstest\"}";
+    static const char cancel[] =
+        "{\"type\":\"utterance_cancel\",\"turn_id\":\"turn-wstest\"}";
+    static uint8_t pcm[640];
+    memset(pcm, 0, sizeof(pcm));
+
+    esp_err_t result = ws_client_send_text(start);
+    int sent = 0;
+    int64_t started_us = esp_timer_get_time();
+    while (result == ESP_OK && sent < frames) {
+        result = ws_client_send_binary(pcm, sizeof(pcm));
+        if (result != ESP_OK) {
+            break;
+        }
+        ++sent;
+        if (interval_ms > 0) {
+            vTaskDelay(pdMS_TO_TICKS(interval_ms));
+        }
+    }
+    int64_t elapsed_ms = (esp_timer_get_time() - started_us) / 1000;
+    esp_err_t cancel_result = ws_client_send_text(cancel);
+    printf(
+        "wstest sent=%d/%d frame_bytes=640 interval_ms=%d elapsed_ms=%lld "
+        "send_result=%s cancel_result=%s\n",
+        sent,
+        frames,
+        interval_ms,
+        (long long)elapsed_ms,
+        esp_err_to_name(result),
+        esp_err_to_name(cancel_result)
     );
 }
 
@@ -536,6 +583,12 @@ static void handle_command(char *line)
             (unsigned long)s_stream_bytes,
             (unsigned long)s_stream_peak
         );
+    } else if (strcmp(command, "wstest") == 0) {
+        const char *frames_text = strtok(NULL, " ");
+        const char *interval_text = strtok(NULL, " ");
+        int frames = frames_text == NULL ? 20 : atoi(frames_text);
+        int interval_ms = interval_text == NULL ? 20 : atoi(interval_text);
+        run_websocket_upload_test(frames, interval_ms);
     } else if (strcmp(command, "show") == 0) {
         char value[CONFIG_LINE_SIZE];
         printf("wifi_ssid=%s\n", provisioning_get_string(

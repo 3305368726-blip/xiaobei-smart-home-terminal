@@ -113,6 +113,11 @@ esp_err_t wifi_manager_start(void)
     ESP_RETURN_ON_ERROR(esp_wifi_set_mode(WIFI_MODE_STA), TAG, "station mode");
     ESP_RETURN_ON_ERROR(esp_wifi_set_config(WIFI_IF_STA, &config), TAG, "station config");
     ESP_RETURN_ON_ERROR(esp_wifi_start(), TAG, "Wi-Fi start");
+    ESP_RETURN_ON_ERROR(
+        esp_wifi_set_ps(WIFI_PS_NONE),
+        TAG,
+        "disable Wi-Fi power save"
+    );
     s_started = true;
     esp_wifi_connect();
     BaseType_t created = xTaskCreate(reconnect_task, "wifi_reconnect", 3072, NULL, 4, NULL);

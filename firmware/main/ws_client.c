@@ -10,6 +10,7 @@
 #include "freertos/semphr.h"
 
 #define TEXT_BUFFER_SIZE 4096
+#define WS_SEND_TIMEOUT_MS 8000
 
 static const char *TAG = "websocket";
 static esp_websocket_client_handle_t s_client;
@@ -96,8 +97,15 @@ esp_err_t ws_client_start(
         .headers = authorization,
         .crt_bundle_attach = esp_crt_bundle_attach,
         .disable_auto_reconnect = false,
-        .reconnect_timeout_ms = 5000,
-        .network_timeout_ms = 10000,
+        .reconnect_timeout_ms = 3000,
+        .network_timeout_ms = 8000,
+        .ping_interval_sec = 5,
+        .pingpong_timeout_sec = 10,
+        .task_stack = 8192,
+        .keep_alive_enable = true,
+        .keep_alive_idle = 5,
+        .keep_alive_interval = 2,
+        .keep_alive_count = 3,
     };
     s_client = esp_websocket_client_init(&config);
     if (s_client == NULL) {
@@ -127,7 +135,7 @@ esp_err_t ws_client_send_text(const char *text)
         s_client,
         text,
         strlen(text),
-        pdMS_TO_TICKS(5000)
+        pdMS_TO_TICKS(WS_SEND_TIMEOUT_MS)
     );
     xSemaphoreGive(s_send_mutex);
     return result >= 0 ? ESP_OK : ESP_FAIL;
@@ -143,7 +151,7 @@ esp_err_t ws_client_send_binary(const uint8_t *data, size_t len)
         s_client,
         (const char *)data,
         len,
-        pdMS_TO_TICKS(5000)
+        pdMS_TO_TICKS(WS_SEND_TIMEOUT_MS)
     );
     xSemaphoreGive(s_send_mutex);
     return result >= 0 ? ESP_OK : ESP_FAIL;

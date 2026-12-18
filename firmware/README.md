@@ -89,6 +89,8 @@ reboot
   `vacuum_motor`。
 - MQTT 断线不能终止 WSS 语音；WSS 断线也不能终止传感器遥测。
 - 设备通过 MQTT LWT 发布 retained `offline`。
+- WSS 使用 8 KB 任务栈、3 秒重连、8 秒网络/发送超时、5 秒 Ping、10 秒 Pong 超时和 TCP Keepalive；Wi-Fi 启动后调用 `esp_wifi_set_ps(WIFI_PS_NONE)` 关闭省电。
+- 每轮录音先写入 480 KB PSRAM 缓冲，由独立 `voice_tx` 任务按 640 字节分块发送；播放缓冲为 PSRAM 中的 1 MB 静态 `xStreamBuffer`。
 
 ## 测试
 
@@ -98,7 +100,7 @@ $env:UV_PYTHON_INSTALL_DIR='D:\DevCache\uv-python'
 uv run --project server pytest firmware\tests -q
 ```
 
-固件契约测试禁止门体控制、舵机、ESP-NOW 或母座代码进入活动构建。
+固件契约测试禁止门体、门锁、无人机母座或 ESP-NOW 代码进入活动构建；GPIO47 上的 MG90S 扫地模拟舵机属于允许组件。
 
 ## 显示接线
 
@@ -145,11 +147,23 @@ bulb off   # 手动熄灭小灯泡
 servo      # 查看舵机状态：SWEEP 或 CENTER
 servo on   # 开始 800–2200µs 往复摆动
 servo off  # 回到 1500µs 中位
+mic 5      # 采集 5 秒并输出麦克风 peak、rms、frames
+streamtest 3 # 运行正常麦克风采集任务 3 秒
+wstest 100 20 # 直接发送 100 个 640 字节 WebSocket 帧，诊断 TLS/TCP 上行
 ```
 
 当前实机诊断：CJS-701 的 UART 已对调为 TX→GPIO40、RX→GPIO41，`airdiag` 为 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时读到 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；DHT22 当前未接，因此无效属预期。
 
 ## 版本历史
+
+### v0.9.5 — 2026-12-18
+
+- 语音录音改为 PSRAM 整轮缓冲（480 KB）加独立 `voice_tx` 分块发送任务；断线后保留当前录音，重连后重发同一 `turn_id`。
+- WebSocket 任务栈从 4 KB 增至 8 KB，重连/网络超时调整为 3 秒/8 秒，增加 Ping/Pong 和 TCP Keepalive；固件握手版本更新为 `0.9.5`。
+- WebSocket 任务实测剩余栈约 488 字节且 64 KB 播放缓冲在一轮 100–200 KB TTS 音频下发时会阻塞回调；改为 PSRAM 显式分配的 1 MB 静态 `xStreamBuffer`。
+- 关闭 Wi-Fi 省电（`WIFI_PS_NONE`），减少手机热点下持续 TLS 音频传输停顿。
+- 新增 `wstest [frames] [ms]` 串口传输诊断命令；实机验证真实按键录音、ASR、对话和 111 KB TTS 完整播放。
+- 固件测试 `30 passed`，全部服务端/固件测试 `117 passed`，ESP32-S3 固件编译、烧录和运行通过。
 
 ### v0.9.4 — 2026-12-18
 
@@ -191,6 +205,11 @@ servo off  # 回到 1500µs 中位
 
 ### 已放弃方案
 
+- 保持 Wi-Fi 默认省电模式：手机热点下持续 TLS 音频传输易出现停顿和 TLS 错误，改为 `WIFI_PS_NONE`。
+- 启用 `CONFIG_ESP_WS_CLIENT_SEPARATE_TX_LOCK=y`：实测发送音频会立即出现 TLS 错误，已撤回。
+- 在麦克风回调内直接发送 WebSocket：会阻塞音频采集，改为 PSRAM 录音缓冲加独立发送任务。
+- 使用默认 4 KB WebSocket 任务栈和 64 KB 播放缓冲：TTS 大块下发时阻塞回调且栈余量不足，改为 8 KB 栈和 1 MB PSRAM 静态缓冲。
+- 使用动态 `xStreamBufferCreate` 创建 1 MB 缓冲：启动报 `ESP_ERR_NO_MEM`，改为 `heap_caps_malloc` PSRAM 加 `xStreamBufferCreateStatic`。
 - 设备只通过语音网关桥接 MQTT：遥测会受语音连接影响，改为独立 MQTTS。
 - MQTT 明文或匿名公网连接：改为 TLS 8883、独立账号和 ACL。
 - 设备直连大模型及本地 TTS：密钥和算力要求不适合本终端，语音仍在云端完成。

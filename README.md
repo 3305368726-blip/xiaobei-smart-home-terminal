@@ -19,12 +19,12 @@
 ## 当前实现状态
 
 - ESP32-S3 已实现 I2S 麦克风、MAX98357A 播放、ST7735S TFT 眼睛、高电平按键和 Wi-Fi。
-- 已启用板载 8 MB Octal PSRAM，mbedTLS 使用 PSRAM 内存，WSS 认证、开场问候和 TTS 播报已实机验证。
-- MQTTS 8883 已放行，设备已上线并向云端周期上报 availability 和 telemetry。
+- 已启用板载 8 MB Octal PSRAM，mbedTLS 使用 PSRAM 内存；v0.9.5 关闭 Wi-Fi 省电、将 WebSocket 任务栈扩到 8 KB，并使用 1 MB PSRAM 静态音频缓冲，真实按键录音、ASR、对话、TTS 接收与播放已实机完整跑通。
+- MQTTS 客户端和服务器 8883 服务已部署；迁移到新 ECS 后必须在安全组放行入方向 TCP 8883，否则设备会连接超时，但 WSS 语音链路仍可独立工作。
 - 已接入 DHT22、CJS-701、光敏模块和 HC-SR501。
 - 固件新增 MQTTS 遥测模块、LWT、retained 状态和 5 秒发布任务。
 - 云端新增多终端注册表、遥测缓存、本机/房间传感器查询和 MQTT 后台订阅。
-- 当前固件、服务端、部署和测试均不包含门体、门锁或舵机控制能力。
+- 当前固件、服务端、部署和测试均不包含门体、门锁或无人机母座控制能力；GPIO47 上的 MG90S 舵机只用于模拟扫地机器人运动。
 - 已新增 Blender 两室一厅开顶模型、GLB 导出和浏览器 3D 控制台。
 - 已新增虚拟电器状态机、120 秒无人保持、偏暗自动开灯、手动优先和状态持久化。
 - 已新增扫地机器人虚拟设备：全家无人自动清扫、有人自动停止、支持语音/页面手动启停和 3D 动画。
@@ -130,6 +130,9 @@ airdiag    # 显示 UART 收包字节、有效帧、校验错误和末尾原始�
 airparse   # 用说明书示例帧验证解析逻辑
 dht        # 显示 DHT22 最新温湿度
 sensors    # 一次显示 PIR、光照、CJS-701、DHT22 状态
+mic [seconds]  # 测量 INMP441 峰值、RMS 和采样帧数
+streamtest [seconds] # 运行正常麦克风任务并诊断音频采集
+wstest [frames] [ms] # 直接上传 640 字节 WebSocket 帧，诊断 TLS/TCP 上行
 bulb [on|off]  # 查看或手动控制 GPIO42 客厅小灯泡
 servo [on|off] # 查看或手动控制 GPIO47 扫地模拟舵机
 ```
@@ -421,6 +424,12 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 | Home ID | `home-01` |
 | 录音 | 16 kHz / s16le / mono |
 | TTS | 24 kHz / s16le / mono |
+| 单轮录音 PSRAM 缓冲 | 480 KB（15 秒） |
+| 播放 PSRAM 缓冲 | 1 MB 静态 `xStreamBuffer` |
+| WebSocket 任务栈 | 8 KB |
+| WebSocket 重连/发送超时 | 3 秒 / 8 秒 |
+| WebSocket Ping / Pong 超时 | 5 秒 / 10 秒 |
+| Wi-Fi 省电 | 关闭（`WIFI_PS_NONE`） |
 | DeepSeek 模型 | `deepseek-flash` |
 | TTS 音色 | `stella` |
 | 3D 场景 | 婉瑜的家、两室一厅、3 灯 + 2 空调 + 1 扫地机器人 + 1 空气净化器 |
@@ -468,11 +477,21 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 
 ## 版本历史
 
-### v0.9.2 — 2026-12-17
+### v0.9.5 — 2026-12-18
 
-- 修复演示控制从“有人”切到“无人”后仍被 120 秒保持逻辑锁住的问题；模拟房间现在立即生效。
-- 修复右上角时间在状态无变化时停止刷新：前端按服务器时间偏移每秒本地更新，WebSocket 同时每秒发送心跳快照。
-- 服务端与固件契约测试 `104 passed`，Ruff 检查通过。
+- 修复真实按键语音链路：录音 PCM 先写入 480 KB PSRAM 整轮缓冲，由独立 `voice_tx` 任务按 640 字节分块上传，断线后重连可重发同一 `turn_id`，麦克风回调不再阻塞于网络发送。
+- 关闭 Wi-Fi 省电模式（`WIFI_PS_NONE`），缩短 WebSocket 重连/网络超时并增加 Ping/Pong 与 TCP Keepalive；WebSocket 任务栈从 4 KB 提升到 8 KB。
+- 播放缓冲改为显式分配在 PSRAM 中的 1 MB 静态 `xStreamBuffer`，避免整段 TTS 下发时阻塞 WebSocket 回调；实机验证按键录音、ASR、对话和 111 KB TTS 完整接收播放。
+- 新增只读串口诊断命令 `wstest [frames] [ms]`，用于在真实音频链路之外单独诊断 WebSocket TLS/TCP 上行。
+- 服务端增加音频字节进度日志；固件握手版本更新为 `0.9.5`，服务端和前端版本同步为 `0.9.5`；全部 117 项服务端/固件测试、Ruff、前端测试和 Vite 构建通过。
+
+### v0.9.4 — 2026-12-18
+
+- 新增 MG90S 5V 扫地模拟舵机控制：`GPIO47` 输出 50Hz LEDC PWM，扫地机器人运动时以 800–2200µs 左右摆动，停止时回到 1500µs 中位；增加串口命令 `servo [on|off]`。
+- MQTT `commands` 升级为 `schema: 2` 的整体输出快照，同时同步 `living_light` 和 `vacuum_servo`，避免 retained 消息互相覆盖；固件保留旧客厅灯命令兼容。
+- 修复 Wi-Fi 断线后事件位未清零、已连接后仍每 3 秒重复调用 `esp_wifi_connect()` 的问题；热点恢复后可稳定重连。
+- 接线说明与预览图增加 MG90S 舵机 5V 供电、共地和 PWM 信号接线提示。
+- 服务端与固件契约测试 `112 passed`，Ruff、前端测试和 TypeScript/Vite 构建通过。
 
 ### v0.9.3 — 2026-12-18
 
@@ -482,13 +501,11 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 将客厅、主卧、次卧“有人”标记和文字锚点移至无家具空地，Blender 校验新增标记与家具/墙体穿模检查。
 - 服务端与固件契约测试 `109 passed`，Ruff、前端测试、TypeScript/Vite 构建和 Blender 场景校验通过。
 
-### v0.9.4 — 2026-12-18
+### v0.9.2 — 2026-12-17
 
-- 新增 MG90S 5V 扫地模拟舵机控制：`GPIO47` 输出 50Hz LEDC PWM，扫地机器人运动时以 800–2200µs 左右摆动，停止时回到 1500µs 中位；增加串口命令 `servo [on|off]`。
-- MQTT `commands` 升级为 `schema: 2` 的整体输出快照，同时同步 `living_light` 和 `vacuum_servo`，避免 retained 消息互相覆盖；固件保留旧客厅灯命令兼容。
-- 修复 Wi-Fi 断线后事件位未清零、已连接后仍每 3 秒重复调用 `esp_wifi_connect()` 的问题；热点恢复后可稳定重连。
-- 接线说明与预览图增加 MG90S 舵机 5V 供电、共地和 PWM 信号接线提示。
-- 服务端与固件契约测试 `112 passed`，Ruff、前端测试和 TypeScript/Vite 构建通过。
+- 修复演示控制从“有人”切到“无人”后仍被 120 秒保持逻辑锁住的问题；模拟房间现在立即生效。
+- 修复右上角时间在状态无变化时停止刷新：前端按服务器时间偏移每秒本地更新，WebSocket 同时每秒发送心跳快照。
+- 服务端与固件契约测试 `104 passed`，Ruff 检查通过。
 
 ### v0.9.1 — 2026-12-16
 
@@ -561,6 +578,11 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - **单块 ESP32 采集三个真实房间 PIR**：首版没有额外布线和第二/第三块终端；客厅用真实 PIR，两个卧室明确标注为模拟输入。
 - **MQTT over WebSocket**：需要额外 Caddy/Mosquitto 转发配置；选择标准 MQTTS 8883。
 - **设备只连 WSS、由云端桥接 MQTT**：设备连接少，但遥测依赖语音网关；最终采用双通道独立链路。
+- **保持 ESP32 默认 Wi-Fi 省电模式**：持续 TLS 音频上行/下行时容易出现长停顿和 TLS 读错误；改为 `WIFI_PS_NONE`。
+- **启用 WebSocket 独立发送锁**：`CONFIG_ESP_WS_CLIENT_SEPARATE_TX_LOCK=y` 在当前 `esp_websocket_client` 上会导致音频发送立即出现 TLS 错误，已撤回。
+- **在麦克风回调中直接发送 WebSocket**：会阻塞 I2S 采集并放大网络抖动；改为 PSRAM 整轮缓冲和独立 `voice_tx` 任务。
+- **64 KB 播放缓冲配合默认 4 KB WebSocket 任务栈**：一轮 TTS 音频约 100–200 KB，会阻塞网络回调且任务栈仅剩约 488 字节；改为 1 MB PSRAM 静态缓冲和 8 KB 任务栈。
+- **用动态 `xStreamBufferCreate` 分配 1 MB**：启动时因内部堆分配限制返回 `ESP_ERR_NO_MEM`；改为 `heap_caps_malloc(..., MALLOC_CAP_SPIRAM)` 加 `xStreamBufferCreateStatic`。
 - **全屋单一保留状态**：多终端订阅和离线判断不清晰；改为每设备 telemetry/availability。
 - **MQTT 匿名或明文公网连接**：无法接受凭据与传感器泄露风险；改为 TLS、独立账号和 ACL。
 - **GPIO 直接驱动 3.3V 直流电机**：GPIO 无法安全提供电机电流且缺少续流保护；改为 MG90S 5V 舵机，由 GPIO47 输出 50Hz PWM 信号并使用 5V 独立供电。

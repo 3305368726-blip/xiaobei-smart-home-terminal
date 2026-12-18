@@ -25,6 +25,14 @@ from app.telemetry import TelemetryStore
 from app.weather import WeatherClient
 
 LOGGER = logging.getLogger("xiaobei")
+if not LOGGER.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(
+        logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s")
+    )
+    LOGGER.addHandler(_handler)
+    LOGGER.setLevel(logging.INFO)
+    LOGGER.propagate = False
 SAMPLE_RATE_IN = 16000
 SAMPLE_RATE_OUT = 24000
 MIN_UTTERANCE_MS = 500
@@ -156,7 +164,7 @@ def create_app(
                 if close is not None:
                     await close()
 
-    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.4", lifespan=lifespan)
+    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.5", lifespan=lifespan)
     app.include_router(dashboard_router)
 
     @app.get("/healthz")
@@ -201,7 +209,19 @@ def create_app(
                         )
                         continue
                     try:
+                        previous_bytes = active_turn.byte_count
                         active_turn.append(message["bytes"], max_bytes=max_bytes)
+                        if (
+                            previous_bytes == 0
+                            or active_turn.byte_count // 16384
+                            > previous_bytes // 16384
+                        ):
+                            LOGGER.info(
+                                "turn_audio device_id=%s turn_id=%s bytes=%d",
+                                authenticated.device_id,
+                                active_turn.turn_id,
+                                active_turn.byte_count,
+                            )
                     except ValueError:
                         active_turn = None
                         await _send_error(websocket, "audio_too_large", "audio exceeded limit")

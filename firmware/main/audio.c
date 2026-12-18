@@ -7,19 +7,22 @@
 #include "board_config.h"
 #include "driver/i2s_std.h"
 #include "esp_check.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/stream_buffer.h"
 #include "freertos/task.h"
 
-#define AUDIO_PCM_STREAM_BYTES (64 * 1024)
+#define AUDIO_PCM_STREAM_BYTES (1024 * 1024)
 #define AUDIO_PLAYBACK_BLOCK_BYTES 2048
 
 static const char *TAG = "audio";
 static i2s_chan_handle_t s_rx_handle;
 static i2s_chan_handle_t s_tx_handle;
 static StreamBufferHandle_t s_pcm_stream;
+static StaticStreamBuffer_t s_pcm_stream_struct;
+static uint8_t *s_pcm_stream_storage;
 static TaskHandle_t s_playback_task;
 static volatile bool s_mic_running;
 static volatile bool s_mic_diagnostic_running;
@@ -182,7 +185,21 @@ esp_err_t audio_init(void)
 {
     ESP_RETURN_ON_ERROR(init_microphone(), TAG, "microphone init");
     ESP_RETURN_ON_ERROR(init_speaker(), TAG, "speaker init");
-    s_pcm_stream = xStreamBufferCreate(AUDIO_PCM_STREAM_BYTES, 1);
+    s_pcm_stream_storage = heap_caps_malloc(
+        AUDIO_PCM_STREAM_BYTES,
+        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT
+    );
+    if (s_pcm_stream_storage == NULL) {
+        ESP_LOGE(TAG, "unable to allocate %u-byte speaker buffer in PSRAM",
+                 (unsigned)AUDIO_PCM_STREAM_BYTES);
+        return ESP_ERR_NO_MEM;
+    }
+    s_pcm_stream = xStreamBufferCreateStatic(
+        AUDIO_PCM_STREAM_BYTES,
+        1,
+        s_pcm_stream_storage,
+        &s_pcm_stream_struct
+    );
     if (s_pcm_stream == NULL) {
         return ESP_ERR_NO_MEM;
     }

@@ -6,12 +6,15 @@
 
 #include "audio.h"
 #include "board.h"
+#include "board_config.h"
 #include "cJSON.h"
 #include "esp_check.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_random.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "provisioning.h"
 #include "wifi_manager.h"
@@ -19,17 +22,42 @@
 
 #define MAX_RECORD_SECONDS 15
 #define BUTTON_LONG_PRESS_MS 5000
+#define VOICE_TURN_PCM_CAPACITY ((size_t)AUDIO_INPUT_SAMPLE_RATE * 2u * MAX_RECORD_SECONDS)
+#define VOICE_TX_CHUNK_BYTES 640
+
+typedef struct {
+    bool active;
+    bool capture_done;
+    bool need_start;
+    uint32_t generation;
+    size_t bytes;
+    int64_t duration_ms;
+    char turn_id[48];
+} voice_turn_snapshot_t;
 
 static const char *TAG = "voice";
-static voice_state_t s_state = VOICE_IDLE;
+static volatile voice_state_t s_state = VOICE_IDLE;
 static char s_device_id[80];
 static char s_turn_id[48];
 static int64_t s_record_started_us;
 static bool s_suppress_release;
 static bool s_greeting_requested;
-static size_t s_turn_bytes;
 static size_t s_audio_bytes;
 static uint32_t s_audio_chunks;
+
+static SemaphoreHandle_t s_turn_lock;
+static uint8_t *s_turn_pcm;
+static bool s_turn_active;
+static bool s_capture_done;
+static bool s_need_start = true;
+static bool s_cancel_pending;
+static char s_cancel_turn_id[48];
+static size_t s_turn_bytes;
+static size_t s_turn_dropped_bytes;
+static int64_t s_turn_duration_ms;
+static uint32_t s_turn_generation;
+static volatile bool s_server_ready;
+static size_t s_sent_bytes;
 
 static void microphone_callback(const uint8_t *pcm, size_t len, void *user_ctx);
 
@@ -55,25 +83,242 @@ static void set_state(voice_state_t state)
     }
 }
 
-static void begin_turn(void)
+static void reset_turn_locked(void)
 {
-    snprintf(s_turn_id, sizeof(s_turn_id), "turn-%08lx", (unsigned long)esp_random());
+    s_turn_active = false;
+    s_capture_done = false;
+    s_need_start = true;
+    s_cancel_pending = false;
     s_turn_bytes = 0;
-    s_audio_bytes = 0;
-    s_audio_chunks = 0;
+    s_turn_dropped_bytes = 0;
+    s_turn_duration_ms = 0;
+}
+
+static voice_turn_snapshot_t snapshot_turn(void)
+{
+    voice_turn_snapshot_t snapshot = {0};
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    snapshot.active = s_turn_active;
+    snapshot.capture_done = s_capture_done;
+    snapshot.need_start = s_need_start;
+    snapshot.generation = s_turn_generation;
+    snapshot.bytes = s_turn_bytes;
+    snapshot.duration_ms = s_turn_duration_ms;
+    snprintf(snapshot.turn_id, sizeof(snapshot.turn_id), "%s", s_turn_id);
+    xSemaphoreGive(s_turn_lock);
+    return snapshot;
+}
+
+static void clear_turn(void)
+{
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    reset_turn_locked();
+    ++s_turn_generation;
+    xSemaphoreGive(s_turn_lock);
+    s_sent_bytes = 0;
+}
+
+static void mark_retry_needed(uint32_t generation)
+{
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    if (s_turn_active && s_turn_generation == generation) {
+        s_need_start = true;
+    }
+    xSemaphoreGive(s_turn_lock);
+    s_sent_bytes = 0;
+}
+
+static void send_cancel_if_pending(void)
+{
+    char turn_id[48] = {0};
+    bool pending = false;
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    if (s_cancel_pending) {
+        pending = true;
+        snprintf(turn_id, sizeof(turn_id), "%s", s_cancel_turn_id);
+    }
+    xSemaphoreGive(s_turn_lock);
+    if (!pending) {
+        return;
+    }
+
     char message[128];
     snprintf(
         message,
         sizeof(message),
-        "{\"type\":\"utterance_start\",\"turn_id\":\"%s\"}",
-        s_turn_id
+        "{\"type\":\"utterance_cancel\",\"turn_id\":\"%s\"}",
+        turn_id
     );
-    if (ws_client_send_text(message) != ESP_OK) {
-        ESP_LOGW(TAG, "turn_start_send_failed");
-        set_state(VOICE_ERROR);
-        return;
+    if (ws_client_send_text(message) == ESP_OK) {
+        xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+        if (s_cancel_pending && strcmp(s_cancel_turn_id, turn_id) == 0) {
+            s_cancel_pending = false;
+        }
+        xSemaphoreGive(s_turn_lock);
+    } else {
+        ESP_LOGW(TAG, "utterance_cancel_send_failed");
     }
-    ESP_LOGI(TAG, "turn_started turn_id=%s", s_turn_id);
+}
+
+static void voice_tx_task(void *argument)
+{
+    (void)argument;
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(10));
+
+        if (!ws_client_is_connected() || !s_server_ready) {
+            voice_turn_snapshot_t snapshot = snapshot_turn();
+            if (snapshot.active && snapshot.need_start) {
+                s_sent_bytes = 0;
+            } else if (snapshot.active) {
+                mark_retry_needed(snapshot.generation);
+            } else {
+                s_sent_bytes = 0;
+            }
+            continue;
+        }
+
+        send_cancel_if_pending();
+        voice_turn_snapshot_t snapshot = snapshot_turn();
+        if (!snapshot.active) {
+            s_sent_bytes = 0;
+            continue;
+        }
+
+        char message[160];
+        if (snapshot.need_start) {
+            snprintf(
+                message,
+                sizeof(message),
+                "{\"type\":\"utterance_start\",\"turn_id\":\"%s\"}",
+                snapshot.turn_id
+            );
+            if (ws_client_send_text(message) != ESP_OK) {
+                ESP_LOGW(TAG, "turn_start_retry bytes=%u", (unsigned)snapshot.bytes);
+                mark_retry_needed(snapshot.generation);
+                continue;
+            }
+            ESP_LOGI(TAG, "turn_started turn_id=%s retry=%u",
+                     snapshot.turn_id,
+                     snapshot.bytes > 0 ? 1u : 0u);
+            xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+            if (s_turn_active && s_turn_generation == snapshot.generation) {
+                s_need_start = false;
+            }
+            xSemaphoreGive(s_turn_lock);
+            s_sent_bytes = 0;
+            board_set_state(
+                snapshot.capture_done ? BOARD_STATE_THINKING : BOARD_STATE_RECORDING
+            );
+        }
+
+        bool link_failed = false;
+        bool turn_replaced = false;
+        for (;;) {
+            uint8_t chunk[VOICE_TX_CHUNK_BYTES];
+            size_t chunk_len = 0;
+            xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+            if (!s_turn_active || s_turn_generation != snapshot.generation) {
+                turn_replaced = true;
+            } else if (s_sent_bytes < s_turn_bytes) {
+                chunk_len = s_turn_bytes - s_sent_bytes;
+                if (chunk_len > sizeof(chunk)) {
+                    chunk_len = sizeof(chunk);
+                }
+                memcpy(chunk, s_turn_pcm + s_sent_bytes, chunk_len);
+            }
+            xSemaphoreGive(s_turn_lock);
+
+            if (turn_replaced) {
+                s_sent_bytes = 0;
+                break;
+            }
+            if (chunk_len == 0) {
+                break;
+            }
+            if (ws_client_send_binary(chunk, chunk_len) != ESP_OK) {
+                ESP_LOGW(
+                    TAG,
+                    "audio_retry sent=%u total=%u",
+                    (unsigned)s_sent_bytes,
+                    (unsigned)snapshot.bytes
+                );
+                link_failed = true;
+                break;
+            }
+            s_sent_bytes += chunk_len;
+            vTaskDelay(pdMS_TO_TICKS(10));
+        }
+
+        if (turn_replaced) {
+            continue;
+        }
+        if (link_failed) {
+            mark_retry_needed(snapshot.generation);
+            continue;
+        }
+
+        snapshot = snapshot_turn();
+        if (!snapshot.active || snapshot.generation != s_turn_generation) {
+            s_sent_bytes = 0;
+            continue;
+        }
+        if (!snapshot.capture_done || s_sent_bytes < snapshot.bytes) {
+            continue;
+        }
+
+        snprintf(
+            message,
+            sizeof(message),
+            "{\"type\":\"utterance_end\",\"turn_id\":\"%s\",\"duration_ms\":%lld}",
+            snapshot.turn_id,
+            (long long)snapshot.duration_ms
+        );
+        if (ws_client_send_text(message) != ESP_OK) {
+            ESP_LOGW(
+                TAG,
+                "turn_end_retry bytes=%u duration_ms=%lld",
+                (unsigned)snapshot.bytes,
+                (long long)snapshot.duration_ms
+            );
+            mark_retry_needed(snapshot.generation);
+            continue;
+        }
+
+        ESP_LOGI(
+            TAG,
+            "turn_ended bytes=%u duration_ms=%lld dropped=%u",
+            (unsigned)snapshot.bytes,
+            (long long)snapshot.duration_ms,
+            (unsigned)s_turn_dropped_bytes
+        );
+        xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+        if (s_turn_active && s_turn_generation == snapshot.generation) {
+            reset_turn_locked();
+        }
+        xSemaphoreGive(s_turn_lock);
+        s_sent_bytes = 0;
+    }
+}
+
+static void begin_turn(void)
+{
+    audio_mic_stop();
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    ++s_turn_generation;
+    snprintf(s_turn_id, sizeof(s_turn_id), "turn-%08lx", (unsigned long)esp_random());
+    s_turn_active = true;
+    s_capture_done = false;
+    s_need_start = true;
+    s_cancel_pending = false;
+    s_turn_bytes = 0;
+    s_turn_dropped_bytes = 0;
+    s_turn_duration_ms = 0;
+    xSemaphoreGive(s_turn_lock);
+
+    s_sent_bytes = 0;
+    s_audio_bytes = 0;
+    s_audio_chunks = 0;
     s_record_started_us = esp_timer_get_time();
     s_suppress_release = false;
     set_state(VOICE_RECORDING);
@@ -90,35 +335,23 @@ static void finish_turn(void)
     int64_t duration_ms = recording_duration_ms();
     set_state(VOICE_THINKING);
     audio_mic_stop();
-    char message[160];
-    snprintf(
-        message,
-        sizeof(message),
-        "{\"type\":\"utterance_end\",\"turn_id\":\"%s\",\"duration_ms\":%lld}",
-        s_turn_id,
-        (long long)duration_ms
-    );
-    if (ws_client_send_text(message) != ESP_OK) {
-        ESP_LOGW(TAG, "turn_end_send_failed bytes=%u duration_ms=%lld",
-                 (unsigned)s_turn_bytes, (long long)duration_ms);
-        set_state(VOICE_ERROR);
-        return;
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    if (s_turn_active && !s_capture_done) {
+        s_capture_done = true;
+        s_turn_duration_ms = duration_ms;
     }
-    ESP_LOGI(TAG, "turn_ended bytes=%u duration_ms=%lld",
-             (unsigned)s_turn_bytes, (long long)duration_ms);
+    xSemaphoreGive(s_turn_lock);
 }
 
 static void cancel_turn(void)
 {
     audio_mic_stop();
-    char message[128];
-    snprintf(
-        message,
-        sizeof(message),
-        "{\"type\":\"utterance_cancel\",\"turn_id\":\"%s\"}",
-        s_turn_id
-    );
-    ws_client_send_text(message);
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    snprintf(s_cancel_turn_id, sizeof(s_cancel_turn_id), "%s", s_turn_id);
+    s_cancel_pending = true;
+    reset_turn_locked();
+    ++s_turn_generation;
+    xSemaphoreGive(s_turn_lock);
     s_suppress_release = true;
     set_state(VOICE_IDLE);
 }
@@ -169,12 +402,30 @@ static void button_callback(board_button_event_t event, void *user_ctx)
 static void microphone_callback(const uint8_t *pcm, size_t len, void *user_ctx)
 {
     (void)user_ctx;
-    if (s_state != VOICE_RECORDING) {
+    if (s_state != VOICE_RECORDING || len == 0 || pcm == NULL) {
         return;
     }
-    s_turn_bytes += len;
-    ws_client_send_binary(pcm, len);
-    if (recording_duration_ms() >= MAX_RECORD_SECONDS * 1000) {
+
+    bool should_finish = false;
+    xSemaphoreTake(s_turn_lock, portMAX_DELAY);
+    if (s_turn_active && !s_capture_done) {
+        size_t available = 0;
+        if (s_turn_bytes < VOICE_TURN_PCM_CAPACITY) {
+            available = VOICE_TURN_PCM_CAPACITY - s_turn_bytes;
+        }
+        size_t copy_length = len < available ? len : available;
+        if (copy_length > 0) {
+            memcpy(s_turn_pcm + s_turn_bytes, pcm, copy_length);
+            s_turn_bytes += copy_length;
+        }
+        if (copy_length < len) {
+            s_turn_dropped_bytes += len - copy_length;
+        }
+    }
+    should_finish = recording_duration_ms() >= MAX_RECORD_SECONDS * 1000;
+    xSemaphoreGive(s_turn_lock);
+
+    if (should_finish) {
         s_suppress_release = true;
         finish_turn();
     }
@@ -185,21 +436,43 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
     (void)user_ctx;
     if (event->type == WS_EVENT_CONNECTED) {
         ESP_LOGI(TAG, "websocket_connected");
+        s_server_ready = false;
         char hello[256];
         snprintf(
             hello,
             sizeof(hello),
-            "{\"type\":\"hello\",\"protocol\":1,\"device_id\":\"%s\",\"fw_version\":\"0.9.4\"}",
+            "{\"type\":\"hello\",\"protocol\":1,\"device_id\":\"%s\",\"fw_version\":\"0.9.5\"}",
             s_device_id
         );
         ws_client_send_text(hello);
-        set_state(VOICE_IDLE);
+        if (!snapshot_turn().active) {
+            set_state(VOICE_IDLE);
+        }
         return;
     }
     if (event->type == WS_EVENT_DISCONNECTED || event->type == WS_EVENT_ERROR) {
-        ESP_LOGW(TAG, "websocket_disconnected_or_error type=%d", event->type);
-        audio_mic_stop();
-        audio_speaker_stream_finish();
+        ESP_LOGW(
+            TAG,
+            "websocket_disconnected_or_error type=%d audio_bytes=%u audio_chunks=%u",
+            event->type,
+            (unsigned)s_audio_bytes,
+            (unsigned)s_audio_chunks
+        );
+        s_server_ready = false;
+        voice_turn_snapshot_t snapshot = snapshot_turn();
+        if (snapshot.active) {
+            mark_retry_needed(snapshot.generation);
+            if (snapshot.capture_done) {
+                s_state = VOICE_IDLE;
+            } else if (s_state != VOICE_RECORDING) {
+                s_state = VOICE_IDLE;
+                audio_mic_stop();
+            }
+        } else {
+            audio_mic_stop();
+            audio_speaker_stream_finish();
+            s_state = VOICE_IDLE;
+        }
         board_set_state(BOARD_STATE_OFFLINE);
         return;
     }
@@ -247,14 +520,22 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
     const cJSON *type = cJSON_GetObjectItemCaseSensitive(root, "type");
     if (cJSON_IsString(type) && strcmp(type->valuestring, "ready") == 0) {
         ESP_LOGI(TAG, "server_ready");
-        set_state(VOICE_IDLE);
-        request_boot_greeting();
+        s_server_ready = true;
+        voice_turn_snapshot_t snapshot = snapshot_turn();
+        if (snapshot.active) {
+            set_state(snapshot.capture_done ? VOICE_THINKING : VOICE_RECORDING);
+        } else {
+            set_state(VOICE_IDLE);
+            request_boot_greeting();
+        }
     } else if (cJSON_IsString(type) && strcmp(type->valuestring, "state") == 0) {
         const cJSON *state = cJSON_GetObjectItemCaseSensitive(root, "state");
         if (cJSON_IsString(state)) {
             ESP_LOGI(TAG, "server_state=%s", state->valuestring);
             if (strcmp(state->valuestring, "idle") == 0) {
-                set_state(VOICE_IDLE);
+                if (!snapshot_turn().active) {
+                    set_state(VOICE_IDLE);
+                }
             } else if (strcmp(state->valuestring, "thinking") == 0) {
                 set_state(VOICE_THINKING);
             } else if (strcmp(state->valuestring, "speaking") == 0) {
@@ -275,6 +556,7 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
         const cJSON *code = cJSON_GetObjectItemCaseSensitive(root, "code");
         ESP_LOGW(TAG, "server_error code=%s",
                  cJSON_IsString(code) ? code->valuestring : "unknown");
+        clear_turn();
         set_state(VOICE_ERROR);
     }
     cJSON_Delete(root);
@@ -290,11 +572,37 @@ esp_err_t voice_session_init(void)
         ESP_LOGE(TAG, "missing device provisioning");
         return ESP_ERR_NOT_FOUND;
     }
+
+    s_turn_lock = xSemaphoreCreateMutex();
+    if (s_turn_lock == NULL) {
+        return ESP_ERR_NO_MEM;
+    }
+    s_turn_pcm = heap_caps_malloc(
+        VOICE_TURN_PCM_CAPACITY,
+        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT
+    );
+    if (s_turn_pcm == NULL) {
+        ESP_LOGE(TAG, "unable to allocate %u bytes for voice buffer",
+                 (unsigned)VOICE_TURN_PCM_CAPACITY);
+        return ESP_ERR_NO_MEM;
+    }
+
     ESP_RETURN_ON_ERROR(
         board_button_start(button_callback, NULL),
         TAG,
         "button callback"
     );
+    BaseType_t tx_created = xTaskCreate(
+        voice_tx_task,
+        "voice_tx",
+        6144,
+        NULL,
+        5,
+        NULL
+    );
+    if (tx_created != pdPASS) {
+        return ESP_ERR_NO_MEM;
+    }
     return ws_client_start(server_url, token, handle_server_event, NULL);
 }
 
@@ -302,4 +610,3 @@ voice_state_t voice_session_get_state(void)
 {
     return s_state;
 }
-
