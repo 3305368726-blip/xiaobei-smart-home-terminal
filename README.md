@@ -1,6 +1,6 @@
 # 小鱼智能家居终端
 
-小鱼是一台按键式智能家居语音终端，演示家庭为“婉瑜的家”。ESP32-S3 采集温湿度、空气质量、光照和人体存在状态，通过 MQTTS 上报云端；云端提供浏览器 3D 上位机，按键语音通过独立 WSS 链路完成 ASR、DeepSeek 对话和 `stella` 女声 TTS。客厅灯状态会同步到设备 GPIO42 上的 3.3V 小灯泡，扫地机器人移动状态会同步到 GPIO47 的 MG90S 5V 舵机 PWM。
+小鱼是一台按键式智能家居语音终端，演示家庭为“婉瑜的家”。ESP32-S3 采集温湿度、空气质量、光照和人体存在状态，通过 MQTTS 上报云端；ST7735S TFT 默认显示真实传感器读数和各房间设备状态，同时保留可切换的表情动画页。云端提供浏览器 3D 上位机，按键语音通过独立 WSS 链路完成 ASR、DeepSeek 对话和 `stella` 女声 TTS。客厅灯状态会同步到设备 GPIO42 上的 3.3V 小灯泡，扫地机器人移动状态会同步到 GPIO47 的 MG90S 5V 舵机 PWM。
 
 第一版支持单家庭、多终端。每台终端使用独立 `device_id`、语音 Token 和 MQTT 账号；云端注册表保存房间名称。当前版本在“婉瑜的家”两室一厅 Blender/Three.js 3D 上位机中提供三盏灯、两台空调、一台扫地机器人和一台空气净化器，共七个虚拟电器，并支持语音开关、PIR 自动灯光、无人自动扫地和空气质量差自动净化；仍未接入真实灯具、插座、空调红外、实体扫地机器人或实体空气净化器。
 
@@ -8,6 +8,7 @@
 
 - 家庭环境传感器每 5 秒上报，PIR 状态变化时立即上报。
 - 浏览器 3D 上位机显示房间、传感器、在线状态和虚拟电器，并实时同步云端状态、客厅小灯泡和扫地机器人模拟舵机。
+- 设备 128×160 TFT 默认显示 CJS-701、DHT22、光敏、PIR 的实时数据，以及客厅、主卧、次卧七台虚拟设备的开关状态。
 - 客厅使用真实 PIR 和光敏数据；主卧、次卧使用明确标注的模拟有人/偏暗输入。
 - 语音和页面可控制客厅灯、客厅空调、主卧灯、主卧空调、次卧灯、扫地机器人、空气净化器；控制经由确定性解析器执行。
 - 所有房间均确认无人时自动启动扫地机器人，任一房间检测到有人时自动停止。
@@ -18,7 +19,7 @@
 
 ## 当前实现状态
 
-- ESP32-S3 已实现 I2S 麦克风、MAX98357A 播放、ST7735S TFT 眼睛、高电平按键和 Wi-Fi。
+- ESP32-S3 已实现 I2S 麦克风、MAX98357A 播放、ST7735S TFT 数据总览/表情双页、高电平按键和 Wi-Fi。
 - 已启用板载 8 MB Octal PSRAM，mbedTLS 使用 PSRAM 内存；v0.9.5 关闭 Wi-Fi 省电、将 WebSocket 任务栈扩到 8 KB，并使用 1 MB PSRAM 静态音频缓冲，真实按键录音、ASR、对话、TTS 接收与播放已实机完整跑通。
 - MQTTS 客户端和服务器 8883 服务已部署；迁移到新 ECS 后必须在安全组放行入方向 TCP 8883，否则设备会连接超时，但 WSS 语音链路仍可独立工作。
 - 已接入 DHT22、CJS-701、光敏模块和 HC-SR501。
@@ -36,6 +37,7 @@
 - 已新增管理员密码登录、HttpOnly/Secure 会话 Cookie、登录限流和 CSRF 请求头检查。
 - 固件新增 `GPIO42` 高电平输出小灯泡，并订阅 MQTT `commands` 主题；上位机或语音改变“客厅灯”时，设备同步点亮或熄灭小灯泡。
 - 固件在 `GPIO47` 输出 50Hz PWM 控制 MG90S 舵机；扫地机器人应运动时舵机左右摆动，停止或回充时回到中位。
+- 固件 TFT 默认页显示真实传感器数据与七台虚拟设备状态；原表情绘制代码完整保留，可通过串口命令 `screen face` 切回、`screen data` 切回数据页。
 - 已修正空调风扇旋转方向并缩小叶片旋转半径，消除了旋转穿模；主卧、次卧及客厅的“有人”标记和文字锚点已移到空地，不再与床、墙体或其他家具相交。
 - 校园知识库和校园助理代码已归档到 `archive/campus-assistant/`。
 
@@ -133,11 +135,18 @@ sensors    # 一次显示 PIR、光照、CJS-701、DHT22 状态
 mic [seconds]  # 测量 INMP441 峰值、RMS 和采样帧数
 streamtest [seconds] # 运行正常麦克风任务并诊断音频采集
 wstest [frames] [ms] # 直接上传 640 字节 WebSocket 帧，诊断 TLS/TCP 上行
+screen [data|face] # 查看或切换 TFT 数据总览页/旧表情页
 bulb [on|off]  # 查看或手动控制 GPIO42 客厅小灯泡
 servo [on|off] # 查看或手动控制 GPIO47 扫地模拟舵机
 ```
 
 2026-12-16 实机检查结果：CJS-701 按 TX→GPIO40、RX→GPIO41 接线后恢复正常，`airdiag` 显示 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时数据为 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；光照和 PIR 正常；温湿度传感器当前未接，因此 DHT22 无效属于预期。
+
+### 设备屏幕
+
+- 默认页面：`XIAOYU` 状态栏、CJS-701 温湿度、DHT22、AQI/eCO₂、甲醛/TVOC、光照、PIR、客厅/主卧/次卧灯光与空调、扫地机器人、空气净化器、Wi-Fi 与 MQTT 状态。
+- 主卧、次卧及扫地机/净化器状态来自云端 retained `commands` 快照；MQTT 未连接或尚未收到快照时显示 `--` 和 `WAIT CLOUD MQTT:8883`，不会把旧数据伪装成当前状态。
+- 表情页完整保留，串口执行 `screen face` 可切换；执行 `screen data` 返回默认数据页，当前页面也可用 `screen` 查询。
 
 接线图：
 
@@ -238,11 +247,20 @@ xiaobei/v1/homes/home-01/devices/+/availability
   "outputs": {
     "living_light": true,
     "vacuum_servo": false
+  },
+  "appliances": {
+    "living_light": true,
+    "living_ac": false,
+    "master_light": false,
+    "master_ac": false,
+    "second_light": false,
+    "robot_vacuum": false,
+    "air_purifier": false
   }
 }
 ```
 
-云端在客厅灯或扫地机器人状态变化、以及重连后发布整份输出现状，避免两个 retained 消息互相覆盖。设备收到后分别控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机。固件仍兼容旧的 `schema: 1` 客厅灯消息和过渡字段 `vacuum_motor`。`dashboard` MQTT 账号仍为只读，不能发布控制命令。
+云端在任意虚拟电器状态变化、以及重连后发布整份状态快照。`outputs` 用于控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机；`appliances` 用于设备 TFT 显示七个房间/家电状态。固件仍兼容旧的 `schema: 1` 客厅灯消息和过渡字段 `vacuum_motor`。`dashboard` MQTT 账号仍为只读，不能发布控制命令。
 
 上位机订阅示例见 [docs/upper-computer-mqtt.md](docs/upper-computer-mqtt.md)。
 
@@ -430,6 +448,8 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 | WebSocket 重连/发送超时 | 3 秒 / 8 秒 |
 | WebSocket Ping / Pong 超时 | 5 秒 / 10 秒 |
 | Wi-Fi 省电 | 关闭（`WIFI_PS_NONE`） |
+| TFT 默认页面 | 数据总览（表情页可通过 `screen face` 切换） |
+| TFT 数据页刷新周期 | 200 ms（表情页 80 ms） |
 | DeepSeek 模型 | `deepseek-flash` |
 | TTS 音色 | `stella` |
 | 3D 场景 | 婉瑜的家、两室一厅、3 灯 + 2 空调 + 1 扫地机器人 + 1 空气净化器 |
@@ -476,6 +496,14 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 不要允许 DeepSeek 输出直接执行电器开关；所有控制必须经过确定性指令解析器。
 
 ## 版本历史
+
+### v0.9.6 — 2026-12-18
+
+- ST7735S TFT 默认页改为实时数据总览：显示 CJS-701 温湿度/AQI/eCO₂/甲醛/TVOC、DHT22、光敏 ADC、PIR、Wi-Fi/MQTT 和语音状态。
+- 新增房间设备状态区：客厅、主卧、次卧灯光与空调，以及扫地机器人、空气净化器状态；MQTT 未连接或未收到快照时明确显示 `--`。
+- 云端 retained MQTT `schema: 2` 命令增加 `appliances` 完整状态快照，任意虚拟电器变化都会触发更新；固件保留对旧 `outputs` 命令的兼容。
+- 完整保留原有眼睛表情绘制函数，新增 `DISPLAY_PAGE_DATA` / `DISPLAY_PAGE_FACE` 两页和串口命令 `screen [data|face]`。
+- 新增 5×7 ASCII 字体模块 `font5x7.c`；固件与服务端/前端版本更新为 `0.9.6`；全部 119 项测试与构建通过。
 
 ### v0.9.5 — 2026-12-18
 

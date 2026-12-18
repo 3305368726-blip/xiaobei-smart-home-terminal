@@ -3,18 +3,26 @@
 #include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "board_config.h"
+#include "cjs701.h"
+#include "dht22.h"
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_attr.h"
 #include "esp_check.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "font5x7.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "light_sensor.h"
+#include "mqtt_telemetry.h"
+#include "pir_sensor.h"
+#include "wifi_manager.h"
 
 #define TFT_WIDTH 128
 #define TFT_HEIGHT 160
@@ -26,6 +34,15 @@
 #define TFT_SPI_CLOCK_HZ (20 * 1000 * 1000)
 #define TFT_SPI_MAX_TRANSFER_BYTES 4096
 #define PI_F 3.14159265f
+#define SENSOR_STALE_MS 15000ULL
+
+#define COLOR_WHITE 0xFFFF
+#define COLOR_GRAY 0x8410
+#define COLOR_MUTED 0x52AA
+#define COLOR_CYAN 0x07FF
+#define COLOR_GREEN 0x07E0
+#define COLOR_YELLOW 0xFFE0
+#define COLOR_RED 0xF800
 
 typedef struct {
     uint8_t command;
@@ -36,6 +53,7 @@ typedef struct {
 static const char *TAG = "display";
 static spi_device_handle_t s_device;
 static volatile board_state_t s_state = BOARD_STATE_IDLE;
+static volatile display_page_t s_page = DISPLAY_PAGE_DATA;
 DMA_ATTR static uint8_t s_framebuffer[TFT_FRAME_BYTES];
 
 static esp_err_t transmit_raw(const uint8_t *data, size_t length, bool is_data)
@@ -128,6 +146,74 @@ static void set_pixel(int x, int y, bool enabled)
     uint8_t value = enabled ? 0xFFU : 0x00U;
     s_framebuffer[index] = value;
     s_framebuffer[index + 1] = value;
+}
+
+static void set_pixel_color(int x, int y, uint16_t color)
+{
+    if (x < 0 || x >= TFT_WIDTH || y < 0 || y >= TFT_HEIGHT) {
+        return;
+    }
+    size_t index = ((size_t)y * TFT_WIDTH + (size_t)x) * TFT_PIXEL_BYTES;
+    s_framebuffer[index] = (uint8_t)(color >> 8);
+    s_framebuffer[index + 1] = (uint8_t)(color & 0xFFU);
+}
+
+static void draw_hline(int y, uint16_t color)
+{
+    if (y < 0 || y >= TFT_HEIGHT) {
+        return;
+    }
+    for (int x = 0; x < TFT_WIDTH; ++x) {
+        set_pixel_color(x, y, color);
+    }
+}
+
+static void draw_char(int x, int y, char value, uint16_t color)
+{
+    const uint8_t *glyph = font5x7_glyph(value);
+    for (int column = 0; column < 5; ++column) {
+        uint8_t bits = glyph[column];
+        for (int row = 0; row < 7; ++row) {
+            if ((bits & (1U << row)) != 0) {
+                set_pixel_color(x + column, y + row, color);
+            }
+        }
+    }
+}
+
+static int draw_text(int x, int y, const char *text, uint16_t color)
+{
+    if (text == NULL) {
+        return x;
+    }
+    while (*text != '\0') {
+        draw_char(x, y, *text, color);
+        x += 6;
+        ++text;
+    }
+    return x;
+}
+
+static int text_width(const char *text)
+{
+    return text == NULL ? 0 : (int)strlen(text) * 6;
+}
+
+static int draw_appliance_value(
+    int x,
+    int y,
+    const char *label,
+    bool ready,
+    bool on
+)
+{
+    x = draw_text(x, y, label, COLOR_GRAY);
+    x += 2;
+    const char *value = ready ? (on ? "ON" : "OFF") : "--";
+    uint16_t color = !ready
+        ? COLOR_MUTED
+        : (on ? COLOR_GREEN : COLOR_RED);
+    return draw_text(x, y, value, color);
 }
 
 static void fill_ellipse(int cx, int cy, int rx, int ry, bool enabled)
@@ -242,12 +328,213 @@ static void render_frame(board_state_t state, int64_t now_ms)
     }
 }
 
+static const char *board_state_text(board_state_t state)
+{
+    switch (state) {
+    case BOARD_STATE_IDLE:
+        return "READY";
+    case BOARD_STATE_RECORDING:
+        return "REC";
+    case BOARD_STATE_THINKING:
+        return "THINK";
+    case BOARD_STATE_SPEAKING:
+        return "TALK";
+    case BOARD_STATE_ERROR:
+        return "ERROR";
+    case BOARD_STATE_OFFLINE:
+        return "OFF";
+    }
+    return "READY";
+}
+
+static uint16_t board_state_color(board_state_t state)
+{
+    switch (state) {
+    case BOARD_STATE_IDLE:
+    case BOARD_STATE_SPEAKING:
+        return COLOR_GREEN;
+    case BOARD_STATE_RECORDING:
+    case BOARD_STATE_ERROR:
+        return COLOR_RED;
+    case BOARD_STATE_THINKING:
+        return COLOR_YELLOW;
+    case BOARD_STATE_OFFLINE:
+        return COLOR_GRAY;
+    }
+    return COLOR_WHITE;
+}
+
+static void render_data_frame(board_state_t state)
+{
+    memset(s_framebuffer, 0, sizeof(s_framebuffer));
+
+    draw_text(2, 4, "XIAOYU", COLOR_CYAN);
+    const char *state_text = board_state_text(state);
+    draw_text(
+        TFT_WIDTH - text_width(state_text) - 2,
+        4,
+        state_text,
+        board_state_color(state)
+    );
+    draw_hline(12, COLOR_MUTED);
+
+    cjs701_reading_t cjs = {0};
+    bool cjs_ok =
+        cjs701_get_latest(&cjs) == ESP_OK && cjs.age_ms <= SENSOR_STALE_MS;
+    dht22_reading_t dht = {0};
+    bool dht_ok =
+        dht22_get_latest(&dht) == ESP_OK && dht.age_ms <= SENSOR_STALE_MS;
+    light_sensor_reading_t light = {0};
+    bool light_ok = light_sensor_read(&light) == ESP_OK;
+    bool motion = pir_sensor_motion_detected();
+
+    char line[32];
+    if (cjs_ok) {
+        snprintf(
+            line,
+            sizeof(line),
+            "T %.1fC  H %.1f%%",
+            cjs.temp_c,
+            cjs.humidity_pct
+        );
+        draw_text(0, 17, line, COLOR_WHITE);
+    } else {
+        draw_text(0, 17, "T --  H --", COLOR_MUTED);
+    }
+
+    if (dht_ok) {
+        snprintf(
+            line,
+            sizeof(line),
+            "DHT %.1fC  %.1f%%",
+            dht.temperature_c,
+            dht.humidity_pct
+        );
+        draw_text(0, 29, line, COLOR_WHITE);
+    } else {
+        draw_text(0, 29, "DHT NO DATA", COLOR_MUTED);
+    }
+
+    if (cjs_ok) {
+        snprintf(line, sizeof(line), "AQI %u  ECO2 %u", cjs.aqi, cjs.eco2_ppm);
+        draw_text(0, 41, line, COLOR_WHITE);
+        snprintf(
+            line,
+            sizeof(line),
+            "HCHO %.3f TVOC %.3f",
+            cjs.hcho_mg_m3,
+            cjs.tvoc_mg_m3
+        );
+        draw_text(0, 53, line, COLOR_WHITE);
+    } else {
+        draw_text(0, 41, "AQI --  ECO2 --", COLOR_MUTED);
+        draw_text(0, 53, "HCHO -- TVOC --", COLOR_MUTED);
+    }
+
+    if (light_ok) {
+        snprintf(line, sizeof(line), "LGT %dmV", light.millivolts);
+        draw_text(0, 65, line, COLOR_WHITE);
+    } else {
+        draw_text(0, 65, "LGT --mV", COLOR_MUTED);
+    }
+    draw_text(84, 65, "PIR", COLOR_GRAY);
+    draw_text(104, 65, motion ? "YES" : "NO", motion ? COLOR_GREEN : COLOR_WHITE);
+    draw_hline(76, COLOR_MUTED);
+
+    bool mqtt_connected = mqtt_telemetry_is_connected();
+    mqtt_appliance_states_t appliances = {0};
+    bool snapshot_valid = mqtt_telemetry_get_appliance_states(&appliances);
+    bool states_ready = mqtt_connected && snapshot_valid;
+
+    draw_text(0, 81, "LIV", COLOR_CYAN);
+    int x = draw_appliance_value(
+        22,
+        81,
+        "L:",
+        states_ready,
+        appliances.living_light
+    );
+    draw_appliance_value(
+        x + 4,
+        81,
+        "AC:",
+        states_ready,
+        appliances.living_ac
+    );
+
+    draw_text(0, 93, "MST", COLOR_CYAN);
+    x = draw_appliance_value(
+        22,
+        93,
+        "L:",
+        states_ready,
+        appliances.master_light
+    );
+    draw_appliance_value(
+        x + 4,
+        93,
+        "AC:",
+        states_ready,
+        appliances.master_ac
+    );
+
+    draw_text(0, 105, "2ND", COLOR_CYAN);
+    x = draw_appliance_value(
+        22,
+        105,
+        "L:",
+        states_ready,
+        appliances.second_light
+    );
+    draw_appliance_value(
+        x + 4,
+        105,
+        "VAC:",
+        states_ready,
+        appliances.robot_vacuum
+    );
+
+    draw_text(0, 117, "AIR", COLOR_CYAN);
+    draw_appliance_value(
+        22,
+        117,
+        "PUR:",
+        states_ready,
+        appliances.air_purifier
+    );
+
+    draw_hline(127, COLOR_MUTED);
+    bool wifi_ok = wifi_manager_is_connected();
+    draw_text(0, 133, "WIFI", COLOR_GRAY);
+    draw_text(28, 133, wifi_ok ? "OK" : "DOWN", wifi_ok ? COLOR_GREEN : COLOR_RED);
+    draw_text(64, 133, "MQTT", COLOR_GRAY);
+    draw_text(
+        92,
+        133,
+        mqtt_connected ? "OK" : "DOWN",
+        mqtt_connected ? COLOR_GREEN : COLOR_RED
+    );
+
+    if (states_ready) {
+        draw_text(0, 145, "CLOUD STATES SYNCED", COLOR_GREEN);
+    } else if (!mqtt_connected) {
+        draw_text(0, 145, "WAIT CLOUD MQTT:8883", COLOR_YELLOW);
+    } else {
+        draw_text(0, 145, "WAIT CLOUD SNAPSHOT", COLOR_YELLOW);
+    }
+}
+
 static void display_task(void *argument)
 {
     (void)argument;
     bool last_flush_ok = true;
     for (;;) {
-        render_frame(s_state, esp_timer_get_time() / 1000);
+        display_page_t page = s_page;
+        if (page == DISPLAY_PAGE_FACE) {
+            render_frame(s_state, esp_timer_get_time() / 1000);
+        } else {
+            render_data_frame(s_state);
+        }
         esp_err_t result = flush_frame();
         if (result != ESP_OK && last_flush_ok) {
             ESP_LOGW(TAG, "ST7735S refresh failed: %s", esp_err_to_name(result));
@@ -255,7 +542,7 @@ static void display_task(void *argument)
             ESP_LOGI(TAG, "ST7735S refresh recovered");
         }
         last_flush_ok = result == ESP_OK;
-        vTaskDelay(pdMS_TO_TICKS(80));
+        vTaskDelay(pdMS_TO_TICKS(page == DISPLAY_PAGE_FACE ? 80 : 200));
     }
 }
 
@@ -387,4 +674,14 @@ esp_err_t display_init(void)
 void display_set_state(board_state_t state)
 {
     s_state = state;
+}
+
+void display_set_page(display_page_t page)
+{
+    s_page = page;
+}
+
+display_page_t display_get_page(void)
+{
+    return s_page;
 }

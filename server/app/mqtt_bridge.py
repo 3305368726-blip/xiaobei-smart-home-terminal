@@ -31,12 +31,17 @@ def device_command(home: HomeController) -> tuple[str, bytes] | None:
         for item in snapshot["appliances"]
         if (output_name := OUTPUT_APPLIANCE_IDS.get(item["appliance_id"])) is not None
     }
+    appliances = {
+        str(item["appliance_id"]): bool(item["on"])
+        for item in snapshot["appliances"]
+    }
     if not outputs:
         return None
     payload = json.dumps(
         {
             "schema": 2,
             "outputs": outputs,
+            "appliances": appliances,
         },
         ensure_ascii=False,
         separators=(",", ":"),

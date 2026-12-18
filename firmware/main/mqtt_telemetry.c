@@ -35,9 +35,47 @@ static char s_client_id[112];
 static char s_telemetry_topic[192];
 static char s_availability_topic[192];
 static char s_command_topic[192];
-static char s_command_payload[256];
+static char s_command_payload[512];
 static size_t s_command_expected;
 static uint32_t s_sequence;
+static portMUX_TYPE s_appliance_lock = portMUX_INITIALIZER_UNLOCKED;
+static mqtt_appliance_states_t s_appliance_states;
+
+static bool parse_bool_field(
+    const cJSON *object,
+    const char *key,
+    bool *value
+)
+{
+    const cJSON *item = cJSON_GetObjectItemCaseSensitive(object, key);
+    if (!cJSON_IsBool(item) || value == NULL) {
+        return false;
+    }
+    *value = cJSON_IsTrue(item);
+    return true;
+}
+
+static void update_appliance_states(const cJSON *appliances)
+{
+    mqtt_appliance_states_t parsed = {0};
+    bool complete =
+        parse_bool_field(appliances, "living_light", &parsed.living_light) &&
+        parse_bool_field(appliances, "living_ac", &parsed.living_ac) &&
+        parse_bool_field(appliances, "master_light", &parsed.master_light) &&
+        parse_bool_field(appliances, "master_ac", &parsed.master_ac) &&
+        parse_bool_field(appliances, "second_light", &parsed.second_light) &&
+        parse_bool_field(appliances, "robot_vacuum", &parsed.robot_vacuum) &&
+        parse_bool_field(appliances, "air_purifier", &parsed.air_purifier);
+    if (!complete) {
+        ESP_LOGW(TAG, "ignored incomplete appliance snapshot");
+        return;
+    }
+    parsed.valid = true;
+    taskENTER_CRITICAL(&s_appliance_lock);
+    s_appliance_states = parsed;
+    taskEXIT_CRITICAL(&s_appliance_lock);
+    ESP_LOGI(TAG, "appliance snapshot updated");
+}
 
 static void handle_command_payload(const char *payload, size_t length)
 {
@@ -82,6 +120,10 @@ static void handle_command_payload(const char *payload, size_t length)
         cJSON_Delete(root);
         ESP_LOGW(TAG, "ignored command without outputs");
         return;
+    }
+    const cJSON *appliances = cJSON_GetObjectItemCaseSensitive(root, "appliances");
+    if (cJSON_IsObject(appliances)) {
+        update_appliance_states(appliances);
     }
     const cJSON *light = cJSON_GetObjectItemCaseSensitive(outputs, "living_light");
     const cJSON *servo = cJSON_GetObjectItemCaseSensitive(outputs, "vacuum_servo");
@@ -439,4 +481,15 @@ esp_err_t mqtt_telemetry_start(void)
 bool mqtt_telemetry_is_connected(void)
 {
     return s_connected;
+}
+
+bool mqtt_telemetry_get_appliance_states(mqtt_appliance_states_t *states)
+{
+    if (states == NULL) {
+        return false;
+    }
+    taskENTER_CRITICAL(&s_appliance_lock);
+    *states = s_appliance_states;
+    taskEXIT_CRITICAL(&s_appliance_lock);
+    return states->valid;
 }

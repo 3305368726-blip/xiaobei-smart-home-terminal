@@ -91,6 +91,7 @@ reboot
 - 设备通过 MQTT LWT 发布 retained `offline`。
 - WSS 使用 8 KB 任务栈、3 秒重连、8 秒网络/发送超时、5 秒 Ping、10 秒 Pong 超时和 TCP Keepalive；Wi-Fi 启动后调用 `esp_wifi_set_ps(WIFI_PS_NONE)` 关闭省电。
 - 每轮录音先写入 480 KB PSRAM 缓冲，由独立 `voice_tx` 任务按 640 字节分块发送；播放缓冲为 PSRAM 中的 1 MB 静态 `xStreamBuffer`。
+- TFT 默认显示真实传感器总览和各房间设备状态；原眼睛表情渲染保留，可通过串口 `screen face` / `screen data` 切换。
 
 ## 测试
 
@@ -150,11 +151,22 @@ servo off  # 回到 1500µs 中位
 mic 5      # 采集 5 秒并输出麦克风 peak、rms、frames
 streamtest 3 # 运行正常麦克风采集任务 3 秒
 wstest 100 20 # 直接发送 100 个 640 字节 WebSocket 帧，诊断 TLS/TCP 上行
+screen      # 查询当前 TFT 页面
+screen face # 切换到保留的眼睛表情页
+screen data # 切换到传感器和设备状态总览页
 ```
 
 当前实机诊断：CJS-701 的 UART 已对调为 TX→GPIO40、RX→GPIO41，`airdiag` 为 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时读到 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；DHT22 当前未接，因此无效属预期。
 
 ## 版本历史
+
+### v0.9.6 — 2026-12-18
+
+- 新增 TFT 数据总览页 `render_data_frame`，显示 CJS-701、DHT22、光敏、PIR、联网/语音状态和七个虚拟设备状态。
+- 新增 `font5x7.c` 点阵字体模块和 RGB565 彩色文本绘制；超过 15 秒的传感器数据或未连接 MQTT 的设备状态显示 `--`。
+- 原眼睛表情绘制函数 `render_frame`、`draw_open_eye`、`draw_arc` 等完整保留；默认页为 `DISPLAY_PAGE_DATA`，串口 `screen [data|face]` 可切换。
+- 解析云端 `commands` 中的 `appliances` 快照，支持 `living_light`、`living_ac`、`master_light`、`master_ac`、`second_light`、`robot_vacuum`、`air_purifier`。
+- 固件握手版本更新为 `0.9.6`；服务端/固件测试 `119 passed`，固件编译通过。
 
 ### v0.9.5 — 2026-12-18
 

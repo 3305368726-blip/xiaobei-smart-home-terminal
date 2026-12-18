@@ -9,6 +9,7 @@
 #include "board_config.h"
 #include "cjs701.h"
 #include "dht22.h"
+#include "display.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_check.h"
@@ -96,6 +97,7 @@ static void send_help(void)
     printf("  mic [seconds]           measure microphone peak/RMS for 2 seconds by default\n");
     printf("  streamtest [seconds]    exercise the normal microphone task for 3 seconds\n");
     printf("  wstest [frames] [ms]    send 640-byte WebSocket frames for transport diagnostics\n");
+    printf("  screen [data|face]      show or switch the TFT data overview / legacy face page\n");
     printf("  show\n");
     printf("  reboot\n\n");
 }
@@ -589,6 +591,22 @@ static void handle_command(char *line)
         int frames = frames_text == NULL ? 20 : atoi(frames_text);
         int interval_ms = interval_text == NULL ? 20 : atoi(interval_text);
         run_websocket_upload_test(frames, interval_ms);
+    } else if (strcmp(command, "screen") == 0) {
+        const char *mode = strtok(NULL, " ");
+        if (mode == NULL) {
+            printf(
+                "screen=%s\n",
+                display_get_page() == DISPLAY_PAGE_FACE ? "face" : "data"
+            );
+        } else if (strcmp(mode, "data") == 0) {
+            display_set_page(DISPLAY_PAGE_DATA);
+            printf("screen=data\n");
+        } else if (strcmp(mode, "face") == 0) {
+            display_set_page(DISPLAY_PAGE_FACE);
+            printf("screen=face\n");
+        } else {
+            printf("usage: screen [data|face]\n");
+        }
     } else if (strcmp(command, "show") == 0) {
         char value[CONFIG_LINE_SIZE];
         printf("wifi_ssid=%s\n", provisioning_get_string(

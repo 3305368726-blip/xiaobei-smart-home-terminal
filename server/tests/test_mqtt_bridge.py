@@ -46,6 +46,15 @@ def test_device_command_targets_the_living_room_device() -> None:
             "living_light": False,
             "vacuum_servo": False,
         },
+        "appliances": {
+            "living_light": False,
+            "living_ac": False,
+            "master_light": False,
+            "master_ac": False,
+            "second_light": False,
+            "robot_vacuum": False,
+            "air_purifier": False,
+        },
     }
 
 
@@ -71,6 +80,24 @@ def test_device_command_tracks_vacuum_servo_state_immediately() -> None:
     outputs = json.loads(payload)["outputs"]
     assert outputs["vacuum_servo"] is True
     assert outputs["living_light"] is False
+
+
+def test_device_command_includes_all_room_appliance_states() -> None:
+    home = make_home()
+    home.set_appliance_state("master_light", True, source="dashboard", now=NOW)
+    home.set_appliance_state("second_light", True, source="voice", now=NOW)
+    home.set_appliance_state("air_purifier", True, source="automation", now=NOW)
+
+    command = device_command(home)
+
+    assert command is not None
+    _, payload = command
+    appliances = json.loads(payload)["appliances"]
+    assert appliances["master_light"] is True
+    assert appliances["second_light"] is True
+    assert appliances["air_purifier"] is True
+    assert appliances["master_ac"] is False
+    assert appliances["living_ac"] is False
 
 
 def test_mqtt_acl_allows_only_gateway_command_publish_and_device_subscribe() -> None:

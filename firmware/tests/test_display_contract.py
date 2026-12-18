@@ -26,6 +26,38 @@ def test_display_api_and_state_mapping_are_wired() -> None:
     assert "display_init()" in app_main
 
 
+def test_display_data_page_uses_real_sensors_and_preserves_face_code() -> None:
+    display_c = (MAIN / "display.c").read_text(encoding="utf-8")
+    display_h = (MAIN / "display.h").read_text(encoding="utf-8")
+    provisioning = (MAIN / "provisioning.c").read_text(encoding="utf-8")
+
+    assert "DISPLAY_PAGE_DATA" in display_h
+    assert "DISPLAY_PAGE_FACE" in display_h
+    assert "display_set_page" in display_h
+    assert "display_get_page" in display_h
+    assert "static void render_frame(board_state_t state, int64_t now_ms)" in display_c
+    assert "static void draw_open_eye" in display_c
+    assert "static void draw_arc" in display_c
+    assert "static void render_data_frame(board_state_t state)" in display_c
+    for sensor_call in (
+        "cjs701_get_latest",
+        "dht22_get_latest",
+        "light_sensor_read",
+        "pir_sensor_motion_detected",
+        "mqtt_telemetry_get_appliance_states",
+        "wifi_manager_is_connected",
+    ):
+        assert sensor_call in display_c
+    assert "LIV" in display_c
+    assert "MST" in display_c
+    assert "2ND" in display_c
+    assert "VAC:" in display_c
+    assert "PUR:" in display_c
+    assert 'strcmp(command, "screen")' in provisioning
+    assert "display_set_page(DISPLAY_PAGE_DATA)" in provisioning
+    assert "display_set_page(DISPLAY_PAGE_FACE)" in provisioning
+
+
 def test_display_driver_uses_st7735_spi() -> None:
     display_c = (MAIN / "display.c").read_text(encoding="utf-8")
     cmake = (MAIN / "CMakeLists.txt").read_text(encoding="utf-8")

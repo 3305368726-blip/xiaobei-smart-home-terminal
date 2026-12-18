@@ -441,7 +441,7 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
         snprintf(
             hello,
             sizeof(hello),
-            "{\"type\":\"hello\",\"protocol\":1,\"device_id\":\"%s\",\"fw_version\":\"0.9.5\"}",
+            "{\"type\":\"hello\",\"protocol\":1,\"device_id\":\"%s\",\"fw_version\":\"0.9.6\"}",
             s_device_id
         );
         ws_client_send_text(hello);

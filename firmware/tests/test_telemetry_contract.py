@@ -41,6 +41,18 @@ def test_mqtt_living_light_command_contract() -> None:
     assert 'cJSON_GetObjectItemCaseSensitive(outputs, "vacuum_servo")' in source
     assert 'cJSON_GetObjectItemCaseSensitive(outputs, "vacuum_motor")' in source
     assert "vacuum_servo_set(" in source
+    assert 'cJSON_GetObjectItemCaseSensitive(root, "appliances")' in source
+    assert "mqtt_telemetry_get_appliance_states" in source
+    for appliance in (
+        "living_light",
+        "living_ac",
+        "master_light",
+        "master_ac",
+        "second_light",
+        "robot_vacuum",
+        "air_purifier",
+    ):
+        assert f'"{appliance}"' in source
     assert 'strcmp(command, "bulb")' in provisioning
     assert 'strcmp(command, "servo")' in provisioning
 

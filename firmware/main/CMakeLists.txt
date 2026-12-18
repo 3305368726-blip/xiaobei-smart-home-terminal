@@ -7,6 +7,7 @@ idf_component_register(
         "cjs701.c"
         "dht22.c"
         "display.c"
+        "font5x7.c"
         "light_sensor.c"
         "living_light.c"
         "mqtt_telemetry.c"
