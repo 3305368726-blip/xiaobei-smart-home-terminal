@@ -1,13 +1,13 @@
 # 小鱼智能家居终端
 
-小鱼是一台按键式智能家居语音终端，演示家庭为“婉瑜的家”。ESP32-S3 采集温湿度、空气质量、光照和人体存在状态，通过 MQTTS 上报云端；云端提供浏览器 3D 上位机，按键语音通过独立 WSS 链路完成 ASR、DeepSeek 对话和 `stella` 女声 TTS。客厅灯状态会同步到设备 GPIO42 上的 3.3V 小灯泡。
+小鱼是一台按键式智能家居语音终端，演示家庭为“婉瑜的家”。ESP32-S3 采集温湿度、空气质量、光照和人体存在状态，通过 MQTTS 上报云端；云端提供浏览器 3D 上位机，按键语音通过独立 WSS 链路完成 ASR、DeepSeek 对话和 `stella` 女声 TTS。客厅灯状态会同步到设备 GPIO42 上的 3.3V 小灯泡，扫地机器人移动状态会同步到 GPIO47 的 MG90S 5V 舵机 PWM。
 
 第一版支持单家庭、多终端。每台终端使用独立 `device_id`、语音 Token 和 MQTT 账号；云端注册表保存房间名称。当前版本在“婉瑜的家”两室一厅 Blender/Three.js 3D 上位机中提供三盏灯、两台空调、一台扫地机器人和一台空气净化器，共七个虚拟电器，并支持语音开关、PIR 自动灯光、无人自动扫地和空气质量差自动净化；仍未接入真实灯具、插座、空调红外、实体扫地机器人或实体空气净化器。
 
 ## 项目目标
 
 - 家庭环境传感器每 5 秒上报，PIR 状态变化时立即上报。
-- 浏览器 3D 上位机显示房间、传感器、在线状态和虚拟电器，并实时同步云端状态与设备小灯泡状态。
+- 浏览器 3D 上位机显示房间、传感器、在线状态和虚拟电器，并实时同步云端状态、客厅小灯泡和扫地机器人模拟舵机。
 - 客厅使用真实 PIR 和光敏数据；主卧、次卧使用明确标注的模拟有人/偏暗输入。
 - 语音和页面可控制客厅灯、客厅空调、主卧灯、主卧空调、次卧灯、扫地机器人、空气净化器；控制经由确定性解析器执行。
 - 所有房间均确认无人时自动启动扫地机器人，任一房间检测到有人时自动停止。
@@ -35,6 +35,7 @@
 - 已新增语音确定性开关控制、连续追问以及主卧/次卧模拟演示。
 - 已新增管理员密码登录、HttpOnly/Secure 会话 Cookie、登录限流和 CSRF 请求头检查。
 - 固件新增 `GPIO42` 高电平输出小灯泡，并订阅 MQTT `commands` 主题；上位机或语音改变“客厅灯”时，设备同步点亮或熄灭小灯泡。
+- 固件在 `GPIO47` 输出 50Hz PWM 控制 MG90S 舵机；扫地机器人应运动时舵机左右摆动，停止或回充时回到中位。
 - 已修正空调风扇旋转方向并缩小叶片旋转半径，消除了旋转穿模；主卧、次卧及客厅的“有人”标记和文字锚点已移到空地，不再与床、墙体或其他家具相交。
 - 校园知识库和校园助理代码已归档到 `archive/campus-assistant/`。
 
@@ -49,7 +50,7 @@ ESP32-S3
   │
   └─ MQTTS :8883 ─────────> Mosquitto
                               ├─ FastAPI gateway 订阅最新快照
-                              └─ FastAPI gateway 发布客厅小灯泡控制消息
+                              └─ FastAPI gateway 发布小灯泡与扫地舵机控制状态
 
 浏览器
   └─ HTTPS :443 ──> Caddy
@@ -91,8 +92,9 @@ ESP32-S3
 | 光照 | 光敏模块 AO |
 | 人体 | HC-SR501 |
 | 状态灯泡 | 3.3V LED 小灯泡，高电平点亮，GPIO 直接驱动 |
+| 扫地模拟舵机 | MG90S 5V 舵机；信号接 GPIO47，电源接 5V 并与 ESP32 共地 |
 
-本版本没有增加继电器、强电模块、空调红外发射管、实体扫地机器人、实体空气净化器或第二块 ESP32-S3。七个灯具/空调/扫地机/净化器仍为 3D 上位机中的虚拟设备，不能直接控制真实市电或家电；唯一新增的实体输出是镜像“客厅灯”状态的 3.3V 小灯泡。
+本版本没有增加继电器、强电模块、空调红外发射管、实体扫地机器人、实体空气净化器或第二块 ESP32-S3。七个灯具/空调/扫地机/净化器仍为 3D 上位机中的虚拟设备，不能直接控制真实市电或家电；新增实体输出只有镜像“客厅灯”的 3.3V 小灯泡和镜像扫地机器人运动状态的 MG90S 舵机。
 
 ### GPIO
 
@@ -108,6 +110,7 @@ ESP32-S3
 | CJS-701 | RX ← ESP TX | GPIO41 | **交叉连接**：模块 RX 接 GPIO41；三线模块只接 TX |
 | DHT22 / AM2302 | DATA | GPIO2 | DATA 需 5.1kΩ 上拉到 3.3V；模块已有上拉则不要重复加 |
 | 客厅灯状态小灯泡 | 正极 / 负极 | GPIO42 / GND | 3.3V 小灯泡，高电平点亮；仅模拟客厅灯，不驱动市电 |
+| MG90S 扫地模拟舵机 | 信号 / 电源 / GND | GPIO47 / 5V / GND | 50Hz PWM；电源建议使用独立 5V，与 ESP32 共地 |
 
 ### 传感器接线检查顺序
 
@@ -117,6 +120,7 @@ ESP32-S3
 4. DHT22 的 `DATA` 接 GPIO2，且必须有 5.1kΩ 上拉到 3.3V；只接数据线不加上拉通常会出现 `ESP_ERR_TIMEOUT`。
 5. 光敏 `AO` 接 GPIO1，HC-SR501 `OUT` 接 GPIO21，不要与 UART 引脚混接。
 6. 小灯泡正极接 GPIO42、负极接 GND；固件按高电平点亮控制，不要用 GPIO 直接驱动超过 3.3V 或大电流负载。
+7. MG90S 舵机信号线接 GPIO47，电源接 5V、GND 与 ESP32 共地；GPIO47 只输出 3.3V PWM 信号，不能给舵机供电，也不要把舵机接 3.3V。
 
 串口只读诊断命令：
 
@@ -126,6 +130,8 @@ airdiag    # 显示 UART 收包字节、有效帧、校验错误和末尾原始�
 airparse   # 用说明书示例帧验证解析逻辑
 dht        # 显示 DHT22 最新温湿度
 sensors    # 一次显示 PIR、光照、CJS-701、DHT22 状态
+bulb [on|off]  # 查看或手动控制 GPIO42 客厅小灯泡
+servo [on|off] # 查看或手动控制 GPIO47 扫地模拟舵机
 ```
 
 2026-12-16 实机检查结果：CJS-701 按 TX→GPIO40、RX→GPIO41 接线后恢复正常，`airdiag` 显示 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时数据为 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；光照和 PIR 正常；温湿度传感器当前未接，因此 DHT22 无效属于预期。
@@ -165,7 +171,7 @@ xiaobei/v1/homes/{home_id}/devices/{device_id}/commands
 
 - `telemetry`：QoS 1、retained。
 - `availability`：QoS 1、retained，值为 `online` 或 `offline`；离线由 LWT 发布。
-- `commands`：QoS 1、retained，由云端网关发布，设备账号只读订阅；目前用于同步 `living_light`。
+- `commands`：QoS 1、retained，由云端网关发布，设备账号只读订阅；同步 `living_light` 和扫地 `vacuum_servo`。
 - 环境值每 5 秒发布；PIR 变化和启动时立即发布。
 - 上位机订阅示例：
 
@@ -225,13 +231,15 @@ xiaobei/v1/homes/home-01/devices/+/availability
 
 ```json
 {
-  "schema": 1,
-  "appliance_id": "living_light",
-  "on": true
+  "schema": 2,
+  "outputs": {
+    "living_light": true,
+    "vacuum_servo": false
+  }
 }
 ```
 
-云端在客厅灯状态变化或重连后发布该消息，设备收到后将 GPIO42 置高或置低。`dashboard` MQTT 账号仍为只读，不能发布控制命令。
+云端在客厅灯或扫地机器人状态变化、以及重连后发布整份输出现状，避免两个 retained 消息互相覆盖。设备收到后分别控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机。固件仍兼容旧的 `schema: 1` 客厅灯消息和过渡字段 `vacuum_motor`。`dashboard` MQTT 账号仍为只读，不能发布控制命令。
 
 上位机订阅示例见 [docs/upper-computer-mqtt.md](docs/upper-computer-mqtt.md)。
 
@@ -245,6 +253,7 @@ xiaobei/v1/homes/home-01/devices/+/availability
 - 占用保持：真实 PIR 检测到运动后标记有人；连续 120 秒无运动后变为无人。主卧、次卧的演示开关立即切换有人/无人。
 - 自动灯光：有人且偏暗时自动开灯；真实房间无人持续 120 秒后自动关灯，模拟房间切换为无人后立即关灯；手动开关立即生效，并在本次占用/明暗状态不变期间不被自动逻辑覆盖。
 - 自动扫地：所有房间占用状态都可用且均为无人时自动启动扫地机器人；任一房间变为有人时自动停止。任一房间传感器不可用时不自动启动。手动操作在本次全家有人/无人状态不变期间优先。
+- 实体联动：`robot_vacuum` 为开启时 GPIO47 输出 800–2200µs 的往复 PWM，3D 扫地机器人移动且 MG90S 舵机左右摆动；关闭或回充时舵机回到 1500µs 中位。
 - 自动净化：CJS-701 数据有效且 AQI 达到阈值（默认 100）时自动启动空气净化器；AQI 低于阈值后自动关闭；传感器不可用时不自动启动。手动操作在本次空气质量状态不变期间优先。
 - 光敏阈值：默认 ADC `1500`、`below`（ADC 低于阈值为暗），可在页面修改；首次部署应按真实环境明暗读数校准。
 - 状态持久化：虚拟电器状态和自动灯光参数保存在 `/var/lib/xiaobei/home-state.json`；服务重启后恢复，瞬时有人状态重新计算。
@@ -404,7 +413,7 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 | MQTT 内部端口 | 127.0.0.1:1883 |
 | 遥测周期 | 5 秒 |
 | PIR 即时发布 | 是 |
-| 客厅灯命令行发布检查周期 | 0.2 秒 |
+| 设备命令行发布检查周期 | 0.2 秒 |
 | 遥测 QoS | 1 |
 | Telemetry retained | 是 |
 | LWT | `offline`，retained QoS 1 |
@@ -424,18 +433,19 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 | 上位机状态文件 | `/var/lib/xiaobei/home-state.json` |
 | 家庭布局文件 | `/etc/xiaobei/home.json` |
 | 客厅灯状态小灯泡 | GPIO42，高电平点亮 |
+| MG90S 扫地模拟舵机 | GPIO47，50Hz PWM，800–2200µs 摆动，1500µs 中位 |
 
 ## 安全与隐私
 
 - MQTT 禁止匿名，设备与上位机账号分离。
-- 设备 ACL 只能写自己的 telemetry/availability。
+- 设备 ACL 只能写自己的 telemetry/availability，只能读自己的 `commands`。
 - dashboard 账号只能读取当前家庭的主题通配。
 - 3D 上位机使用独立管理员密码哈希登录，密码不以明文写入仓库或 `xiaobei.env`。
 - 会话 Cookie 仅通过 HTTPS 传输；修改接口必须带 `X-Xiaobei-CSRF: 1`。
 - 登录失败超过 5 次后限流 5 分钟；浏览器从不接触 gateway MQTT 密码。
 - API Key、语音 Token 和 MQTT 密码不进入固件源码或 Git。
-- 真实强电控制、继电器、空调红外码和实体扫地机器人不在本版本范围内；页面明确标注所有可开关设备为虚拟设备。客厅小灯泡仅镜像虚拟客厅灯状态。
-- 扫地机器人是 3D 场景中的虚拟设备，不代表已经连接真实扫地机。
+- 真实强电控制、继电器、空调红外码和实体扫地机不在本版本范围内；页面明确标注所有可开关设备为虚拟设备。客厅小灯泡和扫地模拟舵机只镜像虚拟状态。
+- 扫地机器人仍是 3D 场景中的虚拟设备，不代表已经连接真实扫地机；GPIO47 只输出舵机 PWM 信号，舵机电源必须来自 5V。
 - 空气净化器是 3D 场景中的虚拟设备，不代表已经连接真实净化器。
 - 对话历史只保存在内存，30 分钟无交互后清除。
 - 原始录音不落盘；日志不记录 Token、密码、完整对话或音频。
@@ -450,6 +460,7 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 不要把 ST7735 TFT 的 VCC 接 5V，也不要把其 SCL/SDA 当成 I²C 接线。
 - 不要把虚拟灯、虚拟空调描述成已经控制真实家电。
 - 不要把虚拟扫地机器人描述成已经控制真实扫地机器人。
+- 不要把 GPIO42 或 GPIO47 直接连接到需要超过 GPIO 驱动电流的灯泡或电机；MG90S 必须使用 5V 电源并共地。
 - 不要把虚拟空气净化器描述成已经控制真实空气净化器。
 - 不要把管理员密码、会话密钥或 `/root/xiaobei-dashboard-password.txt` 提交到 Git。
 - 不要让浏览器直接获取 gateway MQTT 密码，也不要绕过登录 Cookie 或 CSRF 请求头。
@@ -470,6 +481,14 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 修正空调风扇旋转方向为正转，收紧叶片与轮毂尺寸并前移风扇平面；Blender 校验新增扫掠半径与外壳间隙检查。
 - 将客厅、主卧、次卧“有人”标记和文字锚点移至无家具空地，Blender 校验新增标记与家具/墙体穿模检查。
 - 服务端与固件契约测试 `109 passed`，Ruff、前端测试、TypeScript/Vite 构建和 Blender 场景校验通过。
+
+### v0.9.4 — 2026-12-18
+
+- 新增 MG90S 5V 扫地模拟舵机控制：`GPIO47` 输出 50Hz LEDC PWM，扫地机器人运动时以 800–2200µs 左右摆动，停止时回到 1500µs 中位；增加串口命令 `servo [on|off]`。
+- MQTT `commands` 升级为 `schema: 2` 的整体输出快照，同时同步 `living_light` 和 `vacuum_servo`，避免 retained 消息互相覆盖；固件保留旧客厅灯命令兼容。
+- 修复 Wi-Fi 断线后事件位未清零、已连接后仍每 3 秒重复调用 `esp_wifi_connect()` 的问题；热点恢复后可稳定重连。
+- 接线说明与预览图增加 MG90S 舵机 5V 供电、共地和 PWM 信号接线提示。
+- 服务端与固件契约测试 `112 passed`，Ruff、前端测试和 TypeScript/Vite 构建通过。
 
 ### v0.9.1 — 2026-12-16
 
@@ -544,5 +563,6 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - **设备只连 WSS、由云端桥接 MQTT**：设备连接少，但遥测依赖语音网关；最终采用双通道独立链路。
 - **全屋单一保留状态**：多终端订阅和离线判断不清晰；改为每设备 telemetry/availability。
 - **MQTT 匿名或明文公网连接**：无法接受凭据与传感器泄露风险；改为 TLS、独立账号和 ACL。
+- **GPIO 直接驱动 3.3V 直流电机**：GPIO 无法安全提供电机电流且缺少续流保护；改为 MG90S 5V 舵机，由 GPIO47 输出 50Hz PWM 信号并使用 5V 独立供电。
 - **无人机母座与门体控制**：已放弃，不进入智能家居终端构建、部署或产品文档导航。
 - **校园知识库**：产品重新定位后退出运行路径，已归档。

@@ -2,7 +2,7 @@
 
 本目录是 ESP32-S3 终端固件。固件负责 I2S 录音与播放、语音 WSS 会话、ST7735 TFT
 眼睛动画、Wi-Fi 管理、DHT22/CJS-701/光敏/PIR 的 MQTTS 遥测，以及由客厅灯状态驱动的
-GPIO42 3.3V 小灯泡。
+GPIO42 3.3V 小灯泡和由扫地机器人运动状态驱动的 GPIO47 MG90S 5V 舵机 PWM。
 完整硬件、云端架构和部署说明见项目根目录的 `README.md`。
 
 ## 目标平台
@@ -45,7 +45,7 @@ MQTT 凭据会保留：
   'D:\DevData\platformio\packages\tool-esptoolpy\esptool.py' `
   --chip esp32s3 --port COM10 --baud 460800 `
   --before default-reset --after hard-reset `
-  write-flash --flash-mode dio --flash-freq 80m --flash-size 8MB --verify `
+  write-flash --flash-mode dio --flash-freq 80m --flash-size 8MB --no-progress `
   0x0 bootloader.bin `
   0x8000 partitions.bin `
   0x10000 firmware.bin
@@ -83,8 +83,10 @@ reboot
 - 启动自检会检查 I2S、麦克风、功放、ST7735 TFT 和传感器初始化结果。
 - 按键按下为高电平。
 - 遥测每 5 秒发布一次，PIR 状态变化立即发布。
-- 设备订阅 `xiaobei/v1/homes/{home_id}/devices/{device_id}/commands`，收到 `living_light`
-  命令后将 GPIO42 置高或置低；QoS 1、retained，重连后自动恢复当前状态。
+- 设备订阅 `xiaobei/v1/homes/{home_id}/devices/{device_id}/commands`，解析 `schema: 2`
+  的 `outputs.living_light` 和 `outputs.vacuum_servo`，分别控制 GPIO42 与 GPIO47；QoS 1、
+  retained，重连后自动恢复当前状态。固件仍兼容旧的 `schema: 1` 客厅灯消息和过渡字段
+  `vacuum_motor`。
 - MQTT 断线不能终止 WSS 语音；WSS 断线也不能终止传感器遥测。
 - 设备通过 MQTT LWT 发布 retained `offline`。
 
@@ -126,6 +128,7 @@ uv run --project server pytest firmware\tests -q
 | 光敏模块 | VCC / GND / AO | 3.3V / GND / GPIO1 | ADC1_CH0 |
 | HC-SR501 | VCC / GND / OUT | 5V / GND / GPIO21 | 人体红外 |
 | 客厅灯小灯泡 | 正极 / 负极 | GPIO42 / GND | 3.3V 小灯泡，高电平点亮；不接市电 |
+| MG90S 扫地模拟舵机 | 信号 / 电源 / GND | GPIO47 / 5V / GND | 50Hz PWM；舵机电源不要接 3.3V |
 
 完整接线图和检查说明见根目录 `README.md` 与 `docs/wiring.svg`。
 
@@ -139,11 +142,22 @@ sensors    # PIR、光照、CJS-701、DHT22 总览
 bulb       # 查看小灯泡 GPIO42 当前输出状态
 bulb on    # 手动点亮小灯泡
 bulb off   # 手动熄灭小灯泡
+servo      # 查看舵机状态：SWEEP 或 CENTER
+servo on   # 开始 800–2200µs 往复摆动
+servo off  # 回到 1500µs 中位
 ```
 
 当前实机诊断：CJS-701 的 UART 已对调为 TX→GPIO40、RX→GPIO41，`airdiag` 为 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时读到 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；DHT22 当前未接，因此无效属预期。
 
 ## 版本历史
+
+### v0.9.4 — 2026-12-18
+
+- 新增 GPIO47 50Hz LEDC PWM 输出和 MG90S 5V 舵机模块 `vacuum_servo.c`，增加串口命令 `servo [on|off]`。
+- 扫地机器人运动时舵机以 800–2200µs 往复摆动，停止时回到 1500µs 中位。
+- MQTT 命令支持 `schema: 2` 整体输出快照，同时同步 `living_light` 与 `vacuum_servo`；兼容旧客厅灯命令和 `vacuum_motor` 字段。
+- 修复 Wi-Fi 断线重连事件位未消费、已连接后仍重复调用 `esp_wifi_connect()` 的问题。
+- 固件握手版本更新为 `0.9.4`；服务端与固件契约测试 `112 passed`。
 
 ### v0.9.3 — 2026-12-18
 

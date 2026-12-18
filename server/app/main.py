@@ -156,7 +156,7 @@ def create_app(
                 if close is not None:
                     await close()
 
-    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.3", lifespan=lifespan)
+    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.4", lifespan=lifespan)
     app.include_router(dashboard_router)
 
     @app.get("/healthz")

@@ -34,6 +34,7 @@ def test_board_pin_map_is_explicit() -> None:
         "PIN_CJS_TX": 41,
         "PIN_DHT_DATA": 2,
         "PIN_LIVING_LIGHT": 42,
+        "PIN_VACUUM_SERVO": 47,
     }
 
 
@@ -76,4 +77,22 @@ def test_living_light_is_an_active_high_gpio_output() -> None:
     assert ".mode = GPIO_MODE_OUTPUT" in source
     assert "gpio_set_level(PIN_LIVING_LIGHT, on ? 1 : 0)" in source
     assert "living_light_init()" in app_main
+
+
+def test_vacuum_servo_uses_50hz_ledc_pwm() -> None:
+    source = (Path(__file__).parents[1] / "main" / "vacuum_servo.c").read_text(
+        encoding="utf-8"
+    )
+    app_main = (Path(__file__).parents[1] / "main" / "app_main.c").read_text(
+        encoding="utf-8"
+    )
+
+    assert ".freq_hz = SERVO_FREQUENCY_HZ" in source
+    assert "#define SERVO_FREQUENCY_HZ 50" in source
+    assert "#define SERVO_CENTER_US 1500" in source
+    assert "#define SERVO_SWEEP_MIN_US 800" in source
+    assert "#define SERVO_SWEEP_MAX_US 2200" in source
+    assert "LEDC_TIMER_14_BIT" in source
+    assert ".gpio_num = PIN_VACUUM_SERVO" in source
+    assert "vacuum_servo_init()" in app_main
 

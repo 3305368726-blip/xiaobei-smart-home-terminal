@@ -11,6 +11,7 @@
 #include "nvs_flash.h"
 #include "pir_sensor.h"
 #include "provisioning.h"
+#include "vacuum_servo.h"
 #include "voice_session.h"
 #include "wifi_manager.h"
 
@@ -26,6 +27,7 @@ void app_main(void)
     ESP_ERROR_CHECK(result);
     ESP_ERROR_CHECK(board_init());
     ESP_ERROR_CHECK(living_light_init());
+    ESP_ERROR_CHECK(vacuum_servo_init());
     if (pir_sensor_init() != ESP_OK) {
         ESP_LOGW(TAG, "PIR sensor unavailable");
     }

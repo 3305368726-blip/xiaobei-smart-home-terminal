@@ -6,7 +6,7 @@ from pathlib import Path
 
 from app.devices import DeviceRegistry
 from app.home import HomeController, HomeLayout
-from app.mqtt_bridge import living_light_command
+from app.mqtt_bridge import device_command
 from app.security import hash_token
 from app.telemetry import TelemetryStore
 
@@ -30,10 +30,10 @@ def make_home() -> HomeController:
     return HomeController(layout=layout, telemetry=telemetry)
 
 
-def test_living_light_command_targets_the_living_room_device() -> None:
+def test_device_command_targets_the_living_room_device() -> None:
     home = make_home()
 
-    command = living_light_command(home)
+    command = device_command(home)
 
     assert command is not None
     topic, payload = command
@@ -41,21 +41,36 @@ def test_living_light_command_targets_the_living_room_device() -> None:
         "xiaobei/v1/homes/home-01/devices/living-room-01/commands"
     )
     assert json.loads(payload) == {
-        "schema": 1,
-        "appliance_id": "living_light",
-        "on": False,
+        "schema": 2,
+        "outputs": {
+            "living_light": False,
+            "vacuum_servo": False,
+        },
     }
 
 
-def test_living_light_command_tracks_dashboard_state_immediately() -> None:
+def test_device_command_tracks_living_light_state_immediately() -> None:
     home = make_home()
     home.set_appliance_state("living_light", True, source="dashboard", now=NOW)
 
-    command = living_light_command(home)
+    command = device_command(home)
 
     assert command is not None
     _, payload = command
-    assert json.loads(payload)["on"] is True
+    assert json.loads(payload)["outputs"]["living_light"] is True
+
+
+def test_device_command_tracks_vacuum_servo_state_immediately() -> None:
+    home = make_home()
+    home.set_appliance_state("robot_vacuum", True, source="voice", now=NOW)
+
+    command = device_command(home)
+
+    assert command is not None
+    _, payload = command
+    outputs = json.loads(payload)["outputs"]
+    assert outputs["vacuum_servo"] is True
+    assert outputs["living_light"] is False
 
 
 def test_mqtt_acl_allows_only_gateway_command_publish_and_device_subscribe() -> None:

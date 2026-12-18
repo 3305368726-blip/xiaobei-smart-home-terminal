@@ -12,6 +12,7 @@ idf_component_register(
         "mqtt_telemetry.c"
         "pir_sensor.c"
         "provisioning.c"
+        "vacuum_servo.c"
         "wifi_manager.c"
         "ws_client.c"
         "voice_session.c"

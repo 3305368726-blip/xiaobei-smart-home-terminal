@@ -18,6 +18,7 @@
 #include "mqtt_client.h"
 #include "pir_sensor.h"
 #include "provisioning.h"
+#include "vacuum_servo.h"
 
 #define REPORT_INTERVAL_MS 5000
 #define PIR_POLL_MS 100
@@ -46,23 +47,75 @@ static void handle_command_payload(const char *payload, size_t length)
         return;
     }
     const cJSON *schema = cJSON_GetObjectItemCaseSensitive(root, "schema");
-    const cJSON *appliance = cJSON_GetObjectItemCaseSensitive(root, "appliance_id");
-    const cJSON *on = cJSON_GetObjectItemCaseSensitive(root, "on");
-    if (!cJSON_IsNumber(schema) || schema->valueint != 1 ||
-        !cJSON_IsString(appliance) || appliance->valuestring == NULL ||
-        strcmp(appliance->valuestring, "living_light") != 0 ||
-        !cJSON_IsBool(on)) {
+    if (!cJSON_IsNumber(schema)) {
         cJSON_Delete(root);
-        ESP_LOGW(TAG, "ignored unsupported command");
+        ESP_LOGW(TAG, "ignored command without schema");
         return;
     }
-    bool enabled = cJSON_IsTrue(on);
-    esp_err_t result = living_light_set(enabled);
+    if (schema->valueint == 1) {
+        const cJSON *appliance = cJSON_GetObjectItemCaseSensitive(root, "appliance_id");
+        const cJSON *on = cJSON_GetObjectItemCaseSensitive(root, "on");
+        if (!cJSON_IsString(appliance) || appliance->valuestring == NULL ||
+            strcmp(appliance->valuestring, "living_light") != 0 ||
+            !cJSON_IsBool(on)) {
+            cJSON_Delete(root);
+            ESP_LOGW(TAG, "ignored legacy command");
+            return;
+        }
+        bool enabled = cJSON_IsTrue(on);
+        esp_err_t result = living_light_set(enabled);
+        cJSON_Delete(root);
+        if (result == ESP_OK) {
+            ESP_LOGI(TAG, "living_light on=%d", enabled ? 1 : 0);
+        } else {
+            ESP_LOGW(TAG, "living_light update failed: %s", esp_err_to_name(result));
+        }
+        return;
+    }
+    if (schema->valueint != 2) {
+        cJSON_Delete(root);
+        ESP_LOGW(TAG, "ignored unsupported command schema");
+        return;
+    }
+    const cJSON *outputs = cJSON_GetObjectItemCaseSensitive(root, "outputs");
+    if (!cJSON_IsObject(outputs)) {
+        cJSON_Delete(root);
+        ESP_LOGW(TAG, "ignored command without outputs");
+        return;
+    }
+    const cJSON *light = cJSON_GetObjectItemCaseSensitive(outputs, "living_light");
+    const cJSON *servo = cJSON_GetObjectItemCaseSensitive(outputs, "vacuum_servo");
+    if (!cJSON_IsBool(servo)) {
+        servo = cJSON_GetObjectItemCaseSensitive(outputs, "vacuum_motor");
+    }
+    if (!cJSON_IsBool(light) && !cJSON_IsBool(servo)) {
+        cJSON_Delete(root);
+        ESP_LOGW(TAG, "ignored command without output states");
+        return;
+    }
+    esp_err_t light_result = ESP_OK;
+    esp_err_t servo_result = ESP_OK;
+    if (cJSON_IsBool(light)) {
+        light_result = living_light_set(cJSON_IsTrue(light));
+    }
+    if (cJSON_IsBool(servo)) {
+        servo_result = vacuum_servo_set(cJSON_IsTrue(servo));
+    }
     cJSON_Delete(root);
-    if (result == ESP_OK) {
-        ESP_LOGI(TAG, "living_light on=%d", enabled ? 1 : 0);
+    if (light_result == ESP_OK && servo_result == ESP_OK) {
+        ESP_LOGI(
+            TAG,
+            "outputs living_light=%d vacuum_servo=%d",
+            living_light_get() ? 1 : 0,
+            vacuum_servo_get() ? 1 : 0
+        );
     } else {
-        ESP_LOGW(TAG, "living_light update failed: %s", esp_err_to_name(result));
+        ESP_LOGW(
+            TAG,
+            "output update failed light=%s servo=%s",
+            esp_err_to_name(light_result),
+            esp_err_to_name(servo_result)
+        );
     }
 }
 

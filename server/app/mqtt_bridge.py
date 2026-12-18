@@ -10,12 +10,15 @@ from app.home import HomeController
 from app.telemetry import TelemetryError, TelemetryStore
 
 LOGGER = logging.getLogger("xiaobei.mqtt")
-LIVING_LIGHT_ID = "living_light"
 LIVING_ROOM_ID = "living_room"
 COMMAND_PUBLISH_INTERVAL_SECONDS = 0.2
+OUTPUT_APPLIANCE_IDS = {
+    "living_light": "living_light",
+    "robot_vacuum": "vacuum_servo",
+}
 
 
-def living_light_command(home: HomeController) -> tuple[str, bytes] | None:
+def device_command(home: HomeController) -> tuple[str, bytes] | None:
     room = next(
         (item for item in home.rooms() if item.room_id == LIVING_ROOM_ID),
         None,
@@ -23,21 +26,17 @@ def living_light_command(home: HomeController) -> tuple[str, bytes] | None:
     if room is None or room.device_id is None:
         return None
     snapshot = home.snapshot()
-    appliance = next(
-        (
-            item
-            for item in snapshot["appliances"]
-            if item["appliance_id"] == LIVING_LIGHT_ID
-        ),
-        None,
-    )
-    if appliance is None:
+    outputs = {
+        output_name: bool(item["on"])
+        for item in snapshot["appliances"]
+        if (output_name := OUTPUT_APPLIANCE_IDS.get(item["appliance_id"])) is not None
+    }
+    if not outputs:
         return None
     payload = json.dumps(
         {
-            "schema": 1,
-            "appliance_id": LIVING_LIGHT_ID,
-            "on": bool(appliance["on"]),
+            "schema": 2,
+            "outputs": outputs,
         },
         ensure_ascii=False,
         separators=(",", ":"),
@@ -110,7 +109,7 @@ async def run_mqtt_command_publisher(
                 LOGGER.info("command_publisher_connected")
                 last_command: tuple[str, bytes] | None = None
                 while True:
-                    command = living_light_command(home)
+                    command = device_command(home)
                     if command is not None and command != last_command:
                         topic, payload = command
                         await client.publish(
@@ -120,10 +119,11 @@ async def run_mqtt_command_publisher(
                             retain=True,
                         )
                         last_command = command
-                        state = json.loads(payload)["on"]
+                        outputs = json.loads(payload)["outputs"]
                         LOGGER.info(
-                            "living_light_command_published on=%s",
-                            str(state).lower(),
+                            "device_command_published living_light=%s vacuum_servo=%s",
+                            str(outputs.get("living_light")).lower(),
+                            str(outputs.get("vacuum_servo")).lower(),
                         )
                     await asyncio.sleep(COMMAND_PUBLISH_INTERVAL_SECONDS)
         except asyncio.CancelledError:

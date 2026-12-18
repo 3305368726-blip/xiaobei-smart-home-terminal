@@ -46,12 +46,15 @@ static void reconnect_task(void *argument)
         xEventGroupWaitBits(
             s_wifi_events,
             WIFI_DISCONNECTED_BIT,
-            pdFALSE,
+            pdTRUE,
             pdTRUE,
             portMAX_DELAY
         );
         vTaskDelay(pdMS_TO_TICKS(3000));
-        esp_wifi_connect();
+        if (!wifi_manager_is_connected()) {
+            ESP_LOGI(TAG, "reconnecting");
+            esp_wifi_connect();
+        }
     }
 }
 

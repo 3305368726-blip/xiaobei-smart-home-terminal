@@ -21,6 +21,8 @@ xiaobei/v1/homes/home-01/devices/{device_id}/commands
 ```
 
 设备账号只读订阅自己的 `commands` 主题，`dashboard` 账号没有该主题权限。
+当前 `commands` retained 消息使用 `schema: 2`，在 `outputs` 中同时给出
+`living_light` 和 `vacuum_servo` 状态，分别控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机。
 
 ## 订阅主题
 
