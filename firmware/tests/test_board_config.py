@@ -33,6 +33,7 @@ def test_board_pin_map_is_explicit() -> None:
         "PIN_CJS_RX": 40,
         "PIN_CJS_TX": 41,
         "PIN_DHT_DATA": 2,
+        "PIN_LIVING_LIGHT": 42,
     }
 
 
@@ -62,4 +63,17 @@ def test_button_is_active_high_with_pull_down() -> None:
     assert "gpio_get_level(PIN_BUTTON) == 1" in source
     assert ".pull_up_en = GPIO_PULLUP_DISABLE" in source
     assert ".pull_down_en = GPIO_PULLDOWN_ENABLE" in source
+
+
+def test_living_light_is_an_active_high_gpio_output() -> None:
+    source = (Path(__file__).parents[1] / "main" / "living_light.c").read_text(
+        encoding="utf-8"
+    )
+    app_main = (Path(__file__).parents[1] / "main" / "app_main.c").read_text(
+        encoding="utf-8"
+    )
+
+    assert ".mode = GPIO_MODE_OUTPUT" in source
+    assert "gpio_set_level(PIN_LIVING_LIGHT, on ? 1 : 0)" in source
+    assert "living_light_init()" in app_main
 

@@ -14,6 +14,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "light_sensor.h"
+#include "living_light.h"
 #include "mqtt_client.h"
 #include "pir_sensor.h"
 #include "provisioning.h"
@@ -32,7 +33,76 @@ static char s_mqtt_password[256];
 static char s_client_id[112];
 static char s_telemetry_topic[192];
 static char s_availability_topic[192];
+static char s_command_topic[192];
+static char s_command_payload[256];
+static size_t s_command_expected;
 static uint32_t s_sequence;
+
+static void handle_command_payload(const char *payload, size_t length)
+{
+    cJSON *root = cJSON_ParseWithLength(payload, length);
+    if (root == NULL) {
+        ESP_LOGW(TAG, "command payload is not valid JSON");
+        return;
+    }
+    const cJSON *schema = cJSON_GetObjectItemCaseSensitive(root, "schema");
+    const cJSON *appliance = cJSON_GetObjectItemCaseSensitive(root, "appliance_id");
+    const cJSON *on = cJSON_GetObjectItemCaseSensitive(root, "on");
+    if (!cJSON_IsNumber(schema) || schema->valueint != 1 ||
+        !cJSON_IsString(appliance) || appliance->valuestring == NULL ||
+        strcmp(appliance->valuestring, "living_light") != 0 ||
+        !cJSON_IsBool(on)) {
+        cJSON_Delete(root);
+        ESP_LOGW(TAG, "ignored unsupported command");
+        return;
+    }
+    bool enabled = cJSON_IsTrue(on);
+    esp_err_t result = living_light_set(enabled);
+    cJSON_Delete(root);
+    if (result == ESP_OK) {
+        ESP_LOGI(TAG, "living_light on=%d", enabled ? 1 : 0);
+    } else {
+        ESP_LOGW(TAG, "living_light update failed: %s", esp_err_to_name(result));
+    }
+}
+
+static void handle_command_event(esp_mqtt_event_handle_t event)
+{
+    if (event->topic == NULL || event->topic_len <= 0 ||
+        event->data == NULL || event->data_len <= 0) {
+        return;
+    }
+    if ((size_t)event->topic_len != strlen(s_command_topic) ||
+        strncmp(event->topic, s_command_topic, event->topic_len) != 0) {
+        return;
+    }
+    size_t total = event->total_data_len > 0
+        ? (size_t)event->total_data_len
+        : (size_t)event->data_len;
+    size_t offset = event->current_data_offset > 0
+        ? (size_t)event->current_data_offset
+        : 0;
+    if (total == 0 || total >= sizeof(s_command_payload) ||
+        offset + (size_t)event->data_len > total) {
+        ESP_LOGW(TAG, "command payload too large or invalid");
+        s_command_expected = 0;
+        return;
+    }
+    if (offset == 0) {
+        s_command_expected = total;
+    }
+    if (s_command_expected != total) {
+        s_command_expected = 0;
+        return;
+    }
+    memcpy(s_command_payload + offset, event->data, event->data_len);
+    if (offset + (size_t)event->data_len < total) {
+        return;
+    }
+    s_command_payload[total] = '\0';
+    s_command_expected = 0;
+    handle_command_payload(s_command_payload, total);
+}
 
 static void mqtt_event_handler(
     void *handler_args,
@@ -47,11 +117,17 @@ static void mqtt_event_handler(
     if (event_id == MQTT_EVENT_CONNECTED) {
         s_connected = true;
         ESP_LOGI(TAG, "connected");
+        int message_id = esp_mqtt_client_subscribe(s_client, s_command_topic, 1);
+        if (message_id < 0) {
+            ESP_LOGW(TAG, "command subscription failed");
+        }
     } else if (event_id == MQTT_EVENT_DISCONNECTED) {
         s_connected = false;
         ESP_LOGW(TAG, "disconnected");
     } else if (event_id == MQTT_EVENT_ERROR) {
         ESP_LOGW(TAG, "transport error");
+    } else if (event_id == MQTT_EVENT_DATA) {
+        handle_command_event((esp_mqtt_event_handle_t)event_data);
     }
 }
 
@@ -252,6 +328,13 @@ esp_err_t mqtt_telemetry_start(void)
         s_availability_topic,
         sizeof(s_availability_topic),
         "xiaobei/v1/homes/%s/devices/%s/availability",
+        s_home_id,
+        s_device_id
+    );
+    snprintf(
+        s_command_topic,
+        sizeof(s_command_topic),
+        "xiaobei/v1/homes/%s/devices/%s/commands",
         s_home_id,
         s_device_id
     );

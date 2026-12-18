@@ -14,6 +14,14 @@ Password: /root/xiaobei-mqtt-dashboard-password.txt
 
 `dashboard` 账号只读，不能发布或控制设备。
 
+云端网关另外向设备发布客厅灯状态消息：
+
+```text
+xiaobei/v1/homes/home-01/devices/{device_id}/commands
+```
+
+设备账号只读订阅自己的 `commands` 主题，`dashboard` 账号没有该主题权限。
+
 ## 订阅主题
 
 ```text

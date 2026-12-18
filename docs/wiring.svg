@@ -23,7 +23,7 @@
 
   <rect width="1600" height="1340" fill="#f8fafc"/>
   <text x="55" y="60" class="title">小鱼智能家居终端接线图</text>
-  <text x="55" y="92" class="subtitle">婉瑜的家 • ESP32-S3 • 高电平按键 • ST7735S TFT • MAX98357A • 环境传感器</text>
+  <text x="55" y="92" class="subtitle">婉瑜的家 • ESP32-S3 • 高电平按键 • ST7735S TFT • MAX98357A • 环境传感器 • 客厅小灯泡</text>
 
   <!-- ESP32 -->
   <rect class="esp" x="560" y="330" width="430" height="330"/>
@@ -57,6 +57,16 @@
 
   <path class="wire button-wire" d="M395 251 H475 V640 H560"/>
   <text x="407" y="238" class="small">GPIO7</text>
+
+  <!-- Living-room status bulb -->
+  <rect class="module" x="85" y="278" width="315" height="126"/>
+  <text x="115" y="309" class="label">客厅灯状态小灯泡</text>
+  <text x="115" y="342" class="pin">正极</text>
+  <text x="245" y="342" class="small">GPIO42（高电平点亮）</text>
+  <text x="115" y="376" class="pin">负极</text>
+  <text x="245" y="376" class="small">GND（与 ESP32 共地）</text>
+  <path class="wire data" d="M400 342 H480 V510 H560"/>
+  <path class="wire ground" d="M400 376 H455 V505 H560"/>
 
   <!-- INMP441 -->
   <rect class="module" x="85" y="420" width="315" height="225"/>
@@ -187,7 +197,7 @@
   <text x="1335" y="1150" class="small">人体红外</text>
 
   <rect class="cap" x="600" y="1240" width="945" height="55"/>
-  <text x="625" y="1275" class="small">供电：3.3V = CJS-701 / DHT22 / 光敏 / TFT / INMP441 / 按键；5V = MAX98357A / HC-SR501；所有模块 GND 必须共地</text>
+  <text x="625" y="1275" class="small">供电：3.3V = CJS-701 / DHT22 / 光敏 / TFT / INMP441 / 按键；5V = MAX98357A / HC-SR501；小灯泡 = GPIO42/GND；所有 GND 共地</text>
 
   <!-- Legend -->
   <line x1="55" y1="1320" x2="110" y2="1320" class="wire data"/>

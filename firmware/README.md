@@ -1,7 +1,8 @@
 # 小鱼智能家居终端固件
 
 本目录是 ESP32-S3 终端固件。固件负责 I2S 录音与播放、语音 WSS 会话、ST7735 TFT
-眼睛动画、Wi-Fi 管理，以及 DHT22、CJS-701、光敏和 PIR 的 MQTTS 遥测。
+眼睛动画、Wi-Fi 管理、DHT22/CJS-701/光敏/PIR 的 MQTTS 遥测，以及由客厅灯状态驱动的
+GPIO42 3.3V 小灯泡。
 完整硬件、云端架构和部署说明见项目根目录的 `README.md`。
 
 ## 目标平台
@@ -82,6 +83,8 @@ reboot
 - 启动自检会检查 I2S、麦克风、功放、ST7735 TFT 和传感器初始化结果。
 - 按键按下为高电平。
 - 遥测每 5 秒发布一次，PIR 状态变化立即发布。
+- 设备订阅 `xiaobei/v1/homes/{home_id}/devices/{device_id}/commands`，收到 `living_light`
+  命令后将 GPIO42 置高或置低；QoS 1、retained，重连后自动恢复当前状态。
 - MQTT 断线不能终止 WSS 语音；WSS 断线也不能终止传感器遥测。
 - 设备通过 MQTT LWT 发布 retained `offline`。
 
@@ -122,6 +125,7 @@ uv run --project server pytest firmware\tests -q
 | DHT22（当前未接） | VCC / GND / DATA | 3.3V / GND / GPIO2 | DATA 需 5.1kΩ 上拉到 3.3V |
 | 光敏模块 | VCC / GND / AO | 3.3V / GND / GPIO1 | ADC1_CH0 |
 | HC-SR501 | VCC / GND / OUT | 5V / GND / GPIO21 | 人体红外 |
+| 客厅灯小灯泡 | 正极 / 负极 | GPIO42 / GND | 3.3V 小灯泡，高电平点亮；不接市电 |
 
 完整接线图和检查说明见根目录 `README.md` 与 `docs/wiring.svg`。
 
@@ -132,11 +136,21 @@ air        # 最新解析值
 airdiag    # UART 收包字节、有效帧、校验错误、末尾原始字节
 airparse   # 用示例帧验证解析器
 sensors    # PIR、光照、CJS-701、DHT22 总览
+bulb       # 查看小灯泡 GPIO42 当前输出状态
+bulb on    # 手动点亮小灯泡
+bulb off   # 手动熄灭小灯泡
 ```
 
 当前实机诊断：CJS-701 的 UART 已对调为 TX→GPIO40、RX→GPIO41，`airdiag` 为 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时读到 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；DHT22 当前未接，因此无效属预期。
 
 ## 版本历史
+
+### v0.9.3 — 2026-12-18
+
+- 新增 GPIO42 高电平输出的小灯泡和 `living_light.c` 模块。
+- MQTT 客户端连接后订阅设备 `commands` 主题，解析 `living_light` retained JSON 命令。
+- 新增串口诊断命令 `bulb [on|off]`。
+- 固件握手版本更新为 `0.9.3`；服务端与固件契约测试 `109 passed`，固件编译通过。
 
 ### 与 v0.9.0 上位机配套的固件 — 2026-12-16
 

@@ -19,6 +19,7 @@
 #include "freertos/task.h"
 #include "nvs.h"
 #include "light_sensor.h"
+#include "living_light.h"
 #include "pir_sensor.h"
 
 #define CONFIG_NAMESPACE "xiaobei"
@@ -86,6 +87,7 @@ static void send_help(void)
     printf("  airparse                parse the documented CJS-701 sample frame\n");
     printf("  dht                     show the latest DHT22 measurement\n");
     printf("  sensors                 print all environmental sensor readings\n");
+    printf("  bulb [on|off]           read or set the living-room status bulb\n");
     printf("  button                  show the current active-high button level\n");
     printf("  buttonwatch [seconds]   log button level changes for 5 seconds by default\n");
     printf("  mic [seconds]           measure microphone peak/RMS for 2 seconds by default\n");
@@ -413,6 +415,26 @@ static void handle_command(char *line)
                 (unsigned long)dht.age_ms,
                 (unsigned long)dht.error_count
             );
+        }
+    } else if (strcmp(command, "bulb") == 0) {
+        const char *mode = strtok(NULL, " ");
+        if (mode == NULL) {
+            printf(
+                "bulb pin=GPIO%d state=%s\n",
+                PIN_LIVING_LIGHT,
+                living_light_get() ? "ON" : "OFF"
+            );
+        } else if (strcmp(mode, "on") == 0 || strcmp(mode, "off") == 0) {
+            bool enabled = strcmp(mode, "on") == 0;
+            esp_err_t result = living_light_set(enabled);
+            printf(
+                "bulb pin=GPIO%d state=%s result=%s\n",
+                PIN_LIVING_LIGHT,
+                enabled ? "ON" : "OFF",
+                esp_err_to_name(result)
+            );
+        } else {
+            printf("usage: bulb [on|off]\n");
         }
     } else if (strcmp(command, "button") == 0) {
         int level = gpio_get_level(PIN_BUTTON);

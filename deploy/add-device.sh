@@ -92,6 +92,7 @@ for device in data["devices"]:
             f"user {device_id}",
             f"topic write xiaobei/v1/homes/{home_id}/devices/{device_id}/telemetry",
             f"topic write xiaobei/v1/homes/{home_id}/devices/{device_id}/availability",
+            f"topic read xiaobei/v1/homes/{home_id}/devices/{device_id}/commands",
             "",
         ]
     )
@@ -100,6 +101,7 @@ lines.extend(
         "user gateway",
         f"topic read xiaobei/v1/homes/{home_id}/devices/+/telemetry",
         f"topic read xiaobei/v1/homes/{home_id}/devices/+/availability",
+        f"topic write xiaobei/v1/homes/{home_id}/devices/+/commands",
         "",
         "user dashboard",
         f"topic read xiaobei/v1/homes/{home_id}/devices/+/telemetry",

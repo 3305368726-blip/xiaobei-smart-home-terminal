@@ -9,6 +9,7 @@ def test_mqtt_telemetry_component_is_in_build() -> None:
     app_main = (MAIN / "app_main.c").read_text(encoding="utf-8")
 
     assert '"mqtt_telemetry.c"' in cmake
+    assert '"living_light.c"' in cmake
     assert "mqtt" in cmake.split("REQUIRES", maxsplit=1)[1]
     assert '#include "mqtt_telemetry.h"' in app_main
     assert "mqtt_telemetry_start()" in app_main
@@ -24,6 +25,18 @@ def test_mqtt_topics_lwt_and_retain_contract() -> None:
     assert '"offline"' in source
     assert "qos = 1" in source or ".qos = 1" in source
     assert "5000" in source
+
+
+def test_mqtt_living_light_command_contract() -> None:
+    source = (MAIN / "mqtt_telemetry.c").read_text(encoding="utf-8")
+    provisioning = (MAIN / "provisioning.c").read_text(encoding="utf-8")
+
+    assert "xiaobei/v1/homes/%s/devices/%s/commands" in source
+    assert "esp_mqtt_client_subscribe(s_client, s_command_topic, 1)" in source
+    assert "cJSON_ParseWithLength" in source
+    assert 'strcmp(appliance->valuestring, "living_light") != 0' in source
+    assert "living_light_set(enabled)" in source
+    assert 'strcmp(command, "bulb")' in provisioning
 
 
 def test_telemetry_payload_contains_all_required_sensors() -> None:

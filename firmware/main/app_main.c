@@ -6,6 +6,7 @@
 #include "display.h"
 #include "esp_log.h"
 #include "light_sensor.h"
+#include "living_light.h"
 #include "mqtt_telemetry.h"
 #include "nvs_flash.h"
 #include "pir_sensor.h"
@@ -24,6 +25,7 @@ void app_main(void)
     }
     ESP_ERROR_CHECK(result);
     ESP_ERROR_CHECK(board_init());
+    ESP_ERROR_CHECK(living_light_init());
     if (pir_sensor_init() != ESP_OK) {
         ESP_LOGW(TAG, "PIR sensor unavailable");
     }

@@ -17,7 +17,7 @@ from app.dashboard_auth import DashboardAuth
 from app.deepseek import DeepSeekClient
 from app.devices import DeviceRegistry
 from app.home import HomeController, HomeLayout
-from app.mqtt_bridge import run_mqtt_subscriber
+from app.mqtt_bridge import run_mqtt_command_publisher, run_mqtt_subscriber
 from app.protocol import ProtocolError, parse_client_event
 from app.security import RateLimiter
 from app.session import ActiveTurn, FailureGate, SessionStore, pcm_to_wav
@@ -51,7 +51,7 @@ def create_app(
     async def lifespan(app: FastAPI):
         nonlocal resolved_settings
         owned: list[Any] = []
-        mqtt_task: asyncio.Task[None] | None = None
+        mqtt_tasks: list[asyncio.Task[None]] = []
         if resolved_settings is None:
             resolved_settings = Settings.from_env()
 
@@ -133,23 +133,30 @@ def create_app(
         if resolved_settings.mqtt_enabled:
             if not resolved_settings.mqtt_gateway_password:
                 raise ValueError("XIAOBEI_MQTT_GATEWAY_PASSWORD is required")
-            mqtt_task = asyncio.create_task(
-                run_mqtt_subscriber(resolved_settings, store),
-                name="xiaobei-mqtt-subscriber",
-            )
-            app.state.mqtt_task = mqtt_task
+            mqtt_tasks = [
+                asyncio.create_task(
+                    run_mqtt_subscriber(resolved_settings, store),
+                    name="xiaobei-mqtt-subscriber",
+                ),
+                asyncio.create_task(
+                    run_mqtt_command_publisher(resolved_settings, home),
+                    name="xiaobei-mqtt-commands",
+                ),
+            ]
+            app.state.mqtt_tasks = mqtt_tasks
         try:
             yield
         finally:
-            if mqtt_task is not None:
-                mqtt_task.cancel()
-                await asyncio.gather(mqtt_task, return_exceptions=True)
+            if mqtt_tasks:
+                for task in mqtt_tasks:
+                    task.cancel()
+                await asyncio.gather(*mqtt_tasks, return_exceptions=True)
             for resource in reversed(owned):
                 close = getattr(resource, "aclose", None)
                 if close is not None:
                     await close()
 
-    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.2", lifespan=lifespan)
+    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.3", lifespan=lifespan)
     app.include_router(dashboard_router)
 
     @app.get("/healthz")

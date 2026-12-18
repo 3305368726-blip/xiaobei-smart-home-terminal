@@ -314,13 +314,13 @@ def build_ac(appliance_id: str, name: str, location: tuple[float, float, float])
     )
     indicator["appliance_id"] = appliance_id
 
-    fan = add_empty(f"ac_{name}_fan", (x - 0.46, y - 0.2, z + 0.08))
+    fan = add_empty(f"ac_{name}_fan", (x - 0.46, y - 0.215, z + 0.08))
     fan.rotation_euler = (math.radians(90.0), 0.0, 0.0)
     fan.parent = parent
     hub = add_cylinder(
         f"ac_{name}_fan_hub",
-        0.045,
-        0.03,
+        0.034,
+        0.025,
         (0.0, 0.0, 0.0),
         fan_material,
         vertices=12,
@@ -331,16 +331,16 @@ def build_ac(appliance_id: str, name: str, location: tuple[float, float, float])
         angle = index * (2.0 * math.pi / 3.0)
         blade = add_box(
             f"ac_{name}_fan_blade_{index + 1}",
-            (0.2, 0.04, 0.015),
-            (0.11 * math.cos(angle), 0.11 * math.sin(angle), 0.0),
+            (0.11, 0.036, 0.012),
+            (0.065 * math.cos(angle), 0.065 * math.sin(angle), 0.0),
             fan_material,
-            bevel=0.015,
+            bevel=0.008,
             rotation=(0.0, 0.0, angle),
             parent=fan,
         )
         blade.location = (
-            0.11 * math.cos(angle),
-            0.11 * math.sin(angle),
+            0.065 * math.cos(angle),
+            0.065 * math.sin(angle),
             0.0,
         )
 
@@ -512,8 +512,8 @@ def build_occupancy_marker(room_id: str, center: tuple[float, float, float]) -> 
     x, y, _ = center
     add_cylinder(
         f"occupancy_{room_id}_ring",
-        0.88,
-        0.035,
+        0.55,
+        0.03,
         (x, y, 0.11),
         color,
         vertices=40,
@@ -559,13 +559,13 @@ def build_scene() -> None:
     build_vacuum("robot_vacuum", "robot", (-1.15, -2.85, 0.0))
     build_purifier("air_purifier", "air", (-5.85, 0.35, 0.0))
 
-    build_occupancy_marker("living", (-3.25, 0.0, 0.0))
-    build_occupancy_marker("master", (3.25, 2.0, 0.0))
-    build_occupancy_marker("second", (3.25, -2.0, 0.0))
+    build_occupancy_marker("living", (-3.25, -1.55, 0.0))
+    build_occupancy_marker("master", (1.2, 2.0, 0.0))
+    build_occupancy_marker("second", (1.1, -1.15, 0.0))
 
-    add_empty("label_living", (-3.25, 0.0, 1.85))
-    add_empty("label_master", (3.25, 2.0, 1.75))
-    add_empty("label_second", (3.25, -2.0, 1.75))
+    add_empty("label_living", (-3.25, -1.55, 1.85))
+    add_empty("label_master", (1.2, 2.0, 1.75))
+    add_empty("label_second", (1.1, -1.15, 1.75))
 
     BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)
     GLB_PATH.parent.mkdir(parents=True, exist_ok=True)

@@ -432,7 +432,7 @@ export class ApartmentScene {
     this.timer.update(timestamp);
     const delta = Math.min(this.timer.getDelta(), 0.1);
     for (const applianceId of this.runningAc) {
-      this.acFans.get(applianceId)?.rotateZ(-delta * 5.0);
+      this.acFans.get(applianceId)?.rotateZ(delta * 5.0);
     }
     for (const applianceId of this.runningPurifiers) {
       this.purifierFans.get(applianceId)?.rotateY(delta * 5.5);

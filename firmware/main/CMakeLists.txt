@@ -8,6 +8,7 @@ idf_component_register(
         "dht22.c"
         "display.c"
         "light_sensor.c"
+        "living_light.c"
         "mqtt_telemetry.c"
         "pir_sensor.c"
         "provisioning.c"
