@@ -82,6 +82,7 @@ ESP32-S3
 | `web/` | Vite + TypeScript + Three.js 3D 上位机 |
 | `web/blender/` | Blender 构建脚本、`.blend` 源模型和场景节点校验脚本 |
 | `web/public/models/` | 浏览器加载的 `xiaobei_apartment.glb` |
+| `hardware/eda/` | 当前自制扩展板和历史主板的嘉立创 EDA Pro 工程、Gerber、原理图与 PCB 预览 |
 | `deploy/` | systemd、Caddy、Mosquitto、家庭布局和管理员密码配置脚本 |
 | `docs/` | 接线图、PRD、历史设计规格和 MQTT 示例 |
 | `archive/` | 校园生活助理和旧母座方案归档，不参与当前运行 |
@@ -172,6 +173,10 @@ ST7735 TFT 的 `VCC` 和 `BLK` 接 3.3V，`GND` 与 ESP32-S3 共地。模块上�
 ### 当前自制扩展板
 
 当前硬件使用后续绘制、已将 ESP32-S3 全部可用 GPIO 引出的自制 PCB，8 针 ST7735 TFT 接口按上表连接并固定 `BLK=3.3V`。
+
+- [当前自制扩展板嘉立创 EDA Pro 工程（2026-12-19）](hardware/eda/xiaobei-mainboard-20261219.epro)
+
+该 `.epro` 为嘉立创 EDA Pro 的完整工程文件，可导入或直接用嘉立创 EDA Pro 打开。
 
 ### 历史语音主板 v1.2
 
