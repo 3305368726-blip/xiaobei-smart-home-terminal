@@ -66,6 +66,15 @@ if ! command -v uv >/dev/null 2>&1; then
   exit 3
 fi
 
+if [[ ! -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc ]]; then
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y fonts-noto-cjk
+fi
+if [[ ! -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc ]]; then
+  echo "Install fonts-noto-cjk before starting Xiaobei." >&2
+  exit 5
+fi
+
 install -m 0644 "$repo_root/deploy/Caddyfile" /etc/caddy/Caddyfile
 systemctl enable --now caddy
 systemctl reload caddy

@@ -1,8 +1,9 @@
 # 小鱼智能家居终端固件
 
 本目录是 ESP32-S3 终端固件。固件负责 I2S 录音与播放、语音 WSS 会话、ST7735 TFT
-眼睛动画、Wi-Fi 管理、DHT22/CJS-701/光敏/PIR 的 MQTTS 遥测，以及由客厅灯状态驱动的
-GPIO42 3.3V 小灯泡和由扫地机器人运动状态驱动的 GPIO47 MG90S 5V 舵机 PWM。
+数据总览/眼睛表情/中文回答三页、音乐 PCM 播放、Wi-Fi 管理、DHT22/CJS-701/光敏/PIR 的
+MQTTS 遥测，以及由客厅灯状态驱动的 GPIO42 3.3V 小灯泡和由扫地机器人运动状态驱动的
+GPIO47 MG90S 5V 舵机 PWM。
 完整硬件、云端架构和部署说明见项目根目录的 `README.md`。
 
 ## 目标平台
@@ -91,7 +92,9 @@ reboot
 - 设备通过 MQTT LWT 发布 retained `offline`。
 - WSS 使用 8 KB 任务栈、3 秒重连、8 秒网络/发送超时、5 秒 Ping、10 秒 Pong 超时和 TCP Keepalive；Wi-Fi 启动后调用 `esp_wifi_set_ps(WIFI_PS_NONE)` 关闭省电。
 - 每轮录音先写入 480 KB PSRAM 缓冲，由独立 `voice_tx` 任务按 640 字节分块发送；播放缓冲为 PSRAM 中的 1 MB 静态 `xStreamBuffer`。
-- TFT 默认显示真实传感器总览和各房间设备状态；原眼睛表情渲染保留，可通过串口 `screen face` / `screen data` 切换。
+- TFT 默认显示真实传感器总览和各房间设备状态；原眼睛表情渲染保留；普通对话自动显示云端渲染的中文回答页，播放结束后 30 秒回到进入回答页前的普通页面。
+- 支持语音和串口在 `data`、`face`、`answer` 三页之间切换；手动选择的模式不自动返回。
+- 回答位图固定为 128×136、1-bit、2176 字节，最多 4 页，存入 PSRAM；每 4 秒翻页。Base64、尺寸、页数或轮次不合法时丢弃，不中断语音。
 
 ## 测试
 
@@ -154,11 +157,27 @@ wstest 100 20 # 直接发送 100 个 640 字节 WebSocket 帧，诊断 TLS/TCP �
 screen      # 查询当前 TFT 页面
 screen face # 切换到保留的眼睛表情页
 screen data # 切换到传感器和设备状态总览页
+screen answer # 显示最近一次回答
 ```
 
 当前实机诊断：CJS-701 的 UART 已对调为 TX→GPIO40、RX→GPIO41，`airdiag` 为 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时读到 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；DHT22 当前未接，因此无效属预期。
 
 ## 版本历史
+
+### v0.9.8 — 2026-12-14
+
+- 新增 `DISPLAY_PAGE_ANSWER` 和 `answer_screen.c/.h`：在 PSRAM 中用双缓冲保存最多 4 页回答位图，校验轮次、尺寸、页码和 2176 字节固定长度。
+- `voice_session.c` 解析 `response_text.show_as_answer`、`display_page` 和 `display_action`；使用 mbedTLS 解码 Base64，非法数据只记录错误码。
+- 新增 `screen_mode.c/.h`：普通回答自动进入回答页，`audio_end` 排空播放缓冲后 30 秒返回进入回答页前的普通页面；语音或串口手动选择后取消自动返回。
+- 回答页每 4 秒翻页；原 `render_frame`、`draw_open_eye`、`draw_arc` 和数据页代码完整保留。
+- 串口命令增加 `screen answer`；语音“显示数据页 / 显示表情 / 显示刚才的回答”等确定性指令由云端解析后下发 `display_action`。
+- 固件握手版本更新为 `0.9.8`。已知未采用方案：在固件内置完整中文字库会占用大量 Flash，改为云端用 Noto Sans CJK 渲染位图。
+
+### v0.9.7 — 2026-12-14
+
+- 新增 `music_player.c/.h` 和 `VOICE_MUSIC` 状态，支持流式 PCM 音乐播放、停止与按键打断。
+- 云端 `/v1/music/stream/{track_id}` 通过 `ffmpeg` 转成 24 kHz 单声道 s16le PCM，固件复用 I2S 扬声器链路播放。
+- 固件握手版本更新为 `0.9.7`。
 
 ### v0.9.6 — 2026-12-18
 

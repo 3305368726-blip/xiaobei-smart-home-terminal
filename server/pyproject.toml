@@ -1,6 +1,6 @@
 [project]
 name = "xiaobei-server"
-version = "0.9.7"
+version = "0.9.8"
 description = "Cloud gateway for the Xiaobei smart-home voice terminal"
 requires-python = ">=3.11"
 dependencies = [
