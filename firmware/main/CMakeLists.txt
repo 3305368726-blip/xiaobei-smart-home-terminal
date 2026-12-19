@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS
         "app_main.c"
+        "answer_screen.c"
         "boot_selftest.c"
         "board.c"
         "audio.c"

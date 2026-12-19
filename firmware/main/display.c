@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "answer_screen.h"
 #include "board_config.h"
 #include "cjs701.h"
 #include "dht22.h"
@@ -54,6 +55,9 @@ static const char *TAG = "display";
 static spi_device_handle_t s_device;
 static volatile board_state_t s_state = BOARD_STATE_IDLE;
 static volatile display_page_t s_page = DISPLAY_PAGE_DATA;
+static uint32_t s_answer_generation;
+static uint8_t s_answer_page;
+static int64_t s_answer_page_since_ms;
 DMA_ATTR static uint8_t s_framebuffer[TFT_FRAME_BYTES];
 
 static esp_err_t transmit_raw(const uint8_t *data, size_t length, bool is_data)
@@ -532,14 +536,102 @@ static void render_data_frame(board_state_t state)
     }
 }
 
+static void render_answer_frame(
+    board_state_t state,
+    uint8_t page_index,
+    uint8_t page_count,
+    const uint8_t *bitmap
+)
+{
+    memset(s_framebuffer, 0, sizeof(s_framebuffer));
+
+    draw_text(2, 2, "XIAOYU ANSWER", COLOR_CYAN);
+    const char *state_text = board_state_text(state);
+    draw_text(
+        TFT_WIDTH - text_width(state_text) - 2,
+        2,
+        state_text,
+        board_state_color(state)
+    );
+    draw_hline(12, COLOR_MUTED);
+
+    if (bitmap != NULL) {
+        for (int y = 0; y < ANSWER_SCREEN_HEIGHT; ++y) {
+            size_t row_offset = (size_t)y * (ANSWER_SCREEN_WIDTH / 8);
+            for (int x = 0; x < ANSWER_SCREEN_WIDTH; ++x) {
+                uint8_t value = bitmap[row_offset + (size_t)(x / 8)];
+                if ((value & (uint8_t)(0x80U >> (x % 8))) != 0) {
+                    set_pixel_color(x, 15 + y, COLOR_WHITE);
+                }
+            }
+        }
+    } else {
+        draw_text(
+            (TFT_WIDTH - text_width("NO TEXT BITMAP")) / 2,
+            76,
+            "NO TEXT BITMAP",
+            COLOR_MUTED
+        );
+    }
+
+    draw_hline(151, COLOR_MUTED);
+    char page_text[16];
+    if (page_count > 0) {
+        snprintf(
+            page_text,
+            sizeof(page_text),
+            "%u/%u",
+            (unsigned)(page_index + 1U),
+            (unsigned)page_count
+        );
+    } else {
+        snprintf(page_text, sizeof(page_text), "--/--");
+    }
+    draw_text(
+        (TFT_WIDTH - text_width(page_text)) / 2,
+        153,
+        page_text,
+        COLOR_GRAY
+    );
+}
+
 static void display_task(void *argument)
 {
     (void)argument;
     bool last_flush_ok = true;
     for (;;) {
+        int64_t now_ms = esp_timer_get_time() / 1000;
         display_page_t page = s_page;
         if (page == DISPLAY_PAGE_FACE) {
-            render_frame(s_state, esp_timer_get_time() / 1000);
+            render_frame(s_state, now_ms);
+        } else if (page == DISPLAY_PAGE_ANSWER) {
+            uint32_t generation = answer_screen_generation();
+            if (generation != s_answer_generation) {
+                s_answer_generation = generation;
+                s_answer_page = 0;
+                s_answer_page_since_ms = now_ms;
+            }
+            uint8_t page_count = 0;
+            const uint8_t *bitmap =
+                answer_screen_get_page(s_answer_page, &page_count);
+            if (page_count > 0 && s_answer_page >= page_count) {
+                s_answer_page = 0;
+                s_answer_page_since_ms = now_ms;
+                bitmap = answer_screen_get_page(s_answer_page, &page_count);
+            }
+            if (page_count > 1 &&
+                now_ms - s_answer_page_since_ms >= 4000 &&
+                answer_screen_pages_ready(NULL)) {
+                s_answer_page = (uint8_t)((s_answer_page + 1U) % page_count);
+                s_answer_page_since_ms = now_ms;
+                bitmap = answer_screen_get_page(s_answer_page, &page_count);
+            }
+            render_answer_frame(
+                s_state,
+                s_answer_page,
+                page_count,
+                bitmap
+            );
         } else {
             render_data_frame(s_state);
         }
@@ -550,7 +642,11 @@ static void display_task(void *argument)
             ESP_LOGI(TAG, "ST7735S refresh recovered");
         }
         last_flush_ok = result == ESP_OK;
-        vTaskDelay(pdMS_TO_TICKS(page == DISPLAY_PAGE_FACE ? 80 : 200));
+        vTaskDelay(pdMS_TO_TICKS(
+            page == DISPLAY_PAGE_FACE
+                ? 80
+                : (page == DISPLAY_PAGE_ANSWER ? 150 : 200)
+        ));
     }
 }
 
@@ -667,6 +763,14 @@ esp_err_t display_init(void)
     if (result != ESP_OK) {
         release_spi_bus();
         return result;
+    }
+    esp_err_t answer_result = answer_screen_init();
+    if (answer_result != ESP_OK) {
+        ESP_LOGW(
+            TAG,
+            "answer display unavailable: %s",
+            esp_err_to_name(answer_result)
+        );
     }
 
     BaseType_t created = xTaskCreate(display_task, "tft", 4096, NULL, 4, NULL);

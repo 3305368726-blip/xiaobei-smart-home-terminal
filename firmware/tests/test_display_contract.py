@@ -33,12 +33,15 @@ def test_display_data_page_uses_real_sensors_and_preserves_face_code() -> None:
 
     assert "DISPLAY_PAGE_DATA" in display_h
     assert "DISPLAY_PAGE_FACE" in display_h
+    assert "DISPLAY_PAGE_ANSWER" in display_h
     assert "display_set_page" in display_h
     assert "display_get_page" in display_h
     assert "static void render_frame(board_state_t state, int64_t now_ms)" in display_c
     assert "static void draw_open_eye" in display_c
     assert "static void draw_arc" in display_c
     assert "static void render_data_frame(board_state_t state)" in display_c
+    assert "static void render_answer_frame" in display_c
+    assert "answer_screen_get_page" in display_c
     for sensor_call in (
         "cjs701_get_latest",
         "dht22_get_latest",

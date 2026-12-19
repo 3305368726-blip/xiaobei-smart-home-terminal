@@ -6,6 +6,7 @@
 typedef enum {
     DISPLAY_PAGE_DATA,
     DISPLAY_PAGE_FACE,
+    DISPLAY_PAGE_ANSWER,
 } display_page_t;
 
 esp_err_t display_init(void);
