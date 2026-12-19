@@ -38,6 +38,10 @@ class Settings:
     music_enabled: bool = True
     music_dir: str = "/opt/xiaobei/music"
     ffmpeg_binary: str = "/usr/bin/ffmpeg"
+    display_font_path: str = (
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+    )
+    display_max_pages: int = 4
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -118,4 +122,11 @@ class Settings:
             not in {"0", "false", "False"},
             music_dir=os.environ.get("XIAOBEI_MUSIC_DIR", "/opt/xiaobei/music"),
             ffmpeg_binary=os.environ.get("XIAOBEI_FFMPEG_BINARY", "/usr/bin/ffmpeg"),
+            display_font_path=os.environ.get(
+                "XIAOBEI_DISPLAY_FONT_PATH",
+                "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+            ),
+            display_max_pages=int(
+                os.environ.get("XIAOBEI_DISPLAY_MAX_PAGES", "4")
+            ),
         )

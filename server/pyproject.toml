@@ -7,6 +7,7 @@ dependencies = [
   "aiomqtt>=2.4,<3",
   "fastapi>=0.115,<1",
   "httpx>=0.28,<1",
+  "pillow>=11,<13",
   "tzdata>=2025.2",
   "uvicorn[standard]>=0.34,<1",
   "websockets>=14,<16",
@@ -24,6 +25,10 @@ dev = [
 pythonpath = ["."]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
 
 [tool.ruff]
 line-length = 100
