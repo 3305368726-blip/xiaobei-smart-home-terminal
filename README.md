@@ -453,6 +453,7 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 | Home ID | `home-01` |
 | 录音 | 16 kHz / s16le / mono |
 | TTS | 24 kHz / s16le / mono |
+| 数字输出增益 | 语音 `+6 dB`（2×），音乐 `+12 dB`（4×），采样饱和限幅 |
 | 单轮录音 PSRAM 缓冲 | 480 KB（15 秒） |
 | 播放 PSRAM 缓冲 | 1 MB 静态 `xStreamBuffer` |
 | WebSocket 任务栈 | 8 KB |
@@ -519,6 +520,7 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 新增 `display_action` 语音动作、`show_as_answer` 标记和确定性屏幕指令：数据页、表情页、回答页均可通过语音或串口切换。
 - 回答播放结束后 30 秒自动返回进入回答页前的普通页面；手动语音/串口模式取消自动返回。多页回答每 4 秒翻页。
 - 原数据总览页和眼睛表情页完整保留；回答位图只存放在 PSRAM，不写入磁盘，日志不记录回答全文。
+- 音乐播放使用独立 `+12 dB` 数字增益，语音回复保持 `+6 dB`；音乐结束、停止或切换回语音时恢复语音增益。
 - 安装脚本增加 `fonts-noto-cjk`，版本统一更新为 `0.9.8`；服务端/固件测试、Ruff、前端测试、Vite 构建和 ESP32-S3 固件编译通过。
 - 已知未采用方案：把完整中文字库直接放入 ESP32 固件会显著增加 Flash 占用，因此改为云端渲染位图；字体或渲染失败时保留 TTS 并显示 `NO TEXT BITMAP`。
 

@@ -37,11 +37,15 @@ static int16_t s_tx_silence[480];
 static uint8_t s_tx_partial;
 static bool s_tx_has_partial;
 static bool s_tx_enabled;
+static volatile uint32_t s_output_gain_num = AUDIO_OUTPUT_GAIN_NUM;
+static volatile uint32_t s_output_gain_den = AUDIO_OUTPUT_GAIN_DEN;
 
 int16_t audio_scale_output_sample(int16_t sample)
 {
+    uint32_t gain_num = s_output_gain_num;
+    uint32_t gain_den = s_output_gain_den;
     int32_t scaled =
-        (int32_t)sample * AUDIO_OUTPUT_GAIN_NUM / AUDIO_OUTPUT_GAIN_DEN;
+        (int32_t)sample * (int32_t)gain_num / (int32_t)gain_den;
     if (scaled > INT16_MAX) {
         return INT16_MAX;
     }
@@ -49,6 +53,17 @@ int16_t audio_scale_output_sample(int16_t sample)
         return INT16_MIN;
     }
     return (int16_t)scaled;
+}
+
+void audio_speaker_set_music_mode(bool enabled)
+{
+    if (enabled) {
+        s_output_gain_num = AUDIO_MUSIC_GAIN_NUM;
+        s_output_gain_den = AUDIO_MUSIC_GAIN_DEN;
+    } else {
+        s_output_gain_num = AUDIO_OUTPUT_GAIN_NUM;
+        s_output_gain_den = AUDIO_OUTPUT_GAIN_DEN;
+    }
 }
 
 static esp_err_t enable_speaker(void)

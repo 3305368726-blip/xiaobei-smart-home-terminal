@@ -31,3 +31,7 @@
 #define AUDIO_OUTPUT_GAIN_NUM 2
 #define AUDIO_OUTPUT_GAIN_DEN 1
 
+// Demo music is mastered quietly; use +12 dB only while music is playing.
+#define AUDIO_MUSIC_GAIN_NUM 4
+#define AUDIO_MUSIC_GAIN_DEN 1
+

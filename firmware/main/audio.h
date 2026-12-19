@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -19,6 +20,7 @@ esp_err_t audio_microphone_test(
 void audio_speaker_stream_start(void);
 void audio_speaker_stream_clear(void);
 void audio_speaker_stream_finish(void);
+void audio_speaker_set_music_mode(bool enabled);
 esp_err_t audio_speaker_write(const uint8_t *pcm, size_t len);
 esp_err_t audio_speaker_enqueue(const uint8_t *pcm, size_t len);
 esp_err_t audio_speaker_self_test(void);

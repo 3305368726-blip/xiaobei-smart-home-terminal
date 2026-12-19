@@ -136,6 +136,7 @@ static void music_task(void *argument)
         s_task_busy = true;
         xSemaphoreGive(s_lock);
 
+        audio_speaker_set_music_mode(true);
         bool natural_end = play_stream(url, generation);
 
         xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -151,6 +152,7 @@ static void music_task(void *argument)
         } else {
             audio_speaker_stream_clear();
         }
+        audio_speaker_set_music_mode(false);
         if (!stop_requested && s_finished_callback != NULL) {
             s_finished_callback();
         }
@@ -231,6 +233,7 @@ void music_player_wait_stopped(uint32_t timeout_ms)
     audio_speaker_stream_clear();
     if (busy) {
         ESP_LOGW(TAG, "music task stop timeout");
+        audio_speaker_set_music_mode(false);
     }
 }
 
