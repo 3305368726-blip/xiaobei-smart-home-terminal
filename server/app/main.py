@@ -3,12 +3,14 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import StreamingResponse
 
 from app.config import Settings
 from app.conversation import ConversationService
@@ -18,6 +20,7 @@ from app.deepseek import DeepSeekClient
 from app.devices import DeviceRegistry
 from app.home import HomeController, HomeLayout
 from app.mqtt_bridge import run_mqtt_command_publisher, run_mqtt_subscriber
+from app.music import MusicService
 from app.protocol import ProtocolError, parse_client_event
 from app.security import RateLimiter
 from app.session import ActiveTurn, FailureGate, SessionStore, pcm_to_wav
@@ -52,6 +55,7 @@ def create_app(
     telemetry_store: TelemetryStore | None = None,
     home_controller: HomeController | None = None,
     dashboard_auth: DashboardAuth | None = None,
+    music_service: MusicService | None = None,
 ) -> FastAPI:
     resolved_settings = settings
 
@@ -88,6 +92,9 @@ def create_app(
                 telemetry=store,
                 state_path=resolved_settings.home_state_path or None,
             )
+        music = music_service
+        if music is None and resolved_settings.music_enabled:
+            music = MusicService(resolved_settings.music_dir)
 
         if asr is None or conversation is None or tts is None:
             deepseek = DeepSeekClient(
@@ -110,6 +117,7 @@ def create_app(
                 telemetry=store,
                 registry=registry,
                 home=home,
+                music=music,
             )
         else:
             active_asr = asr
@@ -123,6 +131,7 @@ def create_app(
         app.state.asr = active_asr
         app.state.conversation = active_conversation
         app.state.tts = active_tts
+        app.state.music = music
         app.state.sessions = sessions or SessionStore(
             idle_seconds=resolved_settings.session_idle_seconds
         )
@@ -164,7 +173,7 @@ def create_app(
                 if close is not None:
                     await close()
 
-    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.6", lifespan=lifespan)
+    app = FastAPI(title="Xiaoyu Smart Home Terminal", version="0.9.7", lifespan=lifespan)
     app.include_router(dashboard_router)
 
     @app.get("/healthz")
@@ -174,6 +183,41 @@ def create_app(
     @app.get("/readyz")
     async def readyz() -> dict[str, str]:
         return {"status": "ready"}
+
+    @app.get("/v1/music/stream/{track_id}")
+    async def music_stream(track_id: str, request: Request) -> StreamingResponse:
+        settings_value: Settings = request.app.state.settings
+        registry: DeviceRegistry = request.app.state.device_registry
+        authenticated = _authenticate_header(
+            registry,
+            request.headers.get("authorization", ""),
+        )
+        if authenticated is None:
+            raise HTTPException(status_code=401, detail="unauthorized")
+        music: MusicService | None = request.app.state.music
+        if music is None:
+            raise HTTPException(status_code=503, detail="music is disabled")
+        track = music.track(track_id)
+        if track is None:
+            raise HTTPException(status_code=404, detail="track not found")
+        ffmpeg_binary = Path(settings_value.ffmpeg_binary)
+        if not ffmpeg_binary.is_file():
+            raise HTTPException(status_code=503, detail="ffmpeg unavailable")
+        LOGGER.info(
+            "music_stream_started device_id=%s track_id=%s",
+            authenticated.device_id,
+            track_id,
+        )
+        return StreamingResponse(
+            _stream_music_pcm(track.path, str(ffmpeg_binary)),
+            media_type=f"audio/L16;rate={SAMPLE_RATE_OUT};channels=1",
+            headers={
+                "Cache-Control": "no-store",
+                "X-Audio-Format": "s16le",
+                "X-Sample-Rate": str(SAMPLE_RATE_OUT),
+                "X-Channels": "1",
+            },
+        )
 
     @app.websocket("/v1/device/session")
     async def device_session(websocket: WebSocket) -> None:
@@ -423,6 +467,32 @@ def create_app(
                         turn.turn_id,
                         len(answer.text),
                     )
+                    if answer.music_action is not None:
+                        music_event: dict[str, Any] = {
+                            "type": "music_action",
+                            "action": answer.music_action,
+                        }
+                        if answer.music_track_id:
+                            music_event["track_id"] = answer.music_track_id
+                        if answer.music_title:
+                            music_event["title"] = answer.music_title
+                        if answer.music_stream_path:
+                            music_event["stream_url"] = _absolute_stream_url(
+                                websocket,
+                                answer.music_stream_path,
+                            )
+                        await websocket.send_json(music_event)
+                        LOGGER.info(
+                            "music_action device_id=%s action=%s track_id=%s",
+                            authenticated.device_id,
+                            answer.music_action,
+                            answer.music_track_id or "-",
+                        )
+                    if answer.music_action == "play":
+                        websocket.app.state.failure_gate.record_success(
+                            authenticated.device_id
+                        )
+                        continue
                     await _send_state(websocket, "speaking")
                     await websocket.send_json(
                         {
@@ -478,6 +548,65 @@ def _load_registry(settings: Settings) -> DeviceRegistry:
             token_hash=settings.device_token_hash,
         )
     raise ValueError("no device registry or legacy device token configured")
+
+
+def _authenticate_header(registry: DeviceRegistry, authorization: str):
+    supplied_token = (
+        authorization.removeprefix("Bearer ").strip()
+        if authorization.startswith("Bearer ")
+        else ""
+    )
+    return registry.match_token(supplied_token) if supplied_token else None
+
+
+def _absolute_stream_url(websocket: WebSocket, stream_path: str) -> str:
+    base = str(websocket.url).split("/v1/device/session", maxsplit=1)[0]
+    if base.startswith("wss://"):
+        base = "https://" + base.removeprefix("wss://")
+    elif base.startswith("ws://"):
+        base = "http://" + base.removeprefix("ws://")
+    return base + stream_path
+
+
+async def _stream_music_pcm(
+    path: Path,
+    ffmpeg_binary: str,
+) -> AsyncIterator[bytes]:
+    process = await asyncio.create_subprocess_exec(
+        ffmpeg_binary,
+        "-v",
+        "error",
+        "-nostdin",
+        "-i",
+        str(path),
+        "-f",
+        "s16le",
+        "-acodec",
+        "pcm_s16le",
+        "-ac",
+        "1",
+        "-ar",
+        str(SAMPLE_RATE_OUT),
+        "pipe:1",
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+    try:
+        if process.stdout is None:
+            return
+        while True:
+            chunk = await process.stdout.read(9600)
+            if not chunk:
+                break
+            yield chunk
+    finally:
+        if process.returncode is None:
+            process.terminate()
+            try:
+                await asyncio.wait_for(process.wait(), timeout=2)
+            except TimeoutError:
+                process.kill()
+                await process.wait()
 
 
 async def _stream_greeting(websocket: WebSocket) -> None:

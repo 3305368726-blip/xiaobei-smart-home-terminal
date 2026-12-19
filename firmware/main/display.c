@@ -315,6 +315,10 @@ static void render_frame(board_state_t state, int64_t now_ms)
         draw_arc(38, TFT_CENTER_Y + 3, 20, 15, 200, 340, 3);
         draw_arc(90, TFT_CENTER_Y + 3, 20, 15, 200, 340, 3);
         break;
+    case BOARD_STATE_MUSIC:
+        draw_open_eye(38, TFT_CENTER_Y, 20, 25, 0, 0);
+        draw_open_eye(90, TFT_CENTER_Y, 20, 25, 0, 0);
+        break;
     case BOARD_STATE_OFFLINE:
         draw_arc(38, TFT_CENTER_Y, 19, 9, 20, 160, 2);
         draw_arc(90, TFT_CENTER_Y, 19, 9, 20, 160, 2);
@@ -339,6 +343,8 @@ static const char *board_state_text(board_state_t state)
         return "THINK";
     case BOARD_STATE_SPEAKING:
         return "TALK";
+    case BOARD_STATE_MUSIC:
+        return "MUSIC";
     case BOARD_STATE_ERROR:
         return "ERROR";
     case BOARD_STATE_OFFLINE:
@@ -353,6 +359,8 @@ static uint16_t board_state_color(board_state_t state)
     case BOARD_STATE_IDLE:
     case BOARD_STATE_SPEAKING:
         return COLOR_GREEN;
+    case BOARD_STATE_MUSIC:
+        return COLOR_CYAN;
     case BOARD_STATE_RECORDING:
     case BOARD_STATE_ERROR:
         return COLOR_RED;

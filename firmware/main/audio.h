@@ -17,6 +17,7 @@ esp_err_t audio_microphone_test(
     uint32_t *frames
 );
 void audio_speaker_stream_start(void);
+void audio_speaker_stream_clear(void);
 void audio_speaker_stream_finish(void);
 esp_err_t audio_speaker_write(const uint8_t *pcm, size_t len);
 esp_err_t audio_speaker_enqueue(const uint8_t *pcm, size_t len);

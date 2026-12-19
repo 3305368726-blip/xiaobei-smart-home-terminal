@@ -16,6 +16,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "music_player.h"
 #include "provisioning.h"
 #include "wifi_manager.h"
 #include "ws_client.h"
@@ -76,6 +77,9 @@ static void set_state(voice_state_t state)
         break;
     case VOICE_SPEAKING:
         board_set_state(BOARD_STATE_SPEAKING);
+        break;
+    case VOICE_MUSIC:
+        board_set_state(BOARD_STATE_MUSIC);
         break;
     case VOICE_ERROR:
         board_set_state(BOARD_STATE_ERROR);
@@ -379,6 +383,11 @@ static void button_callback(board_button_event_t event, void *user_ctx)
             board_set_state(BOARD_STATE_OFFLINE);
             return;
         }
+        if (s_state == VOICE_MUSIC) {
+            ESP_LOGI(TAG, "music_interrupted_by_button");
+            music_player_stop();
+            set_state(VOICE_IDLE);
+        }
         if (s_state == VOICE_RECORDING ||
             s_state == VOICE_THINKING ||
             s_state == VOICE_SPEAKING) {
@@ -441,7 +450,7 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
         snprintf(
             hello,
             sizeof(hello),
-            "{\"type\":\"hello\",\"protocol\":1,\"device_id\":\"%s\",\"fw_version\":\"0.9.6\"}",
+            "{\"type\":\"hello\",\"protocol\":1,\"device_id\":\"%s\",\"fw_version\":\"0.9.7\"}",
             s_device_id
         );
         ws_client_send_text(hello);
@@ -469,9 +478,16 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
                 audio_mic_stop();
             }
         } else {
-            audio_mic_stop();
-            audio_speaker_stream_finish();
-            s_state = VOICE_IDLE;
+            if (s_state == VOICE_MUSIC || music_player_is_playing()) {
+                music_player_stop();
+                music_player_wait_stopped(1500);
+                audio_mic_stop();
+                s_state = VOICE_IDLE;
+            } else {
+                audio_mic_stop();
+                audio_speaker_stream_finish();
+                s_state = VOICE_IDLE;
+            }
         }
         board_set_state(BOARD_STATE_OFFLINE);
         return;
@@ -546,6 +562,8 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
         ESP_LOGI(TAG, "audio_start");
         s_audio_bytes = 0;
         s_audio_chunks = 0;
+        music_player_stop();
+        music_player_wait_stopped(2500);
         audio_speaker_stream_start();
         set_state(VOICE_SPEAKING);
     } else if (cJSON_IsString(type) && strcmp(type->valuestring, "audio_end") == 0) {
@@ -558,8 +576,44 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
                  cJSON_IsString(code) ? code->valuestring : "unknown");
         clear_turn();
         set_state(VOICE_ERROR);
+    } else if (cJSON_IsString(type) && strcmp(type->valuestring, "music_action") == 0) {
+        const cJSON *action = cJSON_GetObjectItemCaseSensitive(root, "action");
+        if (!cJSON_IsString(action)) {
+            set_state(VOICE_ERROR);
+        } else if (strcmp(action->valuestring, "play") == 0) {
+            const cJSON *url = cJSON_GetObjectItemCaseSensitive(root, "stream_url");
+            const cJSON *title = cJSON_GetObjectItemCaseSensitive(root, "title");
+            if (!cJSON_IsString(url) || url->valuestring == NULL ||
+                music_player_play(
+                    url->valuestring,
+                    cJSON_IsString(title) ? title->valuestring : "Music"
+                ) != ESP_OK) {
+                ESP_LOGW(TAG, "music_play_failed");
+                set_state(VOICE_ERROR);
+            } else {
+                ESP_LOGI(TAG, "music_started title=%s",
+                         cJSON_IsString(title) ? title->valuestring : "Music");
+                set_state(VOICE_MUSIC);
+            }
+        } else if (
+            strcmp(action->valuestring, "pause") == 0 ||
+            strcmp(action->valuestring, "stop") == 0
+        ) {
+            ESP_LOGI(TAG, "music_action=%s", action->valuestring);
+            music_player_stop();
+            music_player_wait_stopped(1500);
+            set_state(VOICE_IDLE);
+        }
     }
     cJSON_Delete(root);
+}
+
+static void music_finished_callback(void)
+{
+    if (s_state == VOICE_MUSIC) {
+        ESP_LOGI(TAG, "music_finished");
+        set_state(VOICE_IDLE);
+    }
 }
 
 esp_err_t voice_session_init(void)
@@ -602,6 +656,10 @@ esp_err_t voice_session_init(void)
     );
     if (tx_created != pdPASS) {
         return ESP_ERR_NO_MEM;
+    }
+    esp_err_t music_result = music_player_init(music_finished_callback);
+    if (music_result != ESP_OK) {
+        ESP_LOGW(TAG, "music player unavailable: %s", esp_err_to_name(music_result));
     }
     return ws_client_start(server_url, token, handle_server_event, NULL);
 }

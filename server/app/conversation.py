@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from app.commands import HomeCommandHandler
 from app.devices import DeviceRecord, DeviceRegistry
 from app.home import HomeController
+from app.music import MusicService, MusicTrack
 from app.telemetry import DeviceTelemetry, TelemetryStore
 
 SYSTEM_PROMPT = """你是智能家居语音助手“小鱼”。
@@ -36,6 +37,10 @@ class ConversationAnswer:
     text: str
     history: list[dict[str, str]]
     last_appliance_id: str | None = None
+    music_action: str | None = None
+    music_track_id: str | None = None
+    music_title: str | None = None
+    music_stream_path: str | None = None
 
 
 class ConversationService:
@@ -47,6 +52,7 @@ class ConversationService:
         telemetry: TelemetryStore,
         registry: DeviceRegistry,
         home: HomeController | None = None,
+        music: MusicService | None = None,
         now: Callable[[], datetime] | None = None,
     ) -> None:
         self.chat = chat
@@ -54,6 +60,7 @@ class ConversationService:
         self.telemetry = telemetry
         self.registry = registry
         self.home = home
+        self.music = music
         self.home_commands = HomeCommandHandler(home) if home is not None else None
         self.now = now or (lambda: datetime.now(ZoneInfo("Asia/Shanghai")))
 
@@ -66,6 +73,17 @@ class ConversationService:
         last_appliance_id: str | None = None,
     ) -> ConversationAnswer:
         current = self.now()
+        if self.music is not None:
+            music_command = self.music.handle_command(text, device_id)
+            if music_command is not None:
+                return self._with_history(
+                    text,
+                    music_command.reply,
+                    history,
+                    last_appliance_id=last_appliance_id,
+                    music_action=music_command.action,
+                    music_track=music_command.track,
+                )
         if self.home_commands is not None:
             outcome = self.home_commands.handle(
                 text,
@@ -346,6 +364,8 @@ class ConversationService:
         history: Sequence[dict[str, str]],
         *,
         last_appliance_id: str | None = None,
+        music_action: str | None = None,
+        music_track: MusicTrack | None = None,
     ) -> ConversationAnswer:
         updated_history = [
             *list(history),
@@ -356,6 +376,10 @@ class ConversationService:
             text=reply,
             history=updated_history,
             last_appliance_id=last_appliance_id,
+            music_action=music_action,
+            music_track_id=music_track.track_id if music_track else None,
+            music_title=music_track.title if music_track else None,
+            music_stream_path=music_track.stream_path if music_track else None,
         )
 
 

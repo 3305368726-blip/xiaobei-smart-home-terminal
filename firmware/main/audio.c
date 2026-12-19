@@ -313,6 +313,14 @@ void audio_speaker_stream_start(void)
     }
 }
 
+void audio_speaker_stream_clear(void)
+{
+    s_tx_has_partial = false;
+    if (s_pcm_stream != NULL) {
+        xStreamBufferReset(s_pcm_stream);
+    }
+}
+
 void audio_speaker_stream_finish(void)
 {
     int64_t deadline_us = esp_timer_get_time() + 8000000;

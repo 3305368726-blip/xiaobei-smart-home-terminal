@@ -35,6 +35,9 @@ class Settings:
     dashboard_session_secret: str = ""
     dashboard_cookie_secure: bool = True
     dashboard_session_seconds: int = 43200
+    music_enabled: bool = True
+    music_dir: str = "/opt/xiaobei/music"
+    ffmpeg_binary: str = "/usr/bin/ffmpeg"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -111,4 +114,8 @@ class Settings:
             dashboard_session_seconds=int(
                 os.environ.get("XIAOBEI_DASHBOARD_SESSION_SECONDS", "43200")
             ),
+            music_enabled=os.environ.get("XIAOBEI_MUSIC_ENABLED", "1")
+            not in {"0", "false", "False"},
+            music_dir=os.environ.get("XIAOBEI_MUSIC_DIR", "/opt/xiaobei/music"),
+            ffmpeg_binary=os.environ.get("XIAOBEI_FFMPEG_BINARY", "/usr/bin/ffmpeg"),
         )

@@ -11,6 +11,10 @@ http://115-29-185-41.sslip.io {
 
 115-29-185-41.sslip.io {
     encode zstd gzip
+    @music path /music /music/*
+    handle @music {
+        reverse_proxy 127.0.0.1:4533
+    }
     @backend path /v1/* /healthz /readyz
     handle @backend {
         reverse_proxy 127.0.0.1:8100 {

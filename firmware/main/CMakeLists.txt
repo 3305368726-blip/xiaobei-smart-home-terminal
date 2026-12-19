@@ -10,6 +10,7 @@ idf_component_register(
         "font5x7.c"
         "light_sensor.c"
         "living_light.c"
+        "music_player.c"
         "mqtt_telemetry.c"
         "pir_sensor.c"
         "provisioning.c"
@@ -23,6 +24,7 @@ idf_component_register(
         esp_adc
         esp_driver_rmt
         esp_driver_spi
+        esp_http_client
         esp_wifi
         esp_websocket_client
         esp_timer

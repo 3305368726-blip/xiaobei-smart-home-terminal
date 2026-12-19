@@ -7,6 +7,7 @@ typedef enum {
     VOICE_RECORDING,
     VOICE_THINKING,
     VOICE_SPEAKING,
+    VOICE_MUSIC,
     VOICE_ERROR,
 } voice_state_t;
 
