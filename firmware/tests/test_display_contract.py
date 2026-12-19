@@ -57,8 +57,8 @@ def test_display_data_page_uses_real_sensors_and_preserves_face_code() -> None:
     assert "VAC:" in display_c
     assert "PUR:" in display_c
     assert 'strcmp(command, "screen")' in provisioning
-    assert "display_set_page(DISPLAY_PAGE_DATA)" in provisioning
-    assert "display_set_page(DISPLAY_PAGE_FACE)" in provisioning
+    assert "screen_mode_set_manual(SCREEN_MODE_DATA)" in provisioning
+    assert "screen_mode_set_manual(SCREEN_MODE_FACE)" in provisioning
 
 
 def test_display_driver_uses_st7735_spi() -> None:

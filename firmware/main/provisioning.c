@@ -9,7 +9,6 @@
 #include "board_config.h"
 #include "cjs701.h"
 #include "dht22.h"
-#include "display.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_check.h"
@@ -22,6 +21,7 @@
 #include "light_sensor.h"
 #include "living_light.h"
 #include "pir_sensor.h"
+#include "screen_mode.h"
 #include "vacuum_servo.h"
 #include "ws_client.h"
 
@@ -97,7 +97,7 @@ static void send_help(void)
     printf("  mic [seconds]           measure microphone peak/RMS for 2 seconds by default\n");
     printf("  streamtest [seconds]    exercise the normal microphone task for 3 seconds\n");
     printf("  wstest [frames] [ms]    send 640-byte WebSocket frames for transport diagnostics\n");
-    printf("  screen [data|face]      show or switch the TFT data overview / legacy face page\n");
+    printf("  screen [data|face|answer] show or switch TFT data / face / answer page\n");
     printf("  show\n");
     printf("  reboot\n\n");
 }
@@ -594,18 +594,18 @@ static void handle_command(char *line)
     } else if (strcmp(command, "screen") == 0) {
         const char *mode = strtok(NULL, " ");
         if (mode == NULL) {
-            printf(
-                "screen=%s\n",
-                display_get_page() == DISPLAY_PAGE_FACE ? "face" : "data"
-            );
+            printf("screen=%s\n", screen_mode_name(screen_mode_current()));
         } else if (strcmp(mode, "data") == 0) {
-            display_set_page(DISPLAY_PAGE_DATA);
+            screen_mode_set_manual(SCREEN_MODE_DATA);
             printf("screen=data\n");
         } else if (strcmp(mode, "face") == 0) {
-            display_set_page(DISPLAY_PAGE_FACE);
+            screen_mode_set_manual(SCREEN_MODE_FACE);
             printf("screen=face\n");
+        } else if (strcmp(mode, "answer") == 0) {
+            screen_mode_set_manual(SCREEN_MODE_ANSWER);
+            printf("screen=answer\n");
         } else {
-            printf("usage: screen [data|face]\n");
+            printf("usage: screen [data|face|answer]\n");
         }
     } else if (strcmp(command, "show") == 0) {
         char value[CONFIG_LINE_SIZE];

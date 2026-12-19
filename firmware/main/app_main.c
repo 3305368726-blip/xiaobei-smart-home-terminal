@@ -11,6 +11,7 @@
 #include "nvs_flash.h"
 #include "pir_sensor.h"
 #include "provisioning.h"
+#include "screen_mode.h"
 #include "vacuum_servo.h"
 #include "voice_session.h"
 #include "wifi_manager.h"
@@ -44,6 +45,7 @@ void app_main(void)
     if (display_result != ESP_OK) {
         ESP_LOGW(TAG, "TFT unavailable: %s", esp_err_to_name(display_result));
     }
+    screen_mode_init();
     ESP_ERROR_CHECK(audio_init());
     ESP_ERROR_CHECK(provisioning_init());
     boot_selftest_run(display_result == ESP_OK, true, provisioning_is_ready());

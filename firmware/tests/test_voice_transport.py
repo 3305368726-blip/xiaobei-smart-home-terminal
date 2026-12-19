@@ -54,3 +54,17 @@ def test_finish_turn_only_marks_capture_complete_and_defers_network_send() -> No
     assert "turn_end_retry" in voice
     assert "audio_retry" in voice
     assert "board_set_state(BOARD_STATE_OFFLINE)" in voice
+
+
+def test_voice_session_times_out_answer_screen_after_playback() -> None:
+    voice = (MAIN / "voice_session.c").read_text(encoding="utf-8")
+    audio_end = voice.split(
+        'strcmp(type->valuestring, "audio_end") == 0',
+        maxsplit=1,
+    )[1].split(
+        'strcmp(type->valuestring, "error") == 0',
+        maxsplit=1,
+    )[0]
+
+    assert "audio_speaker_stream_finish()" in audio_end
+    assert "screen_mode_on_activity_end()" in audio_end

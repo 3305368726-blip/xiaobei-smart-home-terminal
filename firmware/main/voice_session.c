@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "answer_screen.h"
 #include "audio.h"
 #include "board.h"
 #include "board_config.h"
@@ -16,8 +17,10 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "mbedtls/base64.h"
 #include "music_player.h"
 #include "provisioning.h"
+#include "screen_mode.h"
 #include "wifi_manager.h"
 #include "ws_client.h"
 
@@ -59,6 +62,7 @@ static int64_t s_turn_duration_ms;
 static uint32_t s_turn_generation;
 static volatile bool s_server_ready;
 static size_t s_sent_bytes;
+static uint8_t s_display_bitmap[ANSWER_SCREEN_BYTES];
 
 static void microphone_callback(const uint8_t *pcm, size_t len, void *user_ctx);
 
@@ -169,6 +173,7 @@ static void voice_tx_task(void *argument)
     (void)argument;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(10));
+        screen_mode_tick(esp_timer_get_time() / 1000);
 
         if (!ws_client_is_connected() || !s_server_ready) {
             voice_turn_snapshot_t snapshot = snapshot_turn();
@@ -440,6 +445,91 @@ static void microphone_callback(const uint8_t *pcm, size_t len, void *user_ctx)
     }
 }
 
+static screen_mode_t parse_screen_mode(const char *value)
+{
+    if (value == NULL) {
+        return SCREEN_MODE_DATA;
+    }
+    if (strcmp(value, "face") == 0) {
+        return SCREEN_MODE_FACE;
+    }
+    if (strcmp(value, "answer") == 0) {
+        return SCREEN_MODE_ANSWER;
+    }
+    return SCREEN_MODE_DATA;
+}
+
+static void handle_display_page(const cJSON *root)
+{
+    const cJSON *turn_id = cJSON_GetObjectItemCaseSensitive(root, "turn_id");
+    const cJSON *page_index = cJSON_GetObjectItemCaseSensitive(root, "page_index");
+    const cJSON *page_count = cJSON_GetObjectItemCaseSensitive(root, "page_count");
+    const cJSON *width = cJSON_GetObjectItemCaseSensitive(root, "width");
+    const cJSON *height = cJSON_GetObjectItemCaseSensitive(root, "height");
+    const cJSON *format = cJSON_GetObjectItemCaseSensitive(root, "format");
+    const cJSON *data = cJSON_GetObjectItemCaseSensitive(root, "data");
+
+    if (!cJSON_IsString(turn_id) || turn_id->valuestring == NULL ||
+        !cJSON_IsNumber(page_index) || !cJSON_IsNumber(page_count) ||
+        !cJSON_IsNumber(width) || !cJSON_IsNumber(height) ||
+        !cJSON_IsString(format) || format->valuestring == NULL ||
+        !cJSON_IsString(data) || data->valuestring == NULL) {
+        ESP_LOGW(TAG, "display_page_invalid fields");
+        return;
+    }
+    int index_value = page_index->valueint;
+    int count_value = page_count->valueint;
+    if (width->valueint != ANSWER_SCREEN_WIDTH ||
+        height->valueint != ANSWER_SCREEN_HEIGHT ||
+        strcmp(format->valuestring, "mono1") != 0 ||
+        count_value < 1 || count_value > ANSWER_SCREEN_MAX_PAGES ||
+        index_value < 0 || index_value >= count_value) {
+        ESP_LOGW(TAG, "display_page_invalid format");
+        return;
+    }
+
+    size_t encoded_length = strlen(data->valuestring);
+    size_t decoded_length = 0;
+    int decode_result = mbedtls_base64_decode(
+        s_display_bitmap,
+        sizeof(s_display_bitmap),
+        &decoded_length,
+        (const unsigned char *)data->valuestring,
+        encoded_length
+    );
+    if (decode_result != 0 || decoded_length != ANSWER_SCREEN_BYTES) {
+        ESP_LOGW(
+            TAG,
+            "display_page_invalid base64=%d decoded=%u",
+            decode_result,
+            (unsigned)decoded_length
+        );
+        return;
+    }
+
+    esp_err_t store_result = answer_screen_store_page(
+        turn_id->valuestring,
+        (uint8_t)index_value,
+        (uint8_t)count_value,
+        s_display_bitmap,
+        decoded_length
+    );
+    if (store_result != ESP_OK) {
+        ESP_LOGW(
+            TAG,
+            "display_page_store_failed error=%s",
+            esp_err_to_name(store_result)
+        );
+        return;
+    }
+    ESP_LOGI(
+        TAG,
+        "display_page_stored index=%d count=%d",
+        index_value,
+        count_value
+    );
+}
+
 static void handle_server_event(const ws_event_t *event, void *user_ctx)
 {
     (void)user_ctx;
@@ -489,6 +579,7 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
                 s_state = VOICE_IDLE;
             }
         }
+        screen_mode_on_error();
         board_set_state(BOARD_STATE_OFFLINE);
         return;
     }
@@ -558,6 +649,40 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
                 set_state(VOICE_SPEAKING);
             }
         }
+    } else if (cJSON_IsString(type) && strcmp(type->valuestring, "response_text") == 0) {
+        const cJSON *show_answer =
+            cJSON_GetObjectItemCaseSensitive(root, "show_as_answer");
+        bool should_show =
+            !cJSON_IsBool(show_answer) || cJSON_IsTrue(show_answer);
+        ESP_LOGI(TAG, "response_text show_as_answer=%d", should_show ? 1 : 0);
+        if (should_show) {
+            const cJSON *turn_id =
+                cJSON_GetObjectItemCaseSensitive(root, "turn_id");
+            if (cJSON_IsString(turn_id) && turn_id->valuestring != NULL) {
+                esp_err_t begin_result = answer_screen_begin(turn_id->valuestring);
+                if (begin_result != ESP_OK) {
+                    ESP_LOGW(
+                        TAG,
+                        "answer_screen_begin_failed error=%s",
+                        esp_err_to_name(begin_result)
+                    );
+                }
+            }
+            screen_mode_on_response(true);
+        }
+    } else if (cJSON_IsString(type) && strcmp(type->valuestring, "display_page") == 0) {
+        handle_display_page(root);
+    } else if (cJSON_IsString(type) && strcmp(type->valuestring, "display_action") == 0) {
+        const cJSON *mode = cJSON_GetObjectItemCaseSensitive(root, "mode");
+        if (!cJSON_IsString(mode) || mode->valuestring == NULL ||
+            (strcmp(mode->valuestring, "data") != 0 &&
+             strcmp(mode->valuestring, "face") != 0 &&
+             strcmp(mode->valuestring, "answer") != 0)) {
+            ESP_LOGW(TAG, "display_action_invalid");
+        } else {
+            ESP_LOGI(TAG, "display_action mode=%s", mode->valuestring);
+            screen_mode_set_manual(parse_screen_mode(mode->valuestring));
+        }
     } else if (cJSON_IsString(type) && strcmp(type->valuestring, "audio_start") == 0) {
         ESP_LOGI(TAG, "audio_start");
         s_audio_bytes = 0;
@@ -569,12 +694,14 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
     } else if (cJSON_IsString(type) && strcmp(type->valuestring, "audio_end") == 0) {
         ESP_LOGI(TAG, "audio_end received_bytes=%u", (unsigned)s_audio_bytes);
         audio_speaker_stream_finish();
+        screen_mode_on_activity_end();
         set_state(VOICE_IDLE);
     } else if (cJSON_IsString(type) && strcmp(type->valuestring, "error") == 0) {
         const cJSON *code = cJSON_GetObjectItemCaseSensitive(root, "code");
         ESP_LOGW(TAG, "server_error code=%s",
                  cJSON_IsString(code) ? code->valuestring : "unknown");
         clear_turn();
+        screen_mode_on_error();
         set_state(VOICE_ERROR);
     } else if (cJSON_IsString(type) && strcmp(type->valuestring, "music_action") == 0) {
         const cJSON *action = cJSON_GetObjectItemCaseSensitive(root, "action");
@@ -593,6 +720,7 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
             } else {
                 ESP_LOGI(TAG, "music_started title=%s",
                          cJSON_IsString(title) ? title->valuestring : "Music");
+                screen_mode_on_activity_end();
                 set_state(VOICE_MUSIC);
             }
         } else if (
@@ -602,6 +730,7 @@ static void handle_server_event(const ws_event_t *event, void *user_ctx)
             ESP_LOGI(TAG, "music_action=%s", action->valuestring);
             music_player_stop();
             music_player_wait_stopped(1500);
+            screen_mode_on_activity_end();
             set_state(VOICE_IDLE);
         }
     }

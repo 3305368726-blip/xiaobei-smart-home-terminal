@@ -15,6 +15,7 @@ idf_component_register(
         "mqtt_telemetry.c"
         "pir_sensor.c"
         "provisioning.c"
+        "screen_mode.c"
         "vacuum_servo.c"
         "wifi_manager.c"
         "ws_client.c"
@@ -30,6 +31,7 @@ idf_component_register(
         esp_websocket_client
         esp_timer
         json
+        mbedtls
         mqtt
         nvs_flash
 )
