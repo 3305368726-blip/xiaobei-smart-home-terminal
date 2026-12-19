@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import logging
 import uuid
 from collections.abc import AsyncIterator
@@ -18,6 +19,7 @@ from app.dashboard import router as dashboard_router
 from app.dashboard_auth import DashboardAuth
 from app.deepseek import DeepSeekClient
 from app.devices import DeviceRegistry
+from app.display_render import render_answer_pages
 from app.home import HomeController, HomeLayout
 from app.mqtt_bridge import run_mqtt_command_publisher, run_mqtt_subscriber
 from app.music import MusicService
@@ -454,13 +456,51 @@ def create_app(
                         now,
                         last_appliance_id=answer.last_appliance_id,
                     )
+                    if answer.display_action is not None:
+                        await websocket.send_json(
+                            {
+                                "type": "display_action",
+                                "turn_id": turn.turn_id,
+                                "mode": answer.display_action,
+                            }
+                        )
                     await websocket.send_json(
                         {
                             "type": "response_text",
                             "turn_id": turn.turn_id,
                             "text": answer.text,
+                            "show_as_answer": answer.show_answer,
                         }
                     )
+                    if answer.show_answer:
+                        settings_value: Settings = websocket.app.state.settings
+                        try:
+                            pages = render_answer_pages(
+                                answer.text,
+                                font_path=Path(settings_value.display_font_path),
+                                max_pages=settings_value.display_max_pages,
+                            )
+                        except Exception as exc:  # noqa: BLE001 - display must not block speech
+                            LOGGER.warning(
+                                "display_render_failed code=%s",
+                                type(exc).__name__,
+                            )
+                        else:
+                            for page in pages:
+                                await websocket.send_json(
+                                    {
+                                        "type": "display_page",
+                                        "turn_id": turn.turn_id,
+                                        "page_index": page.index,
+                                        "page_count": page.count,
+                                        "width": page.width,
+                                        "height": page.height,
+                                        "format": "mono1",
+                                        "data": base64.b64encode(page.pixels).decode(
+                                            "ascii"
+                                        ),
+                                    }
+                                )
                     LOGGER.info(
                         "chat_ok device_id=%s turn_id=%s chars=%d",
                         authenticated.device_id,

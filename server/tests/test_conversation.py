@@ -236,6 +236,22 @@ async def test_history_is_trimmed_to_six_rounds() -> None:
 
 
 @pytest.mark.asyncio
+async def test_display_command_is_deterministic_and_suppresses_answer_page() -> None:
+    conversation, chat, _ = service()
+
+    result = await conversation.answer(
+        "切换到表情模式",
+        history=[],
+        device_id="living-room-01",
+    )
+
+    assert result.display_action == "face"
+    assert result.show_answer is False
+    assert result.text == "好的，已切换到表情页面。"
+    assert chat.calls == 0
+
+
+@pytest.mark.asyncio
 async def test_home_layout_uses_cjs701_for_living_and_simulation_for_bedrooms() -> None:
     devices = registry()
     telemetry = populated_store()

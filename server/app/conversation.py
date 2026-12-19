@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from app.commands import HomeCommandHandler
 from app.devices import DeviceRecord, DeviceRegistry
+from app.display_commands import DisplayCommandHandler
 from app.home import HomeController
 from app.music import MusicService, MusicTrack
 from app.telemetry import DeviceTelemetry, TelemetryStore
@@ -41,6 +42,8 @@ class ConversationAnswer:
     music_track_id: str | None = None
     music_title: str | None = None
     music_stream_path: str | None = None
+    display_action: str | None = None
+    show_answer: bool = True
 
 
 class ConversationService:
@@ -62,6 +65,7 @@ class ConversationService:
         self.home = home
         self.music = music
         self.home_commands = HomeCommandHandler(home) if home is not None else None
+        self.display_commands = DisplayCommandHandler()
         self.now = now or (lambda: datetime.now(ZoneInfo("Asia/Shanghai")))
 
     async def answer(
@@ -84,6 +88,16 @@ class ConversationService:
                     music_action=music_command.action,
                     music_track=music_command.track,
                 )
+        display_command = self.display_commands.handle(text)
+        if display_command is not None:
+            return self._with_history(
+                text,
+                display_command.text,
+                history,
+                last_appliance_id=last_appliance_id,
+                display_action=display_command.mode,
+                show_answer=False,
+            )
         if self.home_commands is not None:
             outcome = self.home_commands.handle(
                 text,
@@ -366,6 +380,8 @@ class ConversationService:
         last_appliance_id: str | None = None,
         music_action: str | None = None,
         music_track: MusicTrack | None = None,
+        display_action: str | None = None,
+        show_answer: bool = True,
     ) -> ConversationAnswer:
         updated_history = [
             *list(history),
@@ -380,6 +396,8 @@ class ConversationService:
             music_track_id=music_track.track_id if music_track else None,
             music_title=music_track.title if music_track else None,
             music_stream_path=music_track.stream_path if music_track else None,
+            display_action=display_action,
+            show_answer=show_answer,
         )
 
 
