@@ -290,4 +290,5 @@ async def test_home_layout_uses_cjs701_for_living_and_simulation_for_bedrooms() 
     assert "24" in master.text
     assert "52" in master.text
     assert "模拟数据" in master.text
-    assert secondary_air.text == "次卧暂未接入空气质量传感器。"
+    assert "空气质量指数28" in secondary_air.text
+    assert "模拟数据" in secondary_air.text

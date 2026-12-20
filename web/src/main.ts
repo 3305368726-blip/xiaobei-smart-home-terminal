@@ -262,6 +262,10 @@ function buildRoomCard(room: RoomSnapshot): HTMLElement {
     : room.dark.is_dark
       ? "偏暗"
       : "偏亮";
+  const metricUnavailable =
+    room.source === "sensor" && (room.online === false || room.stale)
+      ? "不可用"
+      : "未接入";
   const stateGrid = element("div", "state-grid");
   stateGrid.append(
     buildStatePill("人体", occupancyText, room.occupancy.present),
@@ -271,10 +275,13 @@ function buildRoomCard(room: RoomSnapshot): HTMLElement {
 
   const metrics = element("div", "metrics-grid");
   metrics.append(
-    buildMetric("温度", formatNumber(room.temperature_c, "°C")),
-    buildMetric("湿度", formatNumber(room.humidity_pct, "%")),
-    buildMetric("AQI", formatNumber(room.aqi, "")),
-    buildMetric("光照 ADC", formatNumber(room.light.raw, "")),
+    buildMetric("温度", formatNumber(room.temperature_c, "°C", metricUnavailable)),
+    buildMetric("湿度", formatNumber(room.humidity_pct, "%", metricUnavailable)),
+    buildMetric("AQI", formatNumber(room.aqi, "", metricUnavailable)),
+    buildMetric(
+      "光照 ADC",
+      formatNumber(room.light.raw, "", metricUnavailable),
+    ),
   );
   card.appendChild(metrics);
 
@@ -309,9 +316,13 @@ function buildMetric(label: string, value: string): HTMLElement {
   return metric;
 }
 
-function formatNumber(value: number | null, suffix: string): string {
+function formatNumber(
+  value: number | null,
+  suffix: string,
+  unavailable = "未接入",
+): string {
   if (value === null) {
-    return "未接入";
+    return unavailable;
   }
   return `${Number.isInteger(value) ? value : value.toFixed(1)}${suffix}`;
 }

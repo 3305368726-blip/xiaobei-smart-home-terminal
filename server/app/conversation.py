@@ -258,20 +258,22 @@ class ConversationService:
     def _home_layout_air_answer(self, room: dict[str, Any]) -> str:
         if room.get("aqi") is None:
             return f"{room['name']}暂未接入空气质量传感器。"
+        suffix = "（模拟数据）" if room.get("source") == "simulation" else ""
         return (
             f"{room['name']}当前空气质量指数{_number(room.get('aqi'))}，"
             f"eCO₂ {_number(room.get('eco2_ppm'))} ppm，"
             f"TVOC {_number(room.get('tvoc_mg_m3'))} mg/m³，"
-            f"甲醛{_number(room.get('hcho_mg_m3'))} mg/m³。"
+            f"甲醛{_number(room.get('hcho_mg_m3'))} mg/m³{suffix}。"
         )
 
     def _home_layout_light_answer(self, room: dict[str, Any]) -> str:
         light = room.get("light", {})
         if not light.get("valid"):
             return f"{room['name']}的光照数据暂时不可用。"
+        suffix = "（模拟数据）" if room.get("source") == "simulation" else ""
         return (
             f"{room['name']}当前光照ADC {_number(light.get('raw'))}，"
-            f"约{_number(light.get('millivolts'))}毫伏。"
+            f"约{_number(light.get('millivolts'))}毫伏{suffix}。"
         )
 
     def _home_layout_motion_answer(self, room: dict[str, Any]) -> str:

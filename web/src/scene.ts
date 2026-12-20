@@ -3,7 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 
-import { deriveSceneState } from "./scene-state";
+import { deriveSceneState, type RoomLightingVisual } from "./scene-state";
 import type { HomeSnapshot, RoomSnapshot } from "./types";
 
 export interface ApartmentSceneOptions {
@@ -65,6 +65,17 @@ const ROOM_LABEL_NODES: Array<{ roomId: string; node: string }> = [
   { roomId: "second_bedroom", node: "label_second" },
 ];
 
+const ROOM_FLOOR_NODES: Record<string, string> = {
+  living: "floor_living",
+  master: "floor_master",
+  second: "floor_second",
+};
+
+interface RoomMaterialBinding {
+  material: THREE.MeshStandardMaterial;
+  baseColor: THREE.Color;
+}
+
 export class ApartmentScene {
   private readonly container: HTMLElement;
   private readonly options: ApartmentSceneOptions;
@@ -92,6 +103,9 @@ export class ApartmentScene {
   private readonly runningPurifiers = new Set<string>();
   private readonly occupancyMarkers = new Map<string, THREE.Object3D>();
   private readonly roomLabels = new Map<string, RoomLabelEntry>();
+  private readonly roomFillLights = new Map<string, THREE.PointLight>();
+  private readonly roomFloorBounds = new Map<string, THREE.Box3>();
+  private readonly roomMaterials = new Map<string, RoomMaterialBinding[]>();
   private readonly pickables: THREE.Mesh[] = [];
   private modelRoot: THREE.Object3D | null = null;
   private snapshot: HomeSnapshot | null = null;
@@ -176,6 +190,9 @@ export class ApartmentScene {
       return;
     }
     const visual = deriveSceneState(snapshot);
+    for (const [visualId, lighting] of Object.entries(visual.roomLighting)) {
+      this.applyRoomLighting(visualId, lighting);
+    }
     for (const [applianceId, on] of Object.entries(visual.lights)) {
       this.applyLightState(applianceId, on);
     }
@@ -236,6 +253,7 @@ export class ApartmentScene {
       this.scene.add(gltf.scene);
       gltf.scene.updateMatrixWorld(true);
       this.bindSceneNodes();
+      this.bindRoomLighting();
       this.loaded = true;
       this.container.dataset.modelLoaded = "true";
       if (this.snapshot) {
@@ -334,6 +352,84 @@ export class ApartmentScene {
 
   private findNamed(name: string): THREE.Object3D | null {
     return this.modelRoot?.getObjectByName(name) ?? null;
+  }
+
+  private bindRoomLighting(): void {
+    for (const [visualId, nodeName] of Object.entries(ROOM_FLOOR_NODES)) {
+      const floor = this.findNamed(nodeName);
+      if (!(floor instanceof THREE.Mesh)) {
+        continue;
+      }
+      const bounds = new THREE.Box3().setFromObject(floor);
+      if (bounds.isEmpty()) {
+        continue;
+      }
+      this.roomFloorBounds.set(visualId, bounds);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const light = new THREE.PointLight("#fff1d4", 2, 9, 2);
+      light.position.set(center.x, bounds.max.y + 1.8, center.z);
+      this.scene.add(light);
+      this.roomFillLights.set(visualId, light);
+      this.roomMaterials.set(visualId, []);
+    }
+
+    this.modelRoot?.traverse((object) => {
+      if (!(object instanceof THREE.Mesh) || object.name.startsWith("wall_")) {
+        return;
+      }
+      if (this.findApplianceId(object)) {
+        return;
+      }
+      const material = Array.isArray(object.material)
+        ? null
+        : object.material instanceof THREE.MeshStandardMaterial
+          ? object.material
+          : null;
+      if (!material) {
+        return;
+      }
+      const center = new THREE.Box3()
+        .setFromObject(object)
+        .getCenter(new THREE.Vector3());
+      const visualId = this.roomAt(center);
+      if (!visualId) {
+        return;
+      }
+      this.roomMaterials.get(visualId)?.push({
+        material,
+        baseColor: material.color.clone(),
+      });
+    });
+  }
+
+  private roomAt(point: THREE.Vector3): string | null {
+    for (const [visualId, bounds] of this.roomFloorBounds) {
+      if (
+        point.x >= bounds.min.x - 0.1 &&
+        point.x <= bounds.max.x + 0.1 &&
+        point.z >= bounds.min.z - 0.1 &&
+        point.z <= bounds.max.z + 0.1
+      ) {
+        return visualId;
+      }
+    }
+    return null;
+  }
+
+  private applyRoomLighting(
+    visualId: string,
+    lighting: RoomLightingVisual,
+  ): void {
+    const source = this.roomFillLights.get(visualId);
+    if (source) {
+      source.intensity = lighting.lightIntensity;
+      source.color.set(lighting.level === "dark" ? "#8fb4ff" : "#fff1d4");
+    }
+    for (const binding of this.roomMaterials.get(visualId) ?? []) {
+      binding.material.color
+        .copy(binding.baseColor)
+        .multiplyScalar(lighting.materialFactor);
+    }
   }
 
   private findApplianceId(object: THREE.Object3D): string | null {

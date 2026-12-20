@@ -116,5 +116,38 @@ describe("deriveSceneState", () => {
     expect(state.purifiers.air_purifier).toBe(true);
     expect(state.occupancy.living).toEqual({ visible: true, simulated: false });
     expect(state.occupancy.master).toEqual({ visible: false, simulated: true });
+    expect(state.roomLighting.living).toEqual({
+      level: "dark",
+      materialFactor: 0.35,
+      lightIntensity: 0.15,
+    });
+    expect(state.roomLighting.master).toEqual({
+      level: "dark",
+      materialFactor: 0.35,
+      lightIntensity: 0.15,
+    });
+  });
+
+  it("turns a simulated room visually brighter when its input switches", () => {
+    const brightSnapshot: HomeSnapshot = {
+      ...snapshot,
+      rooms: snapshot.rooms.map((room) =>
+        room.room_id === "master_bedroom"
+          ? {
+              ...room,
+              dark: { available: true, is_dark: false },
+              simulation: { occupied: false, dark: false },
+            }
+          : room,
+      ),
+    };
+
+    const state = deriveSceneState(brightSnapshot);
+
+    expect(state.roomLighting.master).toEqual({
+      level: "bright",
+      materialFactor: 1,
+      lightIntensity: 6,
+    });
   });
 });

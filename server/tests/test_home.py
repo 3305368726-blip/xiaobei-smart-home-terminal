@@ -158,6 +158,10 @@ def test_example_home_layout_loads_and_validates() -> None:
         "robot_vacuum",
         "air_purifier",
     ]
+    assert deployed.rooms[1].simulated_aqi == 32
+    assert deployed.rooms[1].simulated_eco2_ppm == 620
+    assert deployed.rooms[1].simulated_tvoc_mg_m3 == 0.08
+    assert deployed.rooms[1].simulated_hcho_mg_m3 == 0.008
 
 
 def test_real_pir_auto_light_turns_on_and_off_after_delay() -> None:
@@ -289,6 +293,31 @@ def test_stale_sensor_data_is_marked_unavailable_without_reversing_state() -> No
     assert appliance_state(controller, "living_light", now=now + timedelta(seconds=30)) is True
 
 
+def test_offline_device_does_not_expose_stale_sensor_readings() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=1081, aqi=13)
+    telemetry_store.handle_message(
+        "xiaobei/v1/homes/home-01/devices/living-room-01/availability",
+        b"offline",
+        now=now + timedelta(seconds=1),
+    )
+
+    snapshot = controller.snapshot(now=now + timedelta(seconds=2))
+    living = next(room for room in snapshot["rooms"] if room["room_id"] == "living_room")
+
+    assert living["online"] is False
+    assert living["stale"] is True
+    assert living["temperature_c"] is None
+    assert living["humidity_pct"] is None
+    assert living["aqi"] is None
+    assert living["eco2_ppm"] is None
+    assert living["tvoc_mg_m3"] is None
+    assert living["hcho_mg_m3"] is None
+    assert living["light"] == {"valid": False, "raw": None, "millivolts": None}
+
+
 def test_vacuum_starts_when_home_empty_and_stops_when_someone_arrives() -> None:
     telemetry_store = store()
     controller = HomeController(layout=layout(), telemetry=telemetry_store)
@@ -384,6 +413,43 @@ def test_living_room_uses_cjs701_temperature_and_bedrooms_use_simulation() -> No
     assert rooms["master_bedroom"]["humidity_pct"] == 52.0
     assert rooms["second_bedroom"]["temperature_c"] == 23.5
     assert rooms["second_bedroom"]["humidity_pct"] == 50.0
+
+
+def test_simulated_rooms_expose_readings_instead_of_missing_values() -> None:
+    controller = HomeController(layout=layout(), telemetry=store())
+    now = fixed_now()
+
+    snapshot = controller.snapshot(now=now)
+    rooms = {room["room_id"]: room for room in snapshot["rooms"]}
+    master = rooms["master_bedroom"]
+    second = rooms["second_bedroom"]
+
+    assert master["light"] == {"valid": True, "raw": 700, "millivolts": 564}
+    assert master["aqi"] == 32
+    assert master["eco2_ppm"] == 620
+    assert master["tvoc_mg_m3"] == 0.08
+    assert master["hcho_mg_m3"] == 0.008
+    assert second["light"] == {"valid": True, "raw": 700, "millivolts": 564}
+    assert second["aqi"] == 28
+    assert second["eco2_ppm"] == 560
+    assert second["tvoc_mg_m3"] == 0.06
+    assert second["hcho_mg_m3"] == 0.006
+
+    controller.set_simulation(
+        "master_bedroom",
+        occupied=False,
+        dark=False,
+        now=now + timedelta(seconds=1),
+    )
+    bright = controller.snapshot(now=now + timedelta(seconds=1))
+    bright_master = next(
+        room for room in bright["rooms"] if room["room_id"] == "master_bedroom"
+    )
+    assert bright_master["light"] == {
+        "valid": True,
+        "raw": 2800,
+        "millivolts": 2256,
+    }
 
 
 def test_state_and_automation_survive_controller_restart(tmp_path) -> None:

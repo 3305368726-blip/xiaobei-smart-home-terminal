@@ -16,6 +16,10 @@
       "simulated": true,
       "simulated_temperature_c": 24.0,
       "simulated_humidity_pct": 52.0,
+      "simulated_aqi": 32,
+      "simulated_eco2_ppm": 620,
+      "simulated_tvoc_mg_m3": 0.08,
+      "simulated_hcho_mg_m3": 0.008,
       "aliases": ["主卧", "主卧室"]
     },
     {
@@ -25,6 +29,10 @@
       "simulated": true,
       "simulated_temperature_c": 23.5,
       "simulated_humidity_pct": 50.0,
+      "simulated_aqi": 28,
+      "simulated_eco2_ppm": 560,
+      "simulated_tvoc_mg_m3": 0.06,
+      "simulated_hcho_mg_m3": 0.006,
       "aliases": ["次卧", "次卧室"]
     }
   ],
