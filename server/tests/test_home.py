@@ -34,10 +34,21 @@ def layout() -> HomeLayout:
 def telemetry_payload(
     *,
     detected: bool,
+    occupied: bool | None = None,
+    last_motion_age_ms: int | None = None,
     light_raw: int = 500,
     aqi: int = 30,
     seq: int = 1,
 ) -> bytes:
+    motion: dict[str, object] = {
+        "valid": True,
+        "detected": detected,
+        "error": None,
+    }
+    if occupied is not None:
+        motion["occupied"] = occupied
+    if last_motion_age_ms is not None:
+        motion["last_motion_age_ms"] = last_motion_age_ms
     return json.dumps(
         {
             "schema": 1,
@@ -72,11 +83,7 @@ def telemetry_payload(
                     "millivolts": 1000,
                     "error": None,
                 },
-                "motion": {
-                    "valid": True,
-                    "detected": detected,
-                    "error": None,
-                },
+                "motion": motion,
             },
         }
     ).encode()
@@ -91,6 +98,8 @@ def send_telemetry(
     *,
     now: datetime,
     detected: bool,
+    occupied: bool | None = None,
+    last_motion_age_ms: int | None = None,
     light_raw: int = 500,
     aqi: int = 30,
     seq: int = 1,
@@ -99,6 +108,8 @@ def send_telemetry(
         "xiaobei/v1/homes/home-01/devices/living-room-01/telemetry",
         telemetry_payload(
             detected=detected,
+            occupied=occupied,
+            last_motion_age_ms=last_motion_age_ms,
             light_raw=light_raw,
             aqi=aqi,
             seq=seq,
@@ -198,6 +209,43 @@ def test_real_pir_auto_light_turns_on_and_off_after_delay() -> None:
     living = next(room for room in snapshot["rooms"] if room["room_id"] == "living_room")
     assert living["occupancy"]["present"] is False
     assert appliance_state(controller, "living_light", now=after_delay) is False
+
+
+def test_device_stable_occupancy_is_not_held_twice() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(
+        telemetry_store,
+        now=now,
+        detected=False,
+        occupied=True,
+        last_motion_age_ms=1000,
+        light_raw=3000,
+        seq=1,
+    )
+
+    occupied = controller.snapshot(now=now)
+    living = next(
+        room for room in occupied["rooms"] if room["room_id"] == "living_room"
+    )
+    assert living["occupancy"]["present"] is True
+    assert living["occupancy"]["last_motion_at"] == "2026-12-16T09:59:59+00:00"
+
+    cleared = now + timedelta(seconds=5)
+    send_telemetry(
+        telemetry_store,
+        now=cleared,
+        detected=False,
+        occupied=False,
+        last_motion_age_ms=121000,
+        light_raw=3000,
+        seq=2,
+    )
+    snapshot = controller.snapshot(now=cleared)
+    living = next(room for room in snapshot["rooms"] if room["room_id"] == "living_room")
+    assert living["occupancy"]["present"] is False
+    assert living["occupancy"]["last_motion_at"] is None
 
 
 def test_bright_room_does_not_auto_turn_on_light() -> None:

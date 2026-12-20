@@ -77,6 +77,28 @@ static void update_appliance_states(const cJSON *appliances)
     ESP_LOGI(TAG, "appliance snapshot updated");
 }
 
+static void update_presence_settings(const cJSON *presence)
+{
+    if (!cJSON_IsObject(presence)) {
+        return;
+    }
+    const cJSON *delay = cJSON_GetObjectItemCaseSensitive(presence, "off_delay_seconds");
+    if (!cJSON_IsNumber(delay)) {
+        return;
+    }
+    const int seconds = delay->valueint;
+    if (
+        seconds < 5 ||
+        seconds > 3600 ||
+        delay->valuedouble != (double)seconds
+    ) {
+        ESP_LOGW(TAG, "ignored invalid presence off delay");
+        return;
+    }
+    pir_sensor_set_off_delay_ms((uint32_t)seconds * 1000U);
+    ESP_LOGI(TAG, "presence off delay=%d", seconds);
+}
+
 static void handle_command_payload(const char *payload, size_t length)
 {
     cJSON *root = cJSON_ParseWithLength(payload, length);
@@ -125,6 +147,8 @@ static void handle_command_payload(const char *payload, size_t length)
     if (cJSON_IsObject(appliances)) {
         update_appliance_states(appliances);
     }
+    const cJSON *presence = cJSON_GetObjectItemCaseSensitive(root, "presence");
+    update_presence_settings(presence);
     const cJSON *light = cJSON_GetObjectItemCaseSensitive(outputs, "living_light");
     const cJSON *servo = cJSON_GetObjectItemCaseSensitive(outputs, "vacuum_servo");
     if (!cJSON_IsBool(servo)) {
@@ -301,10 +325,27 @@ static char *build_payload(const char *reason)
         cJSON_AddNullToObject(light_json, "millivolts");
     }
 
-    bool motion = pir_sensor_motion_detected();
+    pir_sensor_snapshot_t motion = {0};
+    pir_sensor_get_snapshot(&motion);
     cJSON *motion_json = cJSON_AddObjectToObject(sensors, "motion");
     cJSON_AddBoolToObject(motion_json, "valid", true);
-    cJSON_AddBoolToObject(motion_json, "detected", motion);
+    cJSON_AddBoolToObject(motion_json, "raw_detected", motion.raw_detected);
+    cJSON_AddBoolToObject(motion_json, "detected", motion.trigger_detected);
+    cJSON_AddBoolToObject(motion_json, "occupied", motion.occupied);
+    if (motion.last_motion_age_ms == UINT64_MAX) {
+        cJSON_AddNullToObject(motion_json, "last_motion_age_ms");
+    } else {
+        cJSON_AddNumberToObject(
+            motion_json,
+            "last_motion_age_ms",
+            (double)motion.last_motion_age_ms
+        );
+    }
+    cJSON_AddNumberToObject(
+        motion_json,
+        "off_delay_ms",
+        (double)motion.off_delay_ms
+    );
     cJSON_AddNullToObject(motion_json, "error");
 
     char *serialized = cJSON_PrintUnformatted(root);
@@ -339,7 +380,8 @@ static void publish_telemetry(const char *reason)
 static void telemetry_task(void *argument)
 {
     (void)argument;
-    bool previous_motion = pir_sensor_motion_detected();
+    bool previous_trigger = false;
+    bool previous_occupied = false;
     bool announced_connection = false;
     int64_t last_report_us = 0;
 
@@ -360,9 +402,15 @@ static void telemetry_task(void *argument)
             announced_connection = false;
         }
 
-        bool motion = pir_sensor_motion_detected();
-        if (motion != previous_motion) {
-            previous_motion = motion;
+        pir_sensor_update();
+        pir_sensor_snapshot_t motion = {0};
+        pir_sensor_get_snapshot(&motion);
+        if (
+            motion.trigger_detected != previous_trigger ||
+            motion.occupied != previous_occupied
+        ) {
+            previous_trigger = motion.trigger_detected;
+            previous_occupied = motion.occupied;
             publish_telemetry("motion_change");
             last_report_us = esp_timer_get_time();
         }

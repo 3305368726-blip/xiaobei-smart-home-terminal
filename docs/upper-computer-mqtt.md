@@ -22,7 +22,8 @@ xiaobei/v1/homes/home-01/devices/{device_id}/commands
 
 设备账号只读订阅自己的 `commands` 主题，`dashboard` 账号没有该主题权限。
 当前 `commands` retained 消息使用 `schema: 2`，在 `outputs` 中同时给出
-`living_light` 和 `vacuum_servo` 状态，分别控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机。
+`living_light` 和 `vacuum_servo` 状态，分别控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机；
+`presence.off_delay_seconds` 向设备同步无人保持时间。
 
 ## 订阅主题
 
@@ -78,3 +79,4 @@ client.loop_forever()
 - `availability=offline` 时把设备标为离线，不要继续把 retained 快照当成实时值。
 - `telemetry` 超过 15 秒未更新时，上位机应把设备标为“数据陈旧”。
 - `sensors.*.valid=false` 时展示 `error`，不要显示旧值。
+- 人体状态使用 `sensors.motion.occupied`；`raw_detected` 和 `detected` 是触发诊断值，会随运动脉冲变化，不能直接作为持续“有人”状态。

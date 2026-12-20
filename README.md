@@ -6,9 +6,9 @@
 
 ## 项目目标
 
-- 家庭环境传感器每 5 秒上报，PIR 状态变化时立即上报。
+- 家庭环境传感器每 5 秒上报，PIR 稳定占用状态变化时立即上报。
 - 浏览器 3D 上位机显示房间、传感器、在线状态和虚拟电器，并实时同步云端状态、客厅小灯泡和扫地机器人模拟舵机。
-- 设备 128×160 TFT 默认显示 CJS-701、DHT22、光敏、PIR 的实时数据，以及客厅、主卧、次卧七台虚拟设备的开关状态。
+- 设备 128×160 TFT 默认显示 CJS-701、DHT22、光敏、PIR 稳定占用状态，以及客厅、主卧、次卧七台虚拟设备的开关状态。
 - 普通语音对话生成回答后自动切到回答页；播放结束 30 秒后回到进入回答页前的普通页面，默认是数据页。
 - 支持语音切换“数据页 / 表情页 / 回答页”，手动切换的模式不会自动返回。
 - 客厅使用真实 PIR 和光敏数据；主卧、次卧使用明确标注的模拟有人/偏暗输入。
@@ -25,6 +25,7 @@
 - 已启用板载 8 MB Octal PSRAM，mbedTLS 使用 PSRAM 内存；v0.9.5 关闭 Wi-Fi 省电、将 WebSocket 任务栈扩到 8 KB，并使用 1 MB PSRAM 静态音频缓冲，真实按键录音、ASR、对话、TTS 接收与播放已实机完整跑通。
 - MQTTS 客户端和服务器 8883 服务已部署；迁移到新 ECS 后必须在安全组放行入方向 TCP 8883，否则设备会连接超时，但 WSS 语音链路仍可独立工作。
 - 已接入 DHT22、CJS-701、光敏模块和 HC-SR501。
+- PIR 原始输出先经过 300 ms 连续高电平抗抖，再进入稳定占用状态；设备屏幕、MQTT 遥测和云端的“有人”使用同一状态，云端把可配置的无人延时同步给设备，避免屏幕先变无人或重复计算保持时间。
 - 固件新增 MQTTS 遥测模块、LWT、retained 状态和 5 秒发布任务。
 - 云端新增多终端注册表、遥测缓存、本机/房间传感器查询和 MQTT 后台订阅。
 - 当前固件、服务端、部署和测试均不包含门体、门锁或无人机母座控制能力；GPIO47 上的 MG90S 舵机只用于模拟扫地机器人运动。
@@ -140,6 +141,7 @@ airdiag    # 显示 UART 收包字节、有效帧、校验错误和末尾原始�
 airparse   # 用说明书示例帧验证解析逻辑
 dht        # 显示 DHT22 最新温湿度
 sensors    # 一次显示 PIR、光照、CJS-701、DHT22 状态
+pir        # 显示 PIR 原始电平、抗抖触发、稳定占用状态和剩余保持时间
 mic [seconds]  # 测量 INMP441 峰值、RMS 和采样帧数
 streamtest [seconds] # 运行正常麦克风任务并诊断音频采集
 wstest [frames] [ms] # 直接上传 640 字节 WebSocket 帧，诊断 TLS/TCP 上行
@@ -199,8 +201,8 @@ xiaobei/v1/homes/{home_id}/devices/{device_id}/commands
 
 - `telemetry`：QoS 1、retained。
 - `availability`：QoS 1、retained，值为 `online` 或 `offline`；离线由 LWT 发布。
-- `commands`：QoS 1、retained，由云端网关发布，设备账号只读订阅；同步 `living_light` 和扫地 `vacuum_servo`。
-- 环境值每 5 秒发布；PIR 变化和启动时立即发布。
+- `commands`：QoS 1、retained，由云端网关发布，设备账号只读订阅；同步虚拟电器状态、`living_light`、扫地 `vacuum_servo` 和 PIR 无人保持时间。
+- 环境值每 5 秒发布；PIR 抗抖触发或稳定占用状态变化、以及启动时立即发布。
 - 上位机订阅示例：
 
 ```text
@@ -246,14 +248,18 @@ xiaobei/v1/homes/home-01/devices/+/availability
     },
     "motion": {
       "valid": true,
+      "raw_detected": false,
       "detected": false,
+      "occupied": true,
+      "last_motion_age_ms": 38000,
+      "off_delay_ms": 120000,
       "error": null
     }
   }
 }
 ```
 
-`reason` 为 `boot`、`periodic` 或 `motion_change`。传感器无效时 `valid=false`，数值字段为 `null`，`error` 为 ESP-IDF 错误名。
+`reason` 为 `boot`、`periodic` 或 `motion_change`。`raw_detected` 是最近的原始 GPIO 采样，`detected` 是连续 300 ms 确认后的运动触发，`occupied` 是按 `off_delay_ms` 保持的稳定占用状态。屏幕和上位机显示必须使用 `occupied`，不要直接使用原始 `detected`。传感器无效时 `valid=false`，数值字段为 `null`，`error` 为 ESP-IDF 错误名。
 
 ### Command JSON
 
@@ -272,11 +278,14 @@ xiaobei/v1/homes/home-01/devices/+/availability
     "second_light": false,
     "robot_vacuum": false,
     "air_purifier": false
+  },
+  "presence": {
+    "off_delay_seconds": 120
   }
 }
 ```
 
-云端在任意虚拟电器状态变化、以及重连后发布整份状态快照。`outputs` 用于控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机；`appliances` 用于设备 TFT 显示七个房间/家电状态。固件仍兼容旧的 `schema: 1` 客厅灯消息和过渡字段 `vacuum_motor`。`dashboard` MQTT 账号仍为只读，不能发布控制命令。
+云端在任意虚拟电器状态、PIR 无人延时变化及重连后发布整份状态快照。`outputs` 用于控制 GPIO42 小灯泡和 GPIO47 MG90S 舵机；`appliances` 用于设备 TFT 显示七个房间/家电状态；`presence.off_delay_seconds` 让设备本地保持与云端自动逻辑相同的无人时间。固件仍兼容旧的 `schema: 1` 客厅灯消息、没有 `presence` 的旧命令和过渡字段 `vacuum_motor`。`dashboard` MQTT 账号仍为只读，不能发布控制命令。
 
 上位机订阅示例见 [docs/upper-computer-mqtt.md](docs/upper-computer-mqtt.md)。
 
@@ -289,7 +298,7 @@ xiaobei/v1/homes/home-01/devices/+/availability
 - 主卧、次卧：上位机提供“有人/无人”和“偏暗/偏亮”模拟开关；温湿度分别使用模拟值 `24.0°C / 52%`、`23.5°C / 50%`。当前光敏模块越亮 ADC 越低，因此模拟值为偏暗 `2800`、偏亮 `700`；AQI、eCO₂、TVOC 和甲醛使用配置中的模拟值，页面明确标记为模拟演示。
 - 真实房间离线或数据超过 15 秒时，页面不再保留旧温湿度、AQI 或光照 ADC，而是统一显示“不可用”；模拟房间始终显示一致的模拟读数。
 - 3D 房间照明跟随“偏暗/偏亮”状态：偏暗时降低房间材质亮度和补光，偏亮时恢复；该变化独立于灯具开关，便于直接看到模拟输入效果。
-- 占用保持：真实 PIR 检测到运动后标记有人；连续 120 秒无运动后变为无人。主卧、次卧的演示开关立即切换有人/无人。
+- 占用保持：真实 PIR 确认到运动后标记有人；连续达到当前无人保持时间（默认 120 秒）无运动后变为无人。设备屏幕与云端使用同一稳定状态，持续时间不足 300 毫秒的孤立电气脉冲不会刷新状态。HC-SR501 本质上检测运动而非呼吸或静止人体，长时间完全静止仍可能变为无人；需要真正静态存在检测时应更换毫米波人体存在传感器。主卧、次卧的演示开关立即切换有人/无人。
 - 自动灯光：有人且偏暗时自动开灯；真实房间无人持续 120 秒后自动关灯，模拟房间切换为无人后立即关灯；手动开关立即生效，并在本次占用/明暗状态不变期间不被自动逻辑覆盖。
 - 自动扫地：所有房间占用状态都可用且均为无人时自动启动扫地机器人；任一房间变为有人时自动停止。任一房间传感器不可用时不自动启动。手动操作在本次全家有人/无人状态不变期间优先。
 - 实体联动：`robot_vacuum` 为开启时 GPIO47 输出 800–2200µs 的往复 PWM，3D 扫地机器人移动且 MG90S 舵机左右摆动；关闭或回充时舵机回到 1500µs 中位。
@@ -525,6 +534,13 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 按实机光敏模块修正自动灯光方向：光照越强 ADC 越低，默认改为 `dark_when=above`，即 ADC 高于 `1500` 判为偏暗。
 - 主卧、次卧模拟光照改为偏暗 `2800`、偏亮 `700`，与真实模块方向一致。
 - 更新上位机默认选项和 README 说明；全量测试、Ruff、前端测试与构建通过。
+
+### v0.9.8 修订 — 2026-12-20 PIR 占用保持
+
+- 修复 HC-SR501 原始电平直接驱动屏幕和遥测、运动脉冲结束后立即显示“无人”的问题。
+- 固件对 PIR 增加 300 ms 连续高电平抗抖，并维护统一的稳定占用状态；设备数据页改为显示该状态，原始电平只在遥测和串口诊断中保留。
+- 云端 `commands` 快照新增 `presence.off_delay_seconds`，把上位机配置的无人保持时间同步到设备；新固件通过 `motion.occupied` 上报稳定状态，云端不在其上重复叠加 120 秒保持，同时继续兼容旧固件。
+- 修复人体状态在屏幕、云端和上位机之间不一致的问题；ESP32-S3 固件编译通过。
 
 ### v0.9.8 修订 — 2026-12-20
 

@@ -83,7 +83,8 @@ reboot
 
 - 启动自检会检查 I2S、麦克风、功放、ST7735 TFT 和传感器初始化结果。
 - 按键按下为高电平。
-- 遥测每 5 秒发布一次，PIR 状态变化立即发布。
+- 遥测每 5 秒发布一次，PIR 抗抖触发或稳定占用状态变化立即发布。
+- PIR 连续高电平达到 300 ms 才确认运动，并按云端 `presence.off_delay_seconds` 保持稳定占用状态；数据页、MQTT 遥测和云端统一读取该状态，原始电平仅用于诊断。
 - 设备订阅 `xiaobei/v1/homes/{home_id}/devices/{device_id}/commands`，解析 `schema: 2`
   的 `outputs.living_light` 和 `outputs.vacuum_servo`，分别控制 GPIO42 与 GPIO47；QoS 1、
   retained，重连后自动恢复当前状态。固件仍兼容旧的 `schema: 1` 客厅灯消息和过渡字段
@@ -145,6 +146,7 @@ air        # 最新解析值
 airdiag    # UART 收包字节、有效帧、校验错误、末尾原始字节
 airparse   # 用示例帧验证解析器
 sensors    # PIR、光照、CJS-701、DHT22 总览
+pir        # 原始电平、抗抖触发、稳定占用、上次运动年龄和无人保持时间
 bulb       # 查看小灯泡 GPIO42 当前输出状态
 bulb on    # 手动点亮小灯泡
 bulb off   # 手动熄灭小灯泡
@@ -163,6 +165,12 @@ screen answer # 显示最近一次回答
 当前实机诊断：CJS-701 的 UART 已对调为 TX→GPIO40、RX→GPIO41，`airdiag` 为 `rx_bytes=90 / valid_frames=5 / checksum_errors=0`，实时读到 AQI 14、eCO₂ 421 ppm、TVOC 0.044 mg/m³、甲醛 0.009 mg/m³、温度 25.71°C、湿度 31.21%；DHT22 当前未接，因此无效属预期。
 
 ## 版本历史
+
+### v0.9.8 修订 — 2026-12-20
+
+- PIR 增加 300 ms 连续高电平抗抖和本地稳定占用状态；默认无人保持 120 秒，并由云端 `presence.off_delay_seconds` 动态同步。
+- MQTT `motion` 增加 `raw_detected`、`occupied`、`last_motion_age_ms` 和 `off_delay_ms`；`detected` 现在表示抗抖后的运动触发。
+- TFT 数据页改为显示稳定占用状态，串口 `pir`/`sensors` 同时输出原始触发和稳定状态，便于区分传感器抖动与真实运动。
 
 ### v0.9.8 — 2026-12-14
 

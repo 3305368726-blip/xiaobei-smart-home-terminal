@@ -42,6 +42,11 @@ def device_command(home: HomeController) -> tuple[str, bytes] | None:
             "schema": 2,
             "outputs": outputs,
             "appliances": appliances,
+            "presence": {
+                "off_delay_seconds": int(
+                    snapshot["automation"]["occupancy_off_delay_seconds"]
+                ),
+            },
         },
         ensure_ascii=False,
         separators=(",", ":"),

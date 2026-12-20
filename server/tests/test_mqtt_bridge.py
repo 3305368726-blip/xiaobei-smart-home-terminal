@@ -55,6 +55,9 @@ def test_device_command_targets_the_living_room_device() -> None:
             "robot_vacuum": False,
             "air_purifier": False,
         },
+        "presence": {
+            "off_delay_seconds": 120,
+        },
     }
 
 
@@ -98,6 +101,20 @@ def test_device_command_includes_all_room_appliance_states() -> None:
     assert appliances["air_purifier"] is True
     assert appliances["master_ac"] is False
     assert appliances["living_ac"] is False
+
+
+def test_device_command_publishes_updated_presence_delay() -> None:
+    home = make_home()
+    home.update_automation(
+        occupancy_off_delay_seconds=180,
+        now=NOW,
+    )
+
+    command = device_command(home)
+
+    assert command is not None
+    _, payload = command
+    assert json.loads(payload)["presence"] == {"off_delay_seconds": 180}
 
 
 def test_mqtt_acl_allows_only_gateway_command_publish_and_device_subscribe() -> None:

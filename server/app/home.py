@@ -7,7 +7,7 @@ import re
 import tempfile
 import threading
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -697,6 +697,23 @@ class HomeController:
             runtime.occupied_available = False
             return
         runtime.occupied_available = True
+        occupied = motion.get("occupied")
+        if isinstance(occupied, bool):
+            if not occupied:
+                runtime.occupied = False
+                runtime.last_motion_at = None
+                return
+            runtime.occupied = True
+            age_ms = motion.get("last_motion_age_ms")
+            if (
+                isinstance(age_ms, int)
+                and not isinstance(age_ms, bool)
+                and age_ms >= 0
+            ):
+                runtime.last_motion_at = now - timedelta(milliseconds=age_ms)
+            else:
+                runtime.last_motion_at = now
+            return
         if detected:
             runtime.occupied = True
             runtime.last_motion_at = now

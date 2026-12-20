@@ -380,8 +380,18 @@ static void handle_command(char *line)
             (unsigned long)capacity
         );
     } else if (strcmp(command, "pir") == 0) {
-        int level = pir_sensor_motion_detected() ? 1 : 0;
-        printf("pir_level=%d state=%s\n", level, level ? "MOTION" : "IDLE");
+        pir_sensor_snapshot_t snapshot = {0};
+        pir_sensor_get_snapshot(&snapshot);
+        printf(
+            "pir_raw=%d trigger=%d occupied=%d state=%s "
+            "last_motion_age_ms=%llu off_delay_ms=%lu\n",
+            snapshot.raw_detected ? 1 : 0,
+            snapshot.trigger_detected ? 1 : 0,
+            snapshot.occupied ? 1 : 0,
+            snapshot.occupied ? "OCCUPIED" : "EMPTY",
+            (unsigned long long)snapshot.last_motion_age_ms,
+            (unsigned long)snapshot.off_delay_ms
+        );
     } else if (strcmp(command, "light") == 0) {
         light_sensor_reading_t reading;
         esp_err_t result = light_sensor_read(&reading);
@@ -431,9 +441,13 @@ static void handle_command(char *line)
         esp_err_t light_result = light_sensor_read(&light);
         bool air_valid = cjs701_get_latest(&air) == ESP_OK;
         bool dht_valid = dht22_get_latest(&dht) == ESP_OK;
+        pir_sensor_snapshot_t motion = {0};
+        pir_sensor_get_snapshot(&motion);
         printf(
-            "sensors pir_level=%d light_raw=%d air_valid=%d dht_valid=%d\n",
-            pir_sensor_motion_detected() ? 1 : 0,
+            "sensors pir_raw=%d pir_occupied=%d light_raw=%d "
+            "air_valid=%d dht_valid=%d\n",
+            motion.raw_detected ? 1 : 0,
+            motion.occupied ? 1 : 0,
             light_result == ESP_OK ? light.raw : 0,
             air_valid ? 1 : 0,
             dht_valid ? 1 : 0
