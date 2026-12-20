@@ -384,13 +384,14 @@ static void handle_command(char *line)
         pir_sensor_get_snapshot(&snapshot);
         printf(
             "pir_raw=%d trigger=%d occupied=%d state=%s "
-            "last_motion_age_ms=%llu off_delay_ms=%lu\n",
+            "last_motion_age_ms=%llu off_delay_ms=%lu display=%d\n",
             snapshot.raw_detected ? 1 : 0,
             snapshot.trigger_detected ? 1 : 0,
             snapshot.occupied ? 1 : 0,
             snapshot.occupied ? "OCCUPIED" : "EMPTY",
             (unsigned long long)snapshot.last_motion_age_ms,
-            (unsigned long)snapshot.off_delay_ms
+            (unsigned long)snapshot.off_delay_ms,
+            pir_sensor_display_occupied() ? 1 : 0
         );
     } else if (strcmp(command, "light") == 0) {
         light_sensor_reading_t reading;

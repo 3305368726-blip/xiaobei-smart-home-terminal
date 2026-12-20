@@ -168,6 +168,12 @@ screen answer # 显示最近一次回答
 
 ## 版本历史
 
+### v0.9.8 修订 — 2026-12-20 PIR 显示 3 秒保持
+
+- 新增 `PIR_DISPLAY_HOLD_MS 3000` 和 `pir_sensor_display_occupied()`：TFT 每次看到 `raw_detected=1` 后至少保持 `YES` 3 秒。
+- 显示保持与稳定占用分离；MQTT、云端自动化和扫地机器人继续使用 300 ms 抗抖与 120 秒无人保持的 `occupied`。
+- 串口 `pir` 输出新增 `display` 字段，可分别观察原始值、3 秒显示保持值和稳定占用值。
+
 ### v0.9.8 修订 — 2026-12-20 PIR 显示与自动化拆分
 
 - TFT 数据页改为直接显示 `pir_sensor_raw_detected()`：HC-SR501 输出回到低电平时屏幕立即显示 `NO`。

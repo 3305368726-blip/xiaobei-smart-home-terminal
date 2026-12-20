@@ -294,6 +294,46 @@ def test_cloud_presence_tracks_raw_pir_while_vacuum_waits_for_stable_clear() -> 
     assert states["robot_vacuum"] is True
 
 
+def test_cloud_presence_holds_three_seconds_after_raw_signal() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(
+        telemetry_store,
+        now=now,
+        detected=True,
+        raw_detected=True,
+        occupied=True,
+        last_motion_age_ms=0,
+        light_raw=900,
+        seq=1,
+    )
+
+    assert controller.snapshot(now=now)["rooms"][0]["occupancy"]["present"] is True
+
+    raw_released = now + timedelta(seconds=1)
+    send_telemetry(
+        telemetry_store,
+        now=raw_released,
+        detected=False,
+        raw_detected=False,
+        occupied=True,
+        last_motion_age_ms=1000,
+        light_raw=900,
+        seq=2,
+    )
+
+    held = controller.snapshot(now=now + timedelta(seconds=2.9))
+    assert held["rooms"][0]["occupancy"]["present"] is True
+    states = {item["appliance_id"]: item["on"] for item in held["appliances"]}
+    assert states["robot_vacuum"] is False
+
+    expired = controller.snapshot(now=now + timedelta(seconds=3.1))
+    assert expired["rooms"][0]["occupancy"]["present"] is False
+    states = {item["appliance_id"]: item["on"] for item in expired["appliances"]}
+    assert states["robot_vacuum"] is False
+
+
 def test_bright_room_does_not_auto_turn_on_light() -> None:
     telemetry_store = store()
     controller = HomeController(layout=layout(), telemetry=telemetry_store)

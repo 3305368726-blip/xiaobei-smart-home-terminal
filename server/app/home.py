@@ -19,6 +19,7 @@ LOGGER = logging.getLogger("xiaobei.home")
 _IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 _LOCAL_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{1,62}$")
 _APPLIANCE_KINDS = {"light", "ac", "vacuum", "purifier"}
+_DISPLAY_OCCUPANCY_HOLD_SECONDS = 3.0
 
 
 class HomeError(ValueError):
@@ -286,6 +287,7 @@ class AutomationSettings:
 class _RoomRuntime:
     occupied: bool = False
     present_occupied: bool = False
+    present_last_signal_at: datetime | None = None
     occupied_available: bool = False
     last_motion_at: datetime | None = None
     dark: bool | None = None
@@ -700,9 +702,19 @@ class HomeController:
             return
         runtime.occupied_available = True
         raw_detected = motion.get("raw_detected")
-        runtime.present_occupied = (
-            raw_detected if isinstance(raw_detected, bool) else detected
-        )
+        present_signal = raw_detected if isinstance(raw_detected, bool) else detected
+        if present_signal:
+            runtime.present_occupied = True
+            runtime.present_last_signal_at = now
+        elif (
+            runtime.present_last_signal_at is not None
+            and (now - runtime.present_last_signal_at).total_seconds()
+            < _DISPLAY_OCCUPANCY_HOLD_SECONDS
+        ):
+            runtime.present_occupied = True
+        else:
+            runtime.present_occupied = False
+            runtime.present_last_signal_at = None
         occupied = motion.get("occupied")
         if isinstance(occupied, bool):
             if not occupied:

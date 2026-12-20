@@ -398,7 +398,7 @@ static void render_data_frame(board_state_t state)
         dht22_get_latest(&dht) == ESP_OK && dht.age_ms <= SENSOR_STALE_MS;
     light_sensor_reading_t light = {0};
     bool light_ok = light_sensor_read(&light) == ESP_OK;
-    bool raw_detected = pir_sensor_raw_detected();
+    bool occupied = pir_sensor_display_occupied();
 
     char line[32];
     if (cjs_ok) {
@@ -453,8 +453,8 @@ static void render_data_frame(board_state_t state)
     draw_text(
         104,
         65,
-        raw_detected ? "YES" : "NO",
-        raw_detected ? COLOR_GREEN : COLOR_WHITE
+        occupied ? "YES" : "NO",
+        occupied ? COLOR_GREEN : COLOR_WHITE
     );
     draw_hline(76, COLOR_MUTED);
 

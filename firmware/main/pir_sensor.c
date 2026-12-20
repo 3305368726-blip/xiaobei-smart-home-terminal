@@ -9,6 +9,7 @@
 static const char *TAG = "pir";
 static portMUX_TYPE s_state_lock = portMUX_INITIALIZER_UNLOCKED;
 static int64_t s_high_since_us = -1;
+static int64_t s_last_raw_high_us = -1;
 static int64_t s_last_motion_us = -1;
 static bool s_raw_detected;
 static bool s_trigger_detected;
@@ -36,6 +37,7 @@ esp_err_t pir_sensor_init(void)
 
     taskENTER_CRITICAL(&s_state_lock);
     s_high_since_us = -1;
+    s_last_raw_high_us = -1;
     s_last_motion_us = -1;
     s_raw_detected = false;
     s_trigger_detected = false;
@@ -53,6 +55,7 @@ void pir_sensor_update(void)
     taskENTER_CRITICAL(&s_state_lock);
     s_raw_detected = raw_detected;
     if (raw_detected) {
+        s_last_raw_high_us = now_us;
         if (s_high_since_us < 0) {
             s_high_since_us = now_us;
         }
@@ -82,6 +85,18 @@ bool pir_sensor_raw_detected(void)
     const bool detected = s_raw_detected;
     taskEXIT_CRITICAL(&s_state_lock);
     return detected;
+}
+
+bool pir_sensor_display_occupied(void)
+{
+    const int64_t now_us = esp_timer_get_time();
+    taskENTER_CRITICAL(&s_state_lock);
+    const uint64_t raw_age_ms = age_ms(now_us, s_last_raw_high_us);
+    const bool display_occupied =
+        s_raw_detected ||
+        (raw_age_ms != UINT64_MAX && raw_age_ms < PIR_DISPLAY_HOLD_MS);
+    taskEXIT_CRITICAL(&s_state_lock);
+    return display_occupied;
 }
 
 bool pir_sensor_motion_detected(void)

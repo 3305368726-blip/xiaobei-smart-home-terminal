@@ -79,5 +79,5 @@ client.loop_forever()
 - `availability=offline` 时把设备标为离线，不要继续把 retained 快照当成实时值。
 - `telemetry` 超过 15 秒未更新时，上位机应把设备标为“数据陈旧”。
 - `sensors.*.valid=false` 时展示 `error`，不要显示旧值。
-- 上位机显示客厅有人/无人状态时使用 `sensors.motion.raw_detected`，与设备 TFT 数据页一致，原始输出变低后立即显示无人。
+- 上位机显示客厅有人/无人状态时使用 `sensors.motion.raw_detected`，与设备 TFT 数据页一致；每次收到 `raw_detected=true` 后至少保持 3 秒有人，防止短脉冲造成界面闪烁。
 - 扫地机器人等需要避免抖动的自动化逻辑使用 `sensors.motion.occupied`；它保留 300 ms 抗抖和默认 120 秒无人延时。`detected` 是抗抖后的瞬时触发诊断值。

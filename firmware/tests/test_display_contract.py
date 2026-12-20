@@ -46,7 +46,7 @@ def test_display_data_page_uses_real_sensors_and_preserves_face_code() -> None:
         "cjs701_get_latest",
         "dht22_get_latest",
         "light_sensor_read",
-        "pir_sensor_raw_detected",
+        "pir_sensor_display_occupied",
         "mqtt_telemetry_get_appliance_states",
         "wifi_manager_is_connected",
     ):

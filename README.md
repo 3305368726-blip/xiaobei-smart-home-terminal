@@ -261,7 +261,7 @@ xiaobei/v1/homes/home-01/devices/+/availability
 }
 ```
 
-`reason` 为 `boot`、`periodic` 或 `motion_change`。`raw_detected` 是最近的原始 GPIO 采样，`detected` 是连续 300 ms 确认后的运动触发，`occupied` 是按 `off_delay_ms` 保持的稳定占用状态。设备 TFT 数据页和云端上位机的客厅有人/无人状态都直接使用 `raw_detected`，模块输出变低后立即显示无人；扫地机器人自动化使用 `occupied`，继续遵守 120 秒无人保持。传感器无效时 `valid=false`，数值字段为 `null`，`error` 为 ESP-IDF 错误名。
+`reason` 为 `boot`、`periodic` 或 `motion_change`。`raw_detected` 是最近的原始 GPIO 采样，`detected` 是连续 300 ms 确认后的运动触发，`occupied` 是按 `off_delay_ms` 保持的稳定占用状态。设备 TFT 数据页和云端上位机的客厅有人/无人状态都使用 `raw_detected`，每次收到高电平后至少保持 3 秒“有人”；扫地机器人自动化使用 `occupied`，继续遵守 120 秒无人保持。传感器无效时 `valid=false`，数值字段为 `null`，`error` 为 ESP-IDF 错误名。
 
 ### Command JSON
 
@@ -530,6 +530,12 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 不要允许 DeepSeek 输出直接执行电器开关；所有控制必须经过确定性指令解析器。
 
 ## 版本历史
+
+### v0.9.8 修订 — 2026-12-20 PIR 显示 3 秒保持
+
+- 设备 TFT 新增独立显示保持：任意一次 `raw_detected=1` 后，`pir_sensor_display_occupied()` 至少保持 3 秒为真，原始信号短暂消失时不会立即闪成 `NO`。
+- 云端上位机客厅 `occupancy.present` 同步增加 3 秒显示保持；稳定 `occupied` 状态和扫地机器人 120 秒无人保持逻辑保持不变。
+- 串口 `pir` 命令增加 `display` 字段，便于区分原始电平、显示保持和稳定占用三种状态。
 
 ### v0.9.8 修订 — 2026-12-20 PIR 显示与自动化拆分
 
