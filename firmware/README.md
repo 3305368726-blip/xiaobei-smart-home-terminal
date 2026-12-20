@@ -137,6 +137,8 @@ uv run --project server pytest firmware\tests -q
 | 客厅灯小灯泡 | 正极 / 负极 | GPIO42 / GND | 3.3V 小灯泡，高电平点亮；不接市电 |
 | MG90S 扫地模拟舵机 | 信号 / 电源 / GND | GPIO47 / 5V / GND | 50Hz PWM；舵机电源不要接 3.3V |
 
+HC-SR501 的 `VCC` 必须接 5V，不能接 3.3V。模块最低工作电压为 4.5V，接 3.3V 会周期性误触发；其板载 `7133-1`、`22 µF`、`103` 和 `104` 已构成去耦，不需要重复加外部电源电容。
+
 完整接线图和检查说明见根目录 `README.md` 与 `docs/wiring.svg`。
 
 设备串口可用以下只读命令检查 CJS-701：
@@ -171,6 +173,7 @@ screen answer # 显示最近一次回答
 - PIR 增加 300 ms 连续高电平抗抖和本地稳定占用状态；默认无人保持 120 秒，并由云端 `presence.off_delay_seconds` 动态同步。
 - MQTT `motion` 增加 `raw_detected`、`occupied`、`last_motion_age_ms` 和 `off_delay_ms`；`detected` 现在表示抗抖后的运动触发。
 - TFT 数据页改为显示稳定占用状态，串口 `pir`/`sensors` 同时输出原始触发和稳定状态，便于区分传感器抖动与真实运动。
+- 实机复核确认 HC-SR501 必须接 5V；3.3V 欠压会导致约 1 秒高电平与约 2.5 秒封锁时间循环的误触发，改接 5V 后无人采样不再触发。
 
 ### v0.9.8 — 2026-12-14
 
