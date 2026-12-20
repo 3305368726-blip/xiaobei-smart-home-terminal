@@ -261,7 +261,7 @@ xiaobei/v1/homes/home-01/devices/+/availability
 }
 ```
 
-`reason` 为 `boot`、`periodic` 或 `motion_change`。`raw_detected` 是最近的原始 GPIO 采样，`detected` 是连续 300 ms 确认后的运动触发，`occupied` 是按 `off_delay_ms` 保持的稳定占用状态。屏幕和上位机显示必须使用 `occupied`，不要直接使用原始 `detected`。传感器无效时 `valid=false`，数值字段为 `null`，`error` 为 ESP-IDF 错误名。
+`reason` 为 `boot`、`periodic` 或 `motion_change`。`raw_detected` 是最近的原始 GPIO 采样，`detected` 是连续 300 ms 确认后的运动触发，`occupied` 是按 `off_delay_ms` 保持的稳定占用状态。设备 TFT 数据页和云端上位机的客厅有人/无人状态都直接使用 `raw_detected`，模块输出变低后立即显示无人；扫地机器人自动化使用 `occupied`，继续遵守 120 秒无人保持。传感器无效时 `valid=false`，数值字段为 `null`，`error` 为 ESP-IDF 错误名。
 
 ### Command JSON
 
@@ -530,6 +530,12 @@ uv tool run --python 3.12 platformio run --project-dir D:\DevCache\xiaobei-build
 - 不要允许 DeepSeek 输出直接执行电器开关；所有控制必须经过确定性指令解析器。
 
 ## 版本历史
+
+### v0.9.8 修订 — 2026-12-20 PIR 显示与自动化拆分
+
+- 固件新增 `pir_sensor_raw_detected()`，TFT 数据页直接显示 HC-SR501 原始输出；原始电平变低后立即显示 `NO`，不再等待 120 秒保持。
+- 云端上位机客厅 `occupancy.present` 同步改为显示 `raw_detected`，与设备 TFT 数据页一致；扫地机器人自动启动继续读取稳定 `occupied` 状态并保持 120 秒延时，避免提前启动。
+- MQTT 遥测继续同时发布原始、触发和稳定占用三种诊断值；更新固件/服务端测试与 MQTT 文档，明确显示状态和自动化状态已经拆分。
 
 ### v0.9.8 修订 — 2026-12-20 光敏方向
 

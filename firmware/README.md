@@ -168,6 +168,12 @@ screen answer # 显示最近一次回答
 
 ## 版本历史
 
+### v0.9.8 修订 — 2026-12-20 PIR 显示与自动化拆分
+
+- TFT 数据页改为直接显示 `pir_sensor_raw_detected()`：HC-SR501 输出回到低电平时屏幕立即显示 `NO`。
+- MQTT 继续上报 `pir_sensor_occupied()` 的稳定占用状态，云端扫地机器人自动化保持 300 ms 抗抖与 120 秒无人延时；云端上位机的客厅有人/无人显示改为跟随 `raw_detected`。
+- 串口 `pir`/`sensors` 继续同时输出 `pir_raw` 和 `occupied`，便于分别诊断原始电平与稳定占用。
+
 ### v0.9.8 修订 — 2026-12-20
 
 - PIR 增加 300 ms 连续高电平抗抖和本地稳定占用状态；默认无人保持 120 秒，并由云端 `presence.off_delay_seconds` 动态同步。

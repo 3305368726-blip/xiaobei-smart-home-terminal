@@ -76,6 +76,14 @@ void pir_sensor_update(void)
     taskEXIT_CRITICAL(&s_state_lock);
 }
 
+bool pir_sensor_raw_detected(void)
+{
+    taskENTER_CRITICAL(&s_state_lock);
+    const bool detected = s_raw_detected;
+    taskEXIT_CRITICAL(&s_state_lock);
+    return detected;
+}
+
 bool pir_sensor_motion_detected(void)
 {
     taskENTER_CRITICAL(&s_state_lock);

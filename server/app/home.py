@@ -285,6 +285,7 @@ class AutomationSettings:
 @dataclass
 class _RoomRuntime:
     occupied: bool = False
+    present_occupied: bool = False
     occupied_available: bool = False
     last_motion_at: datetime | None = None
     dark: bool | None = None
@@ -589,7 +590,7 @@ class HomeController:
             "stale": False if room.simulated else stale,
             "occupancy": {
                 "available": runtime.occupied_available,
-                "present": runtime.occupied,
+                "present": runtime.present_occupied,
                 "source": runtime.occupancy_source,
                 "last_motion_at": (
                     runtime.last_motion_at.isoformat() if runtime.last_motion_at else None
@@ -630,6 +631,7 @@ class HomeController:
             runtime.occupied_available = True
             runtime.occupancy_source = "simulation"
             runtime.occupied = runtime.sim_occupied
+            runtime.present_occupied = runtime.sim_occupied
             runtime.last_motion_at = now if runtime.occupied else None
             runtime.dark_available = True
             runtime.dark = runtime.sim_dark
@@ -697,6 +699,10 @@ class HomeController:
             runtime.occupied_available = False
             return
         runtime.occupied_available = True
+        raw_detected = motion.get("raw_detected")
+        runtime.present_occupied = (
+            raw_detected if isinstance(raw_detected, bool) else detected
+        )
         occupied = motion.get("occupied")
         if isinstance(occupied, bool):
             if not occupied:

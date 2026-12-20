@@ -11,6 +11,7 @@ def test_pir_driver_exposes_debounced_stable_occupancy() -> None:
     assert "PIR_DEBOUNCE_MS 300" in header
     assert "PIR_DEFAULT_OFF_DELAY_MS 120000" in header
     assert "void pir_sensor_update(void);" in header
+    assert "bool pir_sensor_raw_detected(void);" in header
     assert "bool pir_sensor_occupied(void);" in header
     assert "pir_sensor_last_motion_age_ms" in header
     assert "pir_sensor_set_off_delay_ms" in header
@@ -34,13 +35,14 @@ def test_telemetry_publishes_raw_trigger_and_stable_occupancy() -> None:
         assert field in telemetry
 
 
-def test_display_and_cloud_command_share_stable_occupancy() -> None:
+def test_display_uses_raw_pir_while_cloud_keeps_stable_occupancy() -> None:
     display = (MAIN / "display.c").read_text(encoding="utf-8")
     telemetry = (MAIN / "mqtt_telemetry.c").read_text(encoding="utf-8")
     provisioning = (MAIN / "provisioning.c").read_text(encoding="utf-8")
 
-    assert "bool occupied = pir_sensor_occupied();" in display
-    assert 'draw_text(104, 65, occupied ? "YES" : "NO"' in display
+    assert "bool raw_detected = pir_sensor_raw_detected();" in display
+    assert 'raw_detected ? "YES" : "NO"' in display
+    assert "pir_sensor_occupied" not in display
     assert 'cJSON_GetObjectItemCaseSensitive(root, "presence")' in telemetry
     assert 'cJSON_GetObjectItemCaseSensitive(presence, "off_delay_seconds")' in telemetry
     assert "pir_sensor_set_off_delay_ms" in telemetry

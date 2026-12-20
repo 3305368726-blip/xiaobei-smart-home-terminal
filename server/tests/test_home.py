@@ -34,6 +34,7 @@ def layout() -> HomeLayout:
 def telemetry_payload(
     *,
     detected: bool,
+    raw_detected: bool | None = None,
     occupied: bool | None = None,
     last_motion_age_ms: int | None = None,
     light_raw: int = 500,
@@ -45,6 +46,8 @@ def telemetry_payload(
         "detected": detected,
         "error": None,
     }
+    if raw_detected is not None:
+        motion["raw_detected"] = raw_detected
     if occupied is not None:
         motion["occupied"] = occupied
     if last_motion_age_ms is not None:
@@ -98,6 +101,7 @@ def send_telemetry(
     *,
     now: datetime,
     detected: bool,
+    raw_detected: bool | None = None,
     occupied: bool | None = None,
     last_motion_age_ms: int | None = None,
     light_raw: int = 500,
@@ -108,6 +112,7 @@ def send_telemetry(
         "xiaobei/v1/homes/home-01/devices/living-room-01/telemetry",
         telemetry_payload(
             detected=detected,
+            raw_detected=raw_detected,
             occupied=occupied,
             last_motion_age_ms=last_motion_age_ms,
             light_raw=light_raw,
@@ -219,6 +224,7 @@ def test_device_stable_occupancy_is_not_held_twice() -> None:
         telemetry_store,
         now=now,
         detected=False,
+        raw_detected=True,
         occupied=True,
         last_motion_age_ms=1000,
         light_raw=3000,
@@ -246,6 +252,46 @@ def test_device_stable_occupancy_is_not_held_twice() -> None:
     living = next(room for room in snapshot["rooms"] if room["room_id"] == "living_room")
     assert living["occupancy"]["present"] is False
     assert living["occupancy"]["last_motion_at"] is None
+
+
+def test_cloud_presence_tracks_raw_pir_while_vacuum_waits_for_stable_clear() -> None:
+    telemetry_store = store()
+    controller = HomeController(layout=layout(), telemetry=telemetry_store)
+    now = fixed_now()
+    send_telemetry(
+        telemetry_store,
+        now=now,
+        detected=False,
+        raw_detected=False,
+        occupied=True,
+        last_motion_age_ms=1000,
+        light_raw=900,
+        seq=1,
+    )
+
+    holding = controller.snapshot(now=now)
+    living = next(
+        room for room in holding["rooms"] if room["room_id"] == "living_room"
+    )
+    states = {item["appliance_id"]: item["on"] for item in holding["appliances"]}
+    assert living["occupancy"]["available"] is True
+    assert living["occupancy"]["present"] is False
+    assert states["robot_vacuum"] is False
+
+    cleared = now + timedelta(seconds=5)
+    send_telemetry(
+        telemetry_store,
+        now=cleared,
+        detected=False,
+        raw_detected=False,
+        occupied=False,
+        last_motion_age_ms=121000,
+        light_raw=900,
+        seq=2,
+    )
+    released = controller.snapshot(now=cleared)
+    states = {item["appliance_id"]: item["on"] for item in released["appliances"]}
+    assert states["robot_vacuum"] is True
 
 
 def test_bright_room_does_not_auto_turn_on_light() -> None:

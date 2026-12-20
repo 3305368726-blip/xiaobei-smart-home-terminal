@@ -18,6 +18,7 @@ typedef struct {
 
 esp_err_t pir_sensor_init(void);
 void pir_sensor_update(void);
+bool pir_sensor_raw_detected(void);
 bool pir_sensor_motion_detected(void);
 bool pir_sensor_occupied(void);
 uint64_t pir_sensor_last_motion_age_ms(void);
