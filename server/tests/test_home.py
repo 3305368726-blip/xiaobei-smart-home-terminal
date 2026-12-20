@@ -168,7 +168,7 @@ def test_real_pir_auto_light_turns_on_and_off_after_delay() -> None:
     telemetry_store = store()
     controller = HomeController(layout=layout(), telemetry=telemetry_store)
     now = fixed_now()
-    send_telemetry(telemetry_store, now=now, detected=True, light_raw=500, seq=1)
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=3000, seq=1)
 
     first = controller.snapshot(now=now)
     living = next(room for room in first["rooms"] if room["room_id"] == "living_room")
@@ -181,7 +181,7 @@ def test_real_pir_auto_light_turns_on_and_off_after_delay() -> None:
         telemetry_store,
         now=during_hold,
         detected=False,
-        light_raw=500,
+        light_raw=3000,
         seq=2,
     )
     assert appliance_state(controller, "living_light", now=during_hold) is True
@@ -191,7 +191,7 @@ def test_real_pir_auto_light_turns_on_and_off_after_delay() -> None:
         telemetry_store,
         now=after_delay,
         detected=False,
-        light_raw=500,
+        light_raw=3000,
         seq=3,
     )
     snapshot = controller.snapshot(now=after_delay)
@@ -204,7 +204,7 @@ def test_bright_room_does_not_auto_turn_on_light() -> None:
     telemetry_store = store()
     controller = HomeController(layout=layout(), telemetry=telemetry_store)
     now = fixed_now()
-    send_telemetry(telemetry_store, now=now, detected=True, light_raw=3000)
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=500)
 
     snapshot = controller.snapshot(now=now)
     living = next(room for room in snapshot["rooms"] if room["room_id"] == "living_room")
@@ -216,7 +216,7 @@ def test_manual_override_holds_until_occupancy_or_darkness_changes() -> None:
     telemetry_store = store()
     controller = HomeController(layout=layout(), telemetry=telemetry_store)
     now = fixed_now()
-    send_telemetry(telemetry_store, now=now, detected=True, light_raw=500, seq=1)
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=3000, seq=1)
     assert appliance_state(controller, "living_light", now=now) is True
 
     controller.set_appliance_state(
@@ -230,7 +230,7 @@ def test_manual_override_holds_until_occupancy_or_darkness_changes() -> None:
         telemetry_store,
         now=still_occupied,
         detected=True,
-        light_raw=500,
+        light_raw=3000,
         seq=2,
     )
     assert appliance_state(controller, "living_light", now=still_occupied) is False
@@ -240,7 +240,7 @@ def test_manual_override_holds_until_occupancy_or_darkness_changes() -> None:
         telemetry_store,
         now=bright,
         detected=True,
-        light_raw=3000,
+        light_raw=500,
         seq=3,
     )
     assert appliance_state(controller, "living_light", now=bright) is False
@@ -250,7 +250,7 @@ def test_manual_override_holds_until_occupancy_or_darkness_changes() -> None:
         telemetry_store,
         now=dark_again,
         detected=True,
-        light_raw=500,
+        light_raw=3000,
         seq=4,
     )
     assert appliance_state(controller, "living_light", now=dark_again) is True
@@ -283,7 +283,7 @@ def test_stale_sensor_data_is_marked_unavailable_without_reversing_state() -> No
     telemetry_store = store()
     controller = HomeController(layout=layout(), telemetry=telemetry_store)
     now = fixed_now()
-    send_telemetry(telemetry_store, now=now, detected=True, light_raw=500)
+    send_telemetry(telemetry_store, now=now, detected=True, light_raw=3000)
     assert appliance_state(controller, "living_light", now=now) is True
 
     stale = controller.snapshot(now=now + timedelta(seconds=30))
@@ -424,12 +424,12 @@ def test_simulated_rooms_expose_readings_instead_of_missing_values() -> None:
     master = rooms["master_bedroom"]
     second = rooms["second_bedroom"]
 
-    assert master["light"] == {"valid": True, "raw": 700, "millivolts": 564}
+    assert master["light"] == {"valid": True, "raw": 2800, "millivolts": 2256}
     assert master["aqi"] == 32
     assert master["eco2_ppm"] == 620
     assert master["tvoc_mg_m3"] == 0.08
     assert master["hcho_mg_m3"] == 0.008
-    assert second["light"] == {"valid": True, "raw": 700, "millivolts": 564}
+    assert second["light"] == {"valid": True, "raw": 2800, "millivolts": 2256}
     assert second["aqi"] == 28
     assert second["eco2_ppm"] == 560
     assert second["tvoc_mg_m3"] == 0.06
@@ -447,8 +447,8 @@ def test_simulated_rooms_expose_readings_instead_of_missing_values() -> None:
     )
     assert bright_master["light"] == {
         "valid": True,
-        "raw": 2800,
-        "millivolts": 2256,
+        "raw": 700,
+        "millivolts": 564,
     }
 
 

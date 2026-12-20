@@ -219,7 +219,7 @@ class AutomationSettings:
     auto_purifier_enabled: bool = True
     purifier_aqi_threshold: int = 100
     dark_threshold_raw: int = 1500
-    dark_when: str = "below"
+    dark_when: str = "above"
     occupancy_off_delay_seconds: int = 120
 
     def validate(self) -> None:
@@ -565,7 +565,7 @@ class HomeController:
         if room.simulated:
             temperature = room.simulated_temperature_c
             humidity = room.simulated_humidity_pct
-            light_raw = 700 if runtime.sim_dark else 2800
+            light_raw = 2800 if runtime.sim_dark else 700
             light_millivolts = _adc_to_millivolts(light_raw)
             aqi = room.simulated_aqi
             eco2_ppm = room.simulated_eco2_ppm
